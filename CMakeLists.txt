@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.25)
+
+project(CosmoMath
+    VERSION 0.1.0
+    DESCRIPTION "A modular mathematics library for simulations, space games and AI."
+    LANGUAGES C
+)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+option(COSMOMATH_BUILD_TESTS "Build CosmoMath tests" ON)
+option(COSMOMATH_BUILD_BENCHMARKS "Build benchmarks" OFF)
+option(COSMOMATH_BUILD_EXAMPLES "Build examples" ON)
+
+add_subdirectory(Modules/Core)
