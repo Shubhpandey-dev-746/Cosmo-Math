@@ -5,6 +5,13 @@ add_library(CosmoMathVector STATIC
     Source/Vector4.c
 )
 
+if(UNIX)
+    target_link_libraries(CosmoMathVector
+        PUBLIC
+            m
+    )
+endif()
+
 target_include_directories(CosmoMathVector
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/Include

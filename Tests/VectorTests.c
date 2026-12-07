@@ -2,6 +2,7 @@
 #include "CosmoMath/Vector/Vector.h"
 
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 
 static void TestVector2F32Constants(void)
@@ -44,6 +45,602 @@ static void TestVector2F64Constants(void)
 
     CM_Vector2F64 negativeUnitY = CM_Vector2_NegativeUnitYF64();
     assert(negativeUnitY.x == 0.0 && negativeUnitY.y == -1.0);
+}
+
+static void TestVector2F32Arithmetic(void)
+{
+    CM_Vector2F32 a = {3.0f, 4.0f};
+    CM_Vector2F32 b = {1.0f, 2.0f};
+
+    CM_Vector2F32 result =
+        CM_Vector2_AddF32(a, b);
+    assert(result.x == 4.0f && result.y == 6.0f);
+
+    result = CM_Vector2_SubtractF32(a, b);
+    assert(result.x == 2.0f && result.y == 2.0f);
+
+    result = CM_Vector2_NegateF32(a);
+    assert(result.x == -3.0f && result.y == -4.0f);
+
+    result = CM_Vector2_MultiplyScalarF32(a, 2.0f);
+    assert(result.x == 6.0f && result.y == 8.0f);
+
+    result = CM_Vector2_MultiplyF32(a, b);
+    assert(result.x == 3.0f && result.y == 8.0f);
+
+    result = CM_Vector2_DivideScalarF32(a, 2.0f);
+    assert(result.x == 1.5f && result.y == 2.0f);
+
+    result = CM_Vector2_DivideF32(a, b);
+    assert(result.x == 3.0f && result.y == 2.0f);
+
+    result = CM_Vector2_DivideScalarF32(a, 0.0f);
+    assert(isnan(result.x) && isnan(result.y));
+
+    result = CM_Vector2_DivideF32(a, (CM_Vector2F32){0.0f, 2.0f});
+    assert(isnan(result.x) && result.y == 2.0f);
+}
+
+static void TestVector2F64Arithmetic(void)
+{
+    CM_Vector2F64 a = {3.0, 4.0};
+    CM_Vector2F64 b = {1.0, 2.0};
+
+    CM_Vector2F64 result =
+        CM_Vector2_AddF64(a, b);
+    assert(result.x == 4.0 && result.y == 6.0);
+
+    result = CM_Vector2_SubtractF64(a, b);
+    assert(result.x == 2.0 && result.y == 2.0);
+
+    result = CM_Vector2_NegateF64(a);
+    assert(result.x == -3.0 && result.y == -4.0);
+
+    result = CM_Vector2_MultiplyScalarF64(a, 2.0);
+    assert(result.x == 6.0 && result.y == 8.0);
+
+    result = CM_Vector2_MultiplyF64(a, b);
+    assert(result.x == 3.0 && result.y == 8.0);
+
+    result = CM_Vector2_DivideScalarF64(a, 2.0);
+    assert(result.x == 1.5 && result.y == 2.0);
+
+    result = CM_Vector2_DivideF64(a, b);
+    assert(result.x == 3.0 && result.y == 2.0);
+
+    result = CM_Vector2_DivideScalarF64(a, 0.0);
+    assert(isnan(result.x) && isnan(result.y));
+
+    result = CM_Vector2_DivideF64(a, (CM_Vector2F64){0.0, 2.0});
+    assert(isnan(result.x) && result.y == 2.0);
+}
+
+static void TestVector2F32DotCross(void)
+{
+    CM_Vector2F32 a = {3.0f, 4.0f};
+    CM_Vector2F32 b = {1.0f, 2.0f};
+
+    CM_Float32 dot = CM_Vector2_DotF32(a, b);
+    assert(dot == 11.0f);
+
+    CM_Float32 cross = CM_Vector2_CrossF32(a, b);
+    assert(cross == 2.0f);
+}
+
+static void TestVector2F64DotCross(void)
+{
+    CM_Vector2F64 a = {3.0, 4.0};
+    CM_Vector2F64 b = {1.0, 2.0};
+
+    CM_Float64 dot = CM_Vector2_DotF64(a, b);
+    assert(dot == 11.0);
+
+    CM_Float64 cross = CM_Vector2_CrossF64(a, b);
+    assert(cross == 2.0);
+}
+
+static void TestVector2F32Geometry(void)
+{
+    CM_Vector2F32 a = {3.0f, 4.0f};
+    CM_Vector2F32 b = {0.0f, 0.0f};
+
+    assert(CM_Vector2_LengthSquaredF32(a) == 25.0f);
+    assert(CM_Vector2_LengthF32(a) == 5.0f);
+    assert(CM_Vector2_DistanceF32(a, b) == 5.0f);
+
+    CM_Vector2F32 result = CM_Vector2_NormalizeF32(a);
+
+    assert(fabsf(result.x - 0.6f) < 0.00001f);
+    assert(fabsf(result.y - 0.8f) < 0.00001f);
+
+    result = CM_Vector2_NormalizeF32(b);
+    assert(result.x == 0.0f && result.y == 0.0f);
+}
+
+static void TestVector2F64Geometry(void)
+{
+    CM_Vector2F64 a = {3.0, 4.0};
+    CM_Vector2F64 b = {0.0, 0.0};
+
+    assert(CM_Vector2_LengthSquaredF64(a) == 25.0);
+    assert(CM_Vector2_LengthF64(a) == 5.0);
+    assert(CM_Vector2_DistanceF64(a, b) == 5.0);
+
+    CM_Vector2F64 result = CM_Vector2_NormalizeF64(a);
+
+    assert(fabs(result.x - 0.6) < 0.0000000001);
+    assert(fabs(result.y - 0.8) < 0.0000000001);
+
+    result = CM_Vector2_NormalizeF64(b);
+    assert(result.x == 0.0 && result.y == 0.0);
+}
+
+static void TestVector2F32Comparison(void)
+{
+    CM_Vector2F32 a = {1.0f, 2.0f};
+    CM_Vector2F32 b = {1.0f, 2.0f};
+    CM_Vector2F32 c = {1.0f, 2.001f};
+
+    assert(CM_Vector2_EqualsF32(a, b));
+    assert(CM_Vector2_NotEqualsF32(a, c));
+
+    assert(CM_Vector2_ApproximatelyEqualsF32(a, c, 0.01f));
+    assert(CM_Vector2_ApproximatelyNotEqualsF32(a, c, 0.0001f));
+
+    assert(!CM_Vector2_ApproximatelyEqualsF32(a, c, -0.01f));
+    assert(!CM_Vector2_ApproximatelyNotEqualsF32(a, c, -0.01f));
+}
+
+static void TestVector2F64Comparison(void)
+{
+    CM_Vector2F64 a = {1.0, 2.0};
+    CM_Vector2F64 b = {1.0, 2.0};
+    CM_Vector2F64 c = {1.0, 2.001};
+
+    assert(CM_Vector2_EqualsF64(a, b));
+    assert(CM_Vector2_NotEqualsF64(a, c));
+
+    assert(CM_Vector2_ApproximatelyEqualsF64(a, c, 0.01));
+    assert(CM_Vector2_ApproximatelyNotEqualsF64(a, c, 0.0001));
+
+    assert(!CM_Vector2_ApproximatelyEqualsF64(a, c, -0.01));
+    assert(!CM_Vector2_ApproximatelyNotEqualsF64(a, c, -0.01));
+}
+
+static void TestVector2F32Interpolation(void)
+{
+    CM_Vector2F32 a = {0.0f, 0.0f};
+    CM_Vector2F32 b = {10.0f, 0.0f};
+
+    CM_Vector2F32 result =
+        CM_Vector2_LerpF32(a, b, 0.5f);
+
+    assert(fabsf(result.x - 5.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    result = CM_Vector2_NlerpF32(a, b, 0.5f);
+
+    assert(fabsf(result.x - 1.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 1.0f},
+        0.5f
+    );
+
+    assert(fabsf(result.x - 0.70710678f) < 0.0001f);
+    assert(fabsf(result.y - 0.70710678f) < 0.0001f);
+}
+
+static void TestVector2F64Interpolation(void)
+{
+    CM_Vector2F64 a = {0.0, 0.0};
+    CM_Vector2F64 b = {10.0, 0.0};
+
+    CM_Vector2F64 result =
+        CM_Vector2_LerpF64(a, b, 0.5);
+
+    assert(fabs(result.x - 5.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    result = CM_Vector2_NlerpF64(a, b, 0.5);
+
+    assert(fabs(result.x - 1.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){0.0, 1.0},
+        0.5
+    );
+
+    assert(fabs(result.x - 0.7071067811865476) < 0.0000000001);
+    assert(fabs(result.y - 0.7071067811865476) < 0.0000000001);
+}
+
+static void TestVector2F32ReflectProject(void)
+{
+    CM_Vector2F32 value = {3.0f, -4.0f};
+    CM_Vector2F32 normal = {0.0f, 1.0f};
+
+    CM_Vector2F32 result =
+        CM_Vector2_ReflectF32(value, normal);
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y - 4.0f) < 0.00001f);
+
+    CM_Vector2F32 onto = {2.0f, 0.0f};
+
+    result = CM_Vector2_ProjectF32(value, onto);
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    result = CM_Vector2_ProjectF32(
+        value, (CM_Vector2F32){0.0f, 0.0f}
+    );
+
+    assert(result.x == 0.0f && result.y == 0.0f);
+}
+
+static void TestVector2F64ReflectProject(void)
+{
+    CM_Vector2F64 value = {3.0, -4.0};
+    CM_Vector2F64 normal = {0.0, 1.0};
+
+    CM_Vector2F64 result =
+        CM_Vector2_ReflectF64(value, normal);
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y - 4.0) < 0.0000000001);
+
+    CM_Vector2F64 onto = {2.0, 0.0};
+
+    result = CM_Vector2_ProjectF64(value, onto);
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    result = CM_Vector2_ProjectF64(
+        value, (CM_Vector2F64){0.0, 0.0}
+    );
+
+    assert(result.x == 0.0 && result.y == 0.0);
+}
+
+static void TestVector2F32AngleBetween(void)
+{
+    CM_Vector2F32 x = {1.0f, 0.0f};
+    CM_Vector2F32 y = {0.0f, 1.0f};
+
+    CM_Float32 angle = CM_Vector2_AngleBetweenF32(x, y);
+    assert(fabsf(angle - 1.57079632679f) < 0.0001f);
+
+    angle = CM_Vector2_SignedAngleF32(x, y);
+    assert(fabsf(angle - 1.57079632679f) < 0.0001f);
+
+    angle = CM_Vector2_SignedAngleF32(y, x);
+    assert(fabsf(angle + 1.57079632679f) < 0.0001f);
+
+    CM_Vector2F32 perpendicular = CM_Vector2_PerpendicularF32(x);
+    assert(perpendicular.x == 0.0f);
+    assert(perpendicular.y == 1.0f);
+}
+
+static void TestVector2F64AngleBetween(void)
+{
+    CM_Vector2F64 x = {1.0, 0.0};
+    CM_Vector2F64 y = {0.0, 1.0};
+
+    CM_Float64 angle = CM_Vector2_AngleBetweenF64(x, y);
+    assert(fabs(angle - 1.5707963267948966) < 0.0000000001);
+
+    angle = CM_Vector2_SignedAngleF64(x, y);
+    assert(fabs(angle - 1.5707963267948966) < 0.0000000001);
+
+    angle = CM_Vector2_SignedAngleF64(y, x);
+    assert(fabs(angle + 1.5707963267948966) < 0.0000000001);
+
+    CM_Vector2F64 perpendicular = CM_Vector2_PerpendicularF64(x);
+    assert(perpendicular.x == 0.0);
+    assert(perpendicular.y == 1.0);
+}
+
+static void TestVector2F32Utilities(void)
+{
+    CM_Vector2F32 a = {-3.0f, 5.0f};
+    CM_Vector2F32 b = {2.0f, 4.0f};
+
+    CM_Vector2F32 result = CM_Vector2_MinF32(a, b);
+    assert(result.x == -3.0f && result.y == 4.0f);
+
+    result = CM_Vector2_MaxF32(a, b);
+    assert(result.x == 2.0f && result.y == 5.0f);
+
+    result = CM_Vector2_ClampF32(
+        a,
+        (CM_Vector2F32){-2.0f, 0.0f},
+        (CM_Vector2F32){2.0f, 4.0f}
+    );
+    assert(result.x == -2.0f && result.y == 4.0f);
+
+    result = CM_Vector2_AbsF32(a);
+    assert(result.x == 3.0f && result.y == 5.0f);
+
+    result = CM_Vector2_SignF32(a);
+    assert(result.x == -1.0f && result.y == 1.0f);
+
+
+    /* NaN propagation */
+
+    CM_Vector2F32 nanValue = {NAN, 2.0f};
+    CM_Vector2F32 normalValue = {1.0f, 3.0f};
+
+    CM_Vector2F32 minResult =
+        CM_Vector2_MinF32(nanValue, normalValue);
+
+    assert(isnan(minResult.x));
+    assert(minResult.y == 2.0f);
+
+    CM_Vector2F32 maxResult =
+        CM_Vector2_MaxF32(nanValue, normalValue);
+
+    assert(isnan(maxResult.x));
+    assert(maxResult.y == 3.0f);
+
+    CM_Vector2F32 clampResult =
+        CM_Vector2_ClampF32(
+            nanValue,
+            (CM_Vector2F32){0.0f, 0.0f},
+            (CM_Vector2F32){4.0f, 4.0f}
+        );
+
+    assert(isnan(clampResult.x));
+    assert(clampResult.y == 2.0f);
+
+}
+
+static void TestVector2F64Utilities(void)
+{
+    CM_Vector2F64 a = {-3.0, 5.0};
+    CM_Vector2F64 b = {2.0, 4.0};
+
+    CM_Vector2F64 result = CM_Vector2_MinF64(a, b);
+    assert(result.x == -3.0 && result.y == 4.0);
+
+    result = CM_Vector2_MaxF64(a, b);
+    assert(result.x == 2.0 && result.y == 5.0);
+
+    result = CM_Vector2_ClampF64(
+        a,
+        (CM_Vector2F64){-2.0, 0.0},
+        (CM_Vector2F64){2.0, 4.0}
+    );
+    assert(result.x == -2.0 && result.y == 4.0);
+
+    result = CM_Vector2_AbsF64(a);
+    assert(result.x == 3.0 && result.y == 5.0);
+
+    result = CM_Vector2_SignF64(a);
+    assert(result.x == -1.0 && result.y == 1.0);
+
+    /* NaN propagation */
+
+    CM_Vector2F64 nanValue = {NAN, 2.0};
+    CM_Vector2F64 normalValue = {1.0, 3.0};
+
+    CM_Vector2F64 minResult =
+        CM_Vector2_MinF64(nanValue, normalValue);
+
+    assert(isnan(minResult.x));
+    assert(minResult.y == 2.0);
+
+    CM_Vector2F64 maxResult =
+        CM_Vector2_MaxF64(nanValue, normalValue);
+
+    assert(isnan(maxResult.x));
+    assert(maxResult.y == 3.0);
+
+    CM_Vector2F64 clampResult =
+        CM_Vector2_ClampF64(
+            nanValue,
+            (CM_Vector2F64){0.0, 0.0},
+            (CM_Vector2F64){4.0, 4.0}
+        );
+
+    assert(isnan(clampResult.x));
+    assert(clampResult.y == 2.0);
+}
+
+static void TestVector2F32Movement(void)
+{
+    CM_Vector2F32 current = {0.0f, 0.0f};
+    CM_Vector2F32 target = {10.0f, 0.0f};
+
+    CM_Vector2F32 result =
+        CM_Vector2_MoveTowardsF32(current, target, 3.0f);
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    result = CM_Vector2_MoveTowardsF32(current, target, 20.0f);
+    assert(result.x == 10.0f && result.y == 0.0f);
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){6.0f, 8.0f}, 5.0f
+    );
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y - 4.0f) < 0.00001f);
+
+    result = CM_Vector2_DirectionF32(
+        (CM_Vector2F32){1.0f, 2.0f},
+        (CM_Vector2F32){4.0f, 6.0f}
+    );
+
+    assert(fabsf(result.x - 0.6f) < 0.00001f);
+    assert(fabsf(result.y - 0.8f) < 0.00001f);
+}
+
+static void TestVector2F64Movement(void)
+{
+    CM_Vector2F64 current = {0.0, 0.0};
+    CM_Vector2F64 target = {10.0, 0.0};
+
+    CM_Vector2F64 result =
+        CM_Vector2_MoveTowardsF64(current, target, 3.0);
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    result = CM_Vector2_MoveTowardsF64(current, target, 20.0);
+    assert(result.x == 10.0 && result.y == 0.0);
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){6.0, 8.0}, 5.0
+    );
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y - 4.0) < 0.0000000001);
+
+    result = CM_Vector2_DirectionF64(
+        (CM_Vector2F64){1.0, 2.0},
+        (CM_Vector2F64){4.0, 6.0}
+    );
+
+    assert(fabs(result.x - 0.6) < 0.0000000001);
+    assert(fabs(result.y - 0.8) < 0.0000000001);
+}
+
+static void TestVector2F32Rotation(void)
+{
+    const float halfPi = 1.57079632679f;
+
+    CM_Vector2F32 result = CM_Vector2_RotateF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        halfPi
+    );
+
+    assert(fabsf(result.x) < 0.00001f);
+    assert(fabsf(result.y - 1.0f) < 0.00001f);
+
+    result = CM_Vector2_RotateF32(
+        (CM_Vector2F32){3.0f, 4.0f},
+        0.0f
+    );
+
+    assert(result.x == 3.0f && result.y == 4.0f);
+}
+
+static void TestVector2F64Rotation(void)
+{
+    const double halfPi = 1.5707963267948966;
+
+    CM_Vector2F64 result = CM_Vector2_RotateF64(
+        (CM_Vector2F64){1.0, 0.0},
+        halfPi
+    );
+
+    assert(fabs(result.x) < 0.0000000001);
+    assert(fabs(result.y - 1.0) < 0.0000000001);
+
+    result = CM_Vector2_RotateF64(
+        (CM_Vector2F64){3.0, 4.0},
+        0.0
+    );
+
+    assert(result.x == 3.0 && result.y == 4.0);
+}
+
+static void TestVector2F32EdgeCases(void)
+{
+    const float nanValue = NAN;
+
+    /* Zero normalization */
+    CM_Vector2F32 result =
+        CM_Vector2_NormalizeF32((CM_Vector2F32){0.0f, 0.0f});
+
+    assert(result.x == 0.0f && result.y == 0.0f);
+
+    /* Division by zero */
+    result = CM_Vector2_DivideScalarF32(
+        (CM_Vector2F32){4.0f, 8.0f}, 0.0f
+    );
+
+    assert(isnan(result.x) && isnan(result.y));
+
+    /* NaN comparison */
+    assert(!CM_Vector2_EqualsF32(
+        (CM_Vector2F32){nanValue, 2.0f},
+        (CM_Vector2F32){nanValue, 2.0f}
+    ));
+
+    /* Invalid clamp range */
+    result = CM_Vector2_ClampF32(
+        (CM_Vector2F32){1.0f, 2.0f},
+        (CM_Vector2F32){3.0f, 0.0f},
+        (CM_Vector2F32){2.0f, 4.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 2.0f);
+
+    /* Sign of zero */
+    result = CM_Vector2_SignF32(
+        (CM_Vector2F32){-0.0f, 0.0f}
+    );
+
+    assert(result.x == 0.0f && result.y == 0.0f);
+
+    /* Negative epsilon is invalid */
+    assert(!CM_Vector2_ApproximatelyEqualsF32(
+        (CM_Vector2F32){1.0f, 2.0f},
+        (CM_Vector2F32){1.0f, 2.0f},
+        -0.001f
+    ));
+}
+
+static void TestVector2F64EdgeCases(void)
+{
+    const double nanValue = NAN;
+
+    CM_Vector2F64 result =
+        CM_Vector2_NormalizeF64((CM_Vector2F64){0.0, 0.0});
+
+    assert(result.x == 0.0 && result.y == 0.0);
+
+    result = CM_Vector2_DivideScalarF64(
+        (CM_Vector2F64){4.0, 8.0}, 0.0
+    );
+
+    assert(isnan(result.x) && isnan(result.y));
+
+    assert(!CM_Vector2_EqualsF64(
+        (CM_Vector2F64){nanValue, 2.0},
+        (CM_Vector2F64){nanValue, 2.0}
+    ));
+
+    result = CM_Vector2_ClampF64(
+        (CM_Vector2F64){1.0, 2.0},
+        (CM_Vector2F64){3.0, 0.0},
+        (CM_Vector2F64){2.0, 4.0}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 2.0);
+
+    result = CM_Vector2_SignF64(
+        (CM_Vector2F64){-0.0, 0.0}
+    );
+
+    assert(result.x == 0.0 && result.y == 0.0);
+
+    assert(!CM_Vector2_ApproximatelyEqualsF64(
+        (CM_Vector2F64){1.0, 2.0},
+        (CM_Vector2F64){1.0, 2.0},
+        -0.001
+    ));
 }
 
 static void TestVector3F32Constants(void)
@@ -101,6 +698,711 @@ static void TestVector3F64Constants(void)
     assert(negativeUnitZ.x == 0.0 && negativeUnitZ.y == 0.0 && negativeUnitZ.z == -1.0);
 }
 
+static void TestVector3F32Arithmetic(void)
+{
+    CM_Vector3F32 a = {3.0f, 4.0f, 5.0f};
+    CM_Vector3F32 b = {1.0f, 2.0f, 3.0f};
+
+    CM_Vector3F32 result = CM_Vector3_AddF32(a, b);
+    assert(result.x == 4.0f && result.y == 6.0f && result.z == 8.0f);
+
+    result = CM_Vector3_SubtractF32(a, b);
+    assert(result.x == 2.0f && result.y == 2.0f && result.z == 2.0f);
+
+    result = CM_Vector3_NegateF32(a);
+    assert(result.x == -3.0f && result.y == -4.0f && result.z == -5.0f);
+
+    result = CM_Vector3_MultiplyScalarF32(a, 2.0f);
+    assert(result.x == 6.0f && result.y == 8.0f && result.z == 10.0f);
+
+    result = CM_Vector3_MultiplyF32(a, b);
+    assert(result.x == 3.0f && result.y == 8.0f && result.z == 15.0f);
+
+    result = CM_Vector3_DivideScalarF32(a, 2.0f);
+    assert(result.x == 1.5f && result.y == 2.0f && result.z == 2.5f);
+
+    result = CM_Vector3_DivideF32(a, b);
+    assert(result.x == 3.0f && result.y == 2.0f);
+    assert(fabsf(result.z - (5.0f / 3.0f)) < 0.00001f);
+
+    result = CM_Vector3_DivideScalarF32(a, 0.0f);
+    assert(isnan(result.x) && isnan(result.y) && isnan(result.z));
+
+    result = CM_Vector3_DivideF32(
+        a,
+        (CM_Vector3F32){0.0f, 2.0f, 0.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 2.0f);
+    assert(isnan(result.z));
+}
+
+static void TestVector3F64Arithmetic(void)
+{
+    CM_Vector3F64 a = {3.0, 4.0, 5.0};
+    CM_Vector3F64 b = {1.0, 2.0, 3.0};
+
+    CM_Vector3F64 result = CM_Vector3_AddF64(a, b);
+    assert(result.x == 4.0 && result.y == 6.0 && result.z == 8.0);
+
+    result = CM_Vector3_SubtractF64(a, b);
+    assert(result.x == 2.0 && result.y == 2.0 && result.z == 2.0);
+
+    result = CM_Vector3_NegateF64(a);
+    assert(result.x == -3.0 && result.y == -4.0 && result.z == -5.0);
+
+    result = CM_Vector3_MultiplyScalarF64(a, 2.0);
+    assert(result.x == 6.0 && result.y == 8.0 && result.z == 10.0);
+
+    result = CM_Vector3_MultiplyF64(a, b);
+    assert(result.x == 3.0 && result.y == 8.0 && result.z == 15.0);
+
+    result = CM_Vector3_DivideScalarF64(a, 2.0);
+    assert(result.x == 1.5 && result.y == 2.0 && result.z == 2.5);
+
+    result = CM_Vector3_DivideF64(a, b);
+    assert(result.x == 3.0 && result.y == 2.0);
+    assert(fabs(result.z - (5.0 / 3.0)) < 0.0000000001);
+
+    result = CM_Vector3_DivideScalarF64(a, 0.0);
+    assert(isnan(result.x) && isnan(result.y) && isnan(result.z));
+
+    result = CM_Vector3_DivideF64(
+        a,
+        (CM_Vector3F64){0.0, 2.0, 0.0}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 2.0);
+    assert(isnan(result.z));
+}
+
+static void TestVector3F32DotCross(void)
+{
+    CM_Vector3F32 a = {1.0f, 2.0f, 3.0f};
+    CM_Vector3F32 b = {4.0f, 5.0f, 6.0f};
+
+    CM_Float32 dot = CM_Vector3_DotF32(a, b);
+    assert(dot == 32.0f);
+
+    CM_Vector3F32 cross = CM_Vector3_CrossF32(a, b);
+
+    assert(cross.x == -3.0f);
+    assert(cross.y == 6.0f);
+    assert(cross.z == -3.0f);
+}
+
+static void TestVector3F64DotCross(void)
+{
+    CM_Vector3F64 a = {1.0, 2.0, 3.0};
+    CM_Vector3F64 b = {4.0, 5.0, 6.0};
+
+    CM_Float64 dot = CM_Vector3_DotF64(a, b);
+    assert(dot == 32.0);
+
+    CM_Vector3F64 cross = CM_Vector3_CrossF64(a, b);
+
+    assert(cross.x == -3.0);
+    assert(cross.y == 6.0);
+    assert(cross.z == -3.0);
+}
+
+static void TestVector3F32Geometry(void)
+{
+    CM_Vector3F32 a = {3.0f, 4.0f, 12.0f};
+    CM_Vector3F32 b = {0.0f, 0.0f, 0.0f};
+
+    CM_Float32 lengthSquared = CM_Vector3_LengthSquaredF32(a);
+    assert(lengthSquared == 169.0f);
+
+    CM_Float32 length = CM_Vector3_LengthF32(a);
+    assert(fabsf(length - 13.0f) < 0.00001f);
+
+    CM_Float32 distance = CM_Vector3_DistanceF32(a, b);
+    assert(fabsf(distance - 13.0f) < 0.00001f);
+
+    CM_Vector3F32 normalized = CM_Vector3_NormalizeF32(a);
+
+    assert(fabsf(normalized.x - (3.0f / 13.0f)) < 0.00001f);
+    assert(fabsf(normalized.y - (4.0f / 13.0f)) < 0.00001f);
+    assert(fabsf(normalized.z - (12.0f / 13.0f)) < 0.00001f);
+
+    CM_Vector3F32 zero = CM_Vector3_NormalizeF32(b);
+
+    assert(zero.x == 0.0f);
+    assert(zero.y == 0.0f);
+    assert(zero.z == 0.0f);
+}
+
+static void TestVector3F64Geometry(void)
+{
+    CM_Vector3F64 a = {3.0, 4.0, 12.0};
+    CM_Vector3F64 b = {0.0, 0.0, 0.0};
+
+    CM_Float64 lengthSquared = CM_Vector3_LengthSquaredF64(a);
+    assert(lengthSquared == 169.0);
+
+    CM_Float64 length = CM_Vector3_LengthF64(a);
+    assert(fabs(length - 13.0) < 0.0000000001);
+
+    CM_Float64 distance = CM_Vector3_DistanceF64(a, b);
+    assert(fabs(distance - 13.0) < 0.0000000001);
+
+    CM_Vector3F64 normalized = CM_Vector3_NormalizeF64(a);
+
+    assert(fabs(normalized.x - (3.0 / 13.0)) < 0.0000000001);
+    assert(fabs(normalized.y - (4.0 / 13.0)) < 0.0000000001);
+    assert(fabs(normalized.z - (12.0 / 13.0)) < 0.0000000001);
+
+    CM_Vector3F64 zero = CM_Vector3_NormalizeF64(b);
+
+    assert(zero.x == 0.0);
+    assert(zero.y == 0.0);
+    assert(zero.z == 0.0);
+}
+
+static void TestVector3F32Comparison(void)
+{
+    CM_Vector3F32 a = {1.0f, 2.0f, 3.0f};
+    CM_Vector3F32 b = {1.0f, 2.0f, 3.0f};
+    CM_Vector3F32 c = {1.0f, 2.0f, 4.0f};
+
+    assert(CM_Vector3_EqualsF32(a, b));
+    assert(!CM_Vector3_EqualsF32(a, c));
+
+    assert(CM_Vector3_NotEqualsF32(a, c));
+    assert(!CM_Vector3_NotEqualsF32(a, b));
+
+    CM_Vector3F32 near = {1.001f, 2.001f, 3.001f};
+
+    assert(CM_Vector3_ApproximatelyEqualsF32(a, near, 0.002f));
+    assert(CM_Vector3_ApproximatelyNotEqualsF32(a, near, 0.0001f));
+
+    assert(!CM_Vector3_ApproximatelyEqualsF32(a, near, -0.1f));
+    assert(!CM_Vector3_ApproximatelyNotEqualsF32(a, near, -0.1f));
+}
+
+static void TestVector3F64Comparison(void)
+{
+    CM_Vector3F64 a = {1.0, 2.0, 3.0};
+    CM_Vector3F64 b = {1.0, 2.0, 3.0};
+    CM_Vector3F64 c = {1.0, 2.0, 4.0};
+
+    assert(CM_Vector3_EqualsF64(a, b));
+    assert(!CM_Vector3_EqualsF64(a, c));
+
+    assert(CM_Vector3_NotEqualsF64(a, c));
+    assert(!CM_Vector3_NotEqualsF64(a, b));
+
+    CM_Vector3F64 near = {1.000001, 2.000001, 3.000001};
+
+    assert(CM_Vector3_ApproximatelyEqualsF64(a, near, 0.000002));
+    assert(CM_Vector3_ApproximatelyNotEqualsF64(a, near, 0.0000001));
+
+    assert(!CM_Vector3_ApproximatelyEqualsF64(a, near, -0.1));
+    assert(!CM_Vector3_ApproximatelyNotEqualsF64(a, near, -0.1));
+}
+
+static void TestVector3F32Interpolation(void)
+{
+    CM_Vector3F32 a = {0.0f, 0.0f, 0.0f};
+    CM_Vector3F32 b = {10.0f, 20.0f, 30.0f};
+
+    CM_Vector3F32 result = CM_Vector3_LerpF32(a, b, 0.5f);
+
+    assert(result.x == 5.0f);
+    assert(result.y == 10.0f);
+    assert(result.z == 15.0f);
+
+    result = CM_Vector3_NlerpF32(a, b, 0.5f);
+
+    CM_Float32 inverseLength = 1.0f / sqrtf(350.0f);
+
+    assert(fabsf(result.x - 5.0f * inverseLength) < 0.00001f);
+    assert(fabsf(result.y - 10.0f * inverseLength) < 0.00001f);
+    assert(fabsf(result.z - 15.0f * inverseLength) < 0.00001f);
+
+    CM_Vector3F32 opposite = {-1.0f, 0.0f, 0.0f};
+
+    result = CM_Vector3_SlerpF32(
+        (CM_Vector3F32){1.0f, 0.0f, 0.0f},
+        opposite,
+        0.5f
+    );
+
+    assert(fabsf(result.x) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+    assert(fabsf(result.z - 1.0f) < 0.00001f);
+}
+
+static void TestVector3F64Interpolation(void)
+{
+    CM_Vector3F64 a = {0.0, 0.0, 0.0};
+    CM_Vector3F64 b = {10.0, 20.0, 30.0};
+
+    CM_Vector3F64 result = CM_Vector3_LerpF64(a, b, 0.5);
+
+    assert(result.x == 5.0);
+    assert(result.y == 10.0);
+    assert(result.z == 15.0);
+
+    result = CM_Vector3_NlerpF64(a, b, 0.5);
+
+    CM_Float64 inverseLength = 1.0 / sqrt(350.0);
+
+    assert(fabs(result.x - 5.0 * inverseLength) < 0.0000000001);
+    assert(fabs(result.y - 10.0 * inverseLength) < 0.0000000001);
+    assert(fabs(result.z - 15.0 * inverseLength) < 0.0000000001);
+
+    CM_Vector3F64 opposite = {-1.0, 0.0, 0.0};
+
+    result = CM_Vector3_SlerpF64(
+        (CM_Vector3F64){1.0, 0.0, 0.0},
+        opposite,
+        0.5
+    );
+
+    assert(fabs(result.x) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+    assert(fabs(result.z - 1.0f) < 0.0000000001);
+}
+
+static void TestVector3F32ReflectProject(void)
+{
+    CM_Vector3F32 value = {1.0f, -1.0f, 0.0f};
+    CM_Vector3F32 normal = {0.0f, 1.0f, 0.0f};
+
+    CM_Vector3F32 reflected =
+        CM_Vector3_ReflectF32(value, normal);
+
+    assert(reflected.x == 1.0f);
+    assert(reflected.y == 1.0f);
+    assert(reflected.z == 0.0f);
+
+    CM_Vector3F32 onto = {2.0f, 0.0f, 0.0f};
+
+    CM_Vector3F32 projected =
+        CM_Vector3_ProjectF32(value, onto);
+
+    assert(projected.x == 1.0f);
+    assert(projected.y == 0.0f);
+    assert(projected.z == 0.0f);
+
+    CM_Vector3F32 zero =
+        CM_Vector3_ProjectF32(value, (CM_Vector3F32){0.0f, 0.0f, 0.0f});
+
+    assert(zero.x == 0.0f);
+    assert(zero.y == 0.0f);
+    assert(zero.z == 0.0f);
+}
+
+static void TestVector3F64ReflectProject(void)
+{
+    CM_Vector3F64 value = {1.0, -1.0, 0.0};
+    CM_Vector3F64 normal = {0.0, 1.0, 0.0};
+
+    CM_Vector3F64 reflected =
+        CM_Vector3_ReflectF64(value, normal);
+
+    assert(reflected.x == 1.0);
+    assert(reflected.y == 1.0);
+    assert(reflected.z == 0.0);
+
+    CM_Vector3F64 onto = {2.0, 0.0, 0.0};
+
+    CM_Vector3F64 projected =
+        CM_Vector3_ProjectF64(value, onto);
+
+    assert(projected.x == 1.0);
+    assert(projected.y == 0.0);
+    assert(projected.z == 0.0);
+
+    CM_Vector3F64 zero =
+        CM_Vector3_ProjectF64(value, (CM_Vector3F64){0.0, 0.0, 0.0});
+
+    assert(zero.x == 0.0);
+    assert(zero.y == 0.0);
+    assert(zero.z == 0.0);
+}
+
+static void TestVector3F32AngleBetween(void)
+{
+    CM_Vector3F32 xAxis = {1.0f, 0.0f, 0.0f};
+    CM_Vector3F32 yAxis = {0.0f, 1.0f, 0.0f};
+    CM_Vector3F32 opposite = {-1.0f, 0.0f, 0.0f};
+
+    CM_Float32 angle = CM_Vector3_AngleBetweenF32(xAxis, yAxis);
+
+    assert(fabsf(angle - (float)(acos(-1.0) / 2.0)) < 0.00001f);
+
+    angle = CM_Vector3_AngleBetweenF32(xAxis, opposite);
+
+    assert(fabsf(angle - (float)acos(-1.0)) < 0.00001f);
+
+    angle = CM_Vector3_AngleBetweenF32(xAxis, xAxis);
+
+    assert(fabsf(angle) < 0.00001f);
+
+    angle = CM_Vector3_AngleBetweenF32(
+        (CM_Vector3F32){0.0f, 0.0f, 0.0f},
+        xAxis
+    );
+
+    assert(isnan(angle));
+}
+
+static void TestVector3F64AngleBetween(void)
+{
+    CM_Vector3F64 xAxis = {1.0, 0.0, 0.0};
+    CM_Vector3F64 yAxis = {0.0, 1.0, 0.0};
+    CM_Vector3F64 opposite = {-1.0, 0.0, 0.0};
+
+    CM_Float64 angle = CM_Vector3_AngleBetweenF64(xAxis, yAxis);
+
+    assert(fabs(angle - (acos(-1.0) / 2.0)) < 0.0000000001);
+
+    angle = CM_Vector3_AngleBetweenF64(xAxis, opposite);
+
+    assert(fabs(angle - acos(-1.0)) < 0.0000000001);
+
+    angle = CM_Vector3_AngleBetweenF64(xAxis, xAxis);
+
+    assert(fabs(angle) < 0.0000000001);
+
+    angle = CM_Vector3_AngleBetweenF64(
+        (CM_Vector3F64){0.0, 0.0, 0.0},
+        xAxis
+    );
+
+    assert(isnan(angle));
+}
+
+static void TestVector3F32Utilities(void)
+{
+    CM_Vector3F32 a = {-2.0f, 4.0f, -6.0f};
+    CM_Vector3F32 b = {3.0f, 2.0f, -1.0f};
+
+    CM_Vector3F32 result = CM_Vector3_MinF32(a, b);
+
+    assert(result.x == -2.0f);
+    assert(result.y == 2.0f);
+    assert(result.z == -6.0f);
+
+    result = CM_Vector3_MaxF32(a, b);
+
+    assert(result.x == 3.0f);
+    assert(result.y == 4.0f);
+    assert(result.z == -1.0f);
+
+    result = CM_Vector3_ClampF32(
+        a,
+        (CM_Vector3F32){-1.0f, 0.0f, -5.0f},
+        (CM_Vector3F32){1.0f, 3.0f, 5.0f}
+    );
+
+    assert(result.x == -1.0f);
+    assert(result.y == 3.0f);
+    assert(result.z == -5.0f);
+
+    result = CM_Vector3_AbsF32(a);
+
+    assert(result.x == 2.0f);
+    assert(result.y == 4.0f);
+    assert(result.z == 6.0f);
+
+    result = CM_Vector3_SignF32(a);
+
+    assert(result.x == -1.0f);
+    assert(result.y == 1.0f);
+    assert(result.z == -1.0f);
+
+    result = CM_Vector3_SignF32(
+        (CM_Vector3F32){0.0f, -0.0f, 5.0f}
+    );
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+    assert(result.z == 1.0f);
+
+    /* NaN propagation */
+
+    CM_Vector3F32 nanValue = {NAN, 2.0f, 3.0f};
+    CM_Vector3F32 normalValue = {1.0f, 4.0f, 5.0f};
+
+    CM_Vector3F32 minResult =
+        CM_Vector3_MinF32(nanValue, normalValue);
+
+    assert(isnan(minResult.x));
+    assert(minResult.y == 2.0f);
+    assert(minResult.z == 3.0f);
+
+    CM_Vector3F32 maxResult =
+        CM_Vector3_MaxF32(nanValue, normalValue);
+
+    assert(isnan(maxResult.x));
+    assert(maxResult.y == 4.0f);
+    assert(maxResult.z == 5.0f);
+
+    CM_Vector3F32 clampResult =
+        CM_Vector3_ClampF32(
+            nanValue,
+            (CM_Vector3F32){0.0f, 0.0f, 0.0f},
+            (CM_Vector3F32){6.0f, 6.0f, 6.0f}
+        );
+
+    assert(isnan(clampResult.x));
+    assert(clampResult.y == 2.0f);
+    assert(clampResult.z == 3.0f);
+}
+
+static void TestVector3F64Utilities(void)
+{
+    CM_Vector3F64 a = {-2.0, 4.0, -6.0};
+    CM_Vector3F64 b = {3.0, 2.0, -1.0};
+
+    CM_Vector3F64 result = CM_Vector3_MinF64(a, b);
+
+    assert(result.x == -2.0);
+    assert(result.y == 2.0);
+    assert(result.z == -6.0);
+
+    result = CM_Vector3_MaxF64(a, b);
+
+    assert(result.x == 3.0);
+    assert(result.y == 4.0);
+    assert(result.z == -1.0);
+
+    result = CM_Vector3_ClampF64(
+        a,
+        (CM_Vector3F64){-1.0, 0.0, -5.0},
+        (CM_Vector3F64){1.0, 3.0, 5.0}
+    );
+
+    assert(result.x == -1.0);
+    assert(result.y == 3.0);
+    assert(result.z == -5.0);
+
+    result = CM_Vector3_AbsF64(a);
+
+    assert(result.x == 2.0);
+    assert(result.y == 4.0);
+    assert(result.z == 6.0);
+
+    result = CM_Vector3_SignF64(a);
+
+    assert(result.x == -1.0);
+    assert(result.y == 1.0);
+    assert(result.z == -1.0);
+
+    result = CM_Vector3_SignF64(
+        (CM_Vector3F64){0.0, -0.0, 5.0}
+    );
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+    assert(result.z == 1.0);
+
+    /* NaN propagation */
+
+    CM_Vector3F64 nanValue = {NAN, 2.0, 3.0};
+    CM_Vector3F64 normalValue = {1.0, 4.0, 5.0};
+
+    CM_Vector3F64 minResult =
+        CM_Vector3_MinF64(nanValue, normalValue);
+
+    assert(isnan(minResult.x));
+    assert(minResult.y == 2.0);
+    assert(minResult.z == 3.0);
+
+    CM_Vector3F64 maxResult =
+        CM_Vector3_MaxF64(nanValue, normalValue);
+
+    assert(isnan(maxResult.x));
+    assert(maxResult.y == 4.0);
+    assert(maxResult.z == 5.0);
+
+    CM_Vector3F64 clampResult =
+        CM_Vector3_ClampF64(
+            nanValue,
+            (CM_Vector3F64){0.0, 0.0, 0.0},
+            (CM_Vector3F64){6.0, 6.0, 6.0}
+        );
+
+    assert(isnan(clampResult.x));
+    assert(clampResult.y == 2.0);
+    assert(clampResult.z == 3.0);
+}
+
+static void TestVector3F32Movement(void)
+{
+    CM_Vector3F32 current = {0.0f, 0.0f, 0.0f};
+    CM_Vector3F32 target = {10.0f, 0.0f, 0.0f};
+
+    CM_Vector3F32 result =
+        CM_Vector3_MoveTowardsF32(current, target, 3.0f);
+
+    assert(result.x == 3.0f);
+    assert(result.y == 0.0f);
+    assert(result.z == 0.0f);
+
+    result = CM_Vector3_MoveTowardsF32(current, target, 20.0f);
+
+    assert(result.x == 10.0f);
+    assert(result.y == 0.0f);
+    assert(result.z == 0.0f);
+
+    result = CM_Vector3_ClampMagnitudeF32(
+        (CM_Vector3F32){6.0f, 8.0f, 0.0f},
+        5.0f
+    );
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y - 4.0f) < 0.00001f);
+    assert(result.z == 0.0f);
+
+    result = CM_Vector3_DirectionF32(
+        (CM_Vector3F32){1.0f, 2.0f, 3.0f},
+        (CM_Vector3F32){4.0f, 6.0f, 3.0f}
+    );
+
+    assert(fabsf(result.x - 0.6f) < 0.00001f);
+    assert(fabsf(result.y - 0.8f) < 0.00001f);
+    assert(result.z == 0.0f);
+
+    result = CM_Vector3_DirectionF32(current, current);
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+    assert(result.z == 0.0f);
+}
+
+static void TestVector3F64Movement(void)
+{
+    CM_Vector3F64 current = {0.0, 0.0, 0.0};
+    CM_Vector3F64 target = {10.0, 0.0, 0.0};
+
+    CM_Vector3F64 result =
+        CM_Vector3_MoveTowardsF64(current, target, 3.0);
+
+    assert(result.x == 3.0);
+    assert(result.y == 0.0);
+    assert(result.z == 0.0);
+
+    result = CM_Vector3_MoveTowardsF64(current, target, 20.0);
+
+    assert(result.x == 10.0);
+    assert(result.y == 0.0);
+    assert(result.z == 0.0);
+
+    result = CM_Vector3_ClampMagnitudeF64(
+        (CM_Vector3F64){6.0, 8.0, 0.0},
+        5.0
+    );
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y - 4.0) < 0.0000000001);
+    assert(result.z == 0.0);
+
+    result = CM_Vector3_DirectionF64(
+        (CM_Vector3F64){1.0, 2.0, 3.0},
+        (CM_Vector3F64){4.0, 6.0, 3.0}
+    );
+
+    assert(fabs(result.x - 0.6) < 0.0000000001);
+    assert(fabs(result.y - 0.8) < 0.0000000001);
+    assert(result.z == 0.0);
+
+    result = CM_Vector3_DirectionF64(current, current);
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+    assert(result.z == 0.0);
+}
+
+static void TestVector3F32EdgeCases(void)
+{
+    CM_Vector3F32 zero = {0.0f, 0.0f, 0.0f};
+    CM_Vector3F32 value = {1.0f, 2.0f, 3.0f};
+
+    CM_Vector3F32 result = CM_Vector3_NormalizeF32(zero);
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+    assert(result.z == 0.0f);
+
+    result = CM_Vector3_DivideScalarF32(value, -0.0f);
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+    assert(isnan(result.z));
+
+    result = CM_Vector3_ClampF32(
+        value,
+        (CM_Vector3F32){2.0f, 0.0f, 0.0f},
+        (CM_Vector3F32){1.0f, 3.0f, 4.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 2.0f);
+    assert(result.z == 3.0f);
+
+    result = CM_Vector3_SignF32(
+        (CM_Vector3F32){NAN, INFINITY, -INFINITY}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 1.0f);
+    assert(result.z == -1.0f);
+
+    CM_Vector3F32 nanVector = {NAN, 2.0f, 3.0f};
+
+    assert(!CM_Vector3_EqualsF32(nanVector, nanVector));
+    assert(!CM_Vector3_ApproximatelyEqualsF32(value, value, -1.0f));
+    assert(!CM_Vector3_ApproximatelyNotEqualsF32(value, value, NAN));
+}
+
+static void TestVector3F64EdgeCases(void)
+{
+    CM_Vector3F64 zero = {0.0, 0.0, 0.0};
+    CM_Vector3F64 value = {1.0, 2.0, 3.0};
+
+    CM_Vector3F64 result = CM_Vector3_NormalizeF64(zero);
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+    assert(result.z == 0.0);
+
+    result = CM_Vector3_DivideScalarF64(value, -0.0);
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+    assert(isnan(result.z));
+
+    result = CM_Vector3_ClampF64(
+        value,
+        (CM_Vector3F64){2.0, 0.0, 0.0},
+        (CM_Vector3F64){1.0, 3.0, 4.0}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 2.0);
+    assert(result.z == 3.0);
+
+    result = CM_Vector3_SignF64(
+        (CM_Vector3F64){NAN, INFINITY, -INFINITY}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 1.0);
+    assert(result.z == -1.0);
+
+    CM_Vector3F64 nanVector = {NAN, 2.0, 3.0};
+
+    assert(!CM_Vector3_EqualsF64(nanVector, nanVector));
+    assert(!CM_Vector3_ApproximatelyEqualsF64(value, value, -1.0));
+    assert(!CM_Vector3_ApproximatelyNotEqualsF64(value, value, NAN));
+}
 
 static void TestVector4F32Constants(void)
 {
@@ -169,6 +1471,693 @@ static void TestVector4F64Constants(void)
     assert(negativeUnitW.x == 0.0 && negativeUnitW.y == 0.0 && negativeUnitW.z == 0.0 && negativeUnitW.w == -1.0);
 }
 
+
+/* Vector4 F32 Arithmetic Tests */
+
+static void TestVector4F32Arithmetic(void)
+{
+    CM_Vector4F32 a = {1.0f, 2.0f, 3.0f, 4.0f};
+    CM_Vector4F32 b = {5.0f, 6.0f, 7.0f, 8.0f};
+
+    CM_Vector4F32 result = CM_Vector4_AddF32(a, b);
+
+    assert(result.x == 6.0f);
+    assert(result.y == 8.0f);
+    assert(result.z == 10.0f);
+    assert(result.w == 12.0f);
+
+    result = CM_Vector4_SubtractF32(b, a);
+
+    assert(result.x == 4.0f);
+    assert(result.y == 4.0f);
+    assert(result.z == 4.0f);
+    assert(result.w == 4.0f);
+
+    result = CM_Vector4_NegateF32(a);
+
+    assert(result.x == -1.0f);
+    assert(result.y == -2.0f);
+    assert(result.z == -3.0f);
+    assert(result.w == -4.0f);
+}
+
+/* Vector4 F64 Arithmetic Tests */
+
+static void TestVector4F64Arithmetic(void)
+{
+    CM_Vector4F64 a = {1.0, 2.0, 3.0, 4.0};
+    CM_Vector4F64 b = {5.0, 6.0, 7.0, 8.0};
+
+    CM_Vector4F64 result = CM_Vector4_AddF64(a, b);
+
+    assert(result.x == 6.0);
+    assert(result.y == 8.0);
+    assert(result.z == 10.0);
+    assert(result.w == 12.0);
+
+    result = CM_Vector4_SubtractF64(b, a);
+
+    assert(result.x == 4.0);
+    assert(result.y == 4.0);
+    assert(result.z == 4.0);
+    assert(result.w == 4.0);
+
+    result = CM_Vector4_NegateF64(a);
+
+    assert(result.x == -1.0);
+    assert(result.y == -2.0);
+    assert(result.z == -3.0);
+    assert(result.w == -4.0);
+}
+
+
+/* Vector4 F32 Multiply & Divide Tests */
+
+static void TestVector4F32MultiplyDivide(void)
+{
+    CM_Vector4F32 a = {2.0f, 4.0f, 6.0f, 8.0f};
+    CM_Vector4F32 b = {2.0f, 2.0f, 3.0f, 4.0f};
+
+    CM_Vector4F32 result =
+        CM_Vector4_MultiplyScalarF32(a, 2.0f);
+
+    assert(result.x == 4.0f);
+    assert(result.y == 8.0f);
+    assert(result.z == 12.0f);
+    assert(result.w == 16.0f);
+
+    result = CM_Vector4_MultiplyF32(a, b);
+
+    assert(result.x == 4.0f);
+    assert(result.y == 8.0f);
+    assert(result.z == 18.0f);
+    assert(result.w == 32.0f);
+
+    result = CM_Vector4_DivideScalarF32(a, 2.0f);
+
+    assert(result.x == 1.0f);
+    assert(result.y == 2.0f);
+    assert(result.z == 3.0f);
+    assert(result.w == 4.0f);
+
+    result = CM_Vector4_DivideF32(a, b);
+
+    assert(result.x == 1.0f);
+    assert(result.y == 2.0f);
+    assert(result.z == 2.0f);
+    assert(result.w == 2.0f);
+}
+
+/* Vector4 F64 Multiply & Divide Tests */
+
+static void TestVector4F64MultiplyDivide(void)
+{
+    CM_Vector4F64 a = {2.0, 4.0, 6.0, 8.0};
+    CM_Vector4F64 b = {2.0, 2.0, 3.0, 4.0};
+
+    CM_Vector4F64 result =
+        CM_Vector4_MultiplyScalarF64(a, 2.0);
+
+    assert(result.x == 4.0);
+    assert(result.y == 8.0);
+    assert(result.z == 12.0);
+    assert(result.w == 16.0);
+
+    result = CM_Vector4_MultiplyF64(a, b);
+
+    assert(result.x == 4.0);
+    assert(result.y == 8.0);
+    assert(result.z == 18.0);
+    assert(result.w == 32.0);
+
+    result = CM_Vector4_DivideScalarF64(a, 2.0);
+
+    assert(result.x == 1.0);
+    assert(result.y == 2.0);
+    assert(result.z == 3.0);
+    assert(result.w == 4.0);
+
+    result = CM_Vector4_DivideF64(a, b);
+
+    assert(result.x == 1.0);
+    assert(result.y == 2.0);
+    assert(result.z == 2.0);
+    assert(result.w == 2.0);
+}
+
+
+/* Vector4 F32 Dot Product Test */
+
+static void TestVector4F32Dot(void)
+{
+    CM_Vector4F32 a = {1.0f, 2.0f, 3.0f, 4.0f};
+    CM_Vector4F32 b = {5.0f, 6.0f, 7.0f, 8.0f};
+
+    CM_Float32 result = CM_Vector4_DotF32(a, b);
+
+    assert(result == 70.0f);
+}
+
+/* Vector4 F64 Dot Product Test */
+
+static void TestVector4F64Dot(void)
+{
+    CM_Vector4F64 a = {1.0, 2.0, 3.0, 4.0};
+    CM_Vector4F64 b = {5.0, 6.0, 7.0, 8.0};
+
+    CM_Float64 result = CM_Vector4_DotF64(a, b);
+
+    assert(result == 70.0);
+}
+
+
+/* Vector4 F32 Geometry Tests */
+
+static void TestVector4F32Geometry(void)
+{
+    CM_Vector4F32 a = {2.0f, 2.0f, 2.0f, 2.0f};
+    CM_Vector4F32 b = {1.0f, 2.0f, 3.0f, 4.0f};
+
+    assert(CM_Vector4_LengthSquaredF32(a) == 16.0f);
+    assert(fabsf(CM_Vector4_LengthF32(a) - 4.0f) < 1e-6f);
+
+    assert(fabsf(
+        CM_Vector4_DistanceF32(b, a) - sqrtf(6.0f)
+    ) < 1e-6f);
+
+    CM_Vector4F32 normalized = CM_Vector4_NormalizeF32(a);
+
+    assert(fabsf(normalized.x - 0.5f) < 1e-6f);
+    assert(fabsf(normalized.y - 0.5f) < 1e-6f);
+    assert(fabsf(normalized.z - 0.5f) < 1e-6f);
+    assert(fabsf(normalized.w - 0.5f) < 1e-6f);
+}
+
+/* Vector4 F64 Geometry Tests */
+
+static void TestVector4F64Geometry(void)
+{
+    CM_Vector4F64 a = {2.0, 2.0, 2.0, 2.0};
+    CM_Vector4F64 b = {1.0, 2.0, 3.0, 4.0};
+
+    assert(CM_Vector4_LengthSquaredF64(a) == 16.0);
+    assert(fabs(CM_Vector4_LengthF64(a) - 4.0) < 1e-12);
+
+    assert(fabs(
+        CM_Vector4_DistanceF64(b, a) - sqrt(6.0)
+    ) < 1e-12);
+
+    CM_Vector4F64 normalized = CM_Vector4_NormalizeF64(a);
+
+    assert(fabs(normalized.x - 0.5) < 1e-12);
+    assert(fabs(normalized.y - 0.5) < 1e-12);
+    assert(fabs(normalized.z - 0.5) < 1e-12);
+    assert(fabs(normalized.w - 0.5) < 1e-12);
+}
+
+
+/* Vector4 F32 Comparison Tests */
+
+static void TestVector4F32Comparison(void)
+{
+    CM_Vector4F32 a = {1.0f, 2.0f, 3.0f, 4.0f};
+    CM_Vector4F32 b = {1.0f, 2.0f, 3.0f, 4.0f};
+    CM_Vector4F32 c = {1.0f, 2.0f, 3.0f, 4.001f};
+
+    assert(CM_Vector4_EqualsF32(a, b));
+    assert(!CM_Vector4_NotEqualsF32(a, b));
+
+    assert(CM_Vector4_NotEqualsF32(a, c));
+    assert(!CM_Vector4_EqualsF32(a, c));
+
+    assert(CM_Vector4_ApproximatelyEqualsF32(a, c, 0.01f));
+    assert(CM_Vector4_ApproximatelyNotEqualsF32(a, c, 0.0001f));
+}
+
+/* Vector4 F64 Comparison Tests */
+
+static void TestVector4F64Comparison(void)
+{
+    CM_Vector4F64 a = {1.0, 2.0, 3.0, 4.0};
+    CM_Vector4F64 b = {1.0, 2.0, 3.0, 4.0};
+    CM_Vector4F64 c = {1.0, 2.0, 3.0, 4.001};
+
+    assert(CM_Vector4_EqualsF64(a, b));
+    assert(!CM_Vector4_NotEqualsF64(a, b));
+
+    assert(CM_Vector4_NotEqualsF64(a, c));
+    assert(!CM_Vector4_EqualsF64(a, c));
+
+    assert(CM_Vector4_ApproximatelyEqualsF64(a, c, 0.01));
+    assert(CM_Vector4_ApproximatelyNotEqualsF64(a, c, 0.0001));
+}
+
+
+/* Vector4 F32 Interpolation Tests */
+
+static void TestVector4F32Interpolation(void)
+{
+    CM_Vector4F32 a = {1.0f, 0.0f, 0.0f, 0.0f};
+    CM_Vector4F32 b = {0.0f, 1.0f, 0.0f, 0.0f};
+
+    CM_Vector4F32 result = CM_Vector4_LerpF32(a, b, 0.5f);
+
+    assert(fabsf(result.x - 0.5f) < 1e-6f);
+    assert(fabsf(result.y - 0.5f) < 1e-6f);
+
+    result = CM_Vector4_NlerpF32(a, b, 0.5f);
+
+    assert(fabsf(result.x - 0.7071067f) < 1e-5f);
+    assert(fabsf(result.y - 0.7071067f) < 1e-5f);
+
+    result = CM_Vector4_SlerpF32(a, b, 0.5f);
+
+    assert(fabsf(result.x - 0.7071067f) < 1e-5f);
+    assert(fabsf(result.y - 0.7071067f) < 1e-5f);
+
+    CM_Vector4F32 opposite = {-1.0f, 0.0f, 0.0f, 0.0f};
+
+    result = CM_Vector4_SlerpF32(a, opposite, 0.5f);
+
+    assert(fabsf(CM_Vector4_LengthF32(result) - 1.0f) < 1e-5f);
+}
+
+/* Vector4 F64 Interpolation Tests */
+
+static void TestVector4F64Interpolation(void)
+{
+    CM_Vector4F64 a = {1.0, 0.0, 0.0, 0.0};
+    CM_Vector4F64 b = {0.0, 1.0, 0.0, 0.0};
+
+    CM_Vector4F64 result = CM_Vector4_LerpF64(a, b, 0.5);
+
+    assert(fabs(result.x - 0.5) < 1e-12);
+    assert(fabs(result.y - 0.5) < 1e-12);
+
+    result = CM_Vector4_NlerpF64(a, b, 0.5);
+
+    assert(fabs(result.x - 0.7071067811865475) < 1e-12);
+    assert(fabs(result.y - 0.7071067811865475) < 1e-12);
+
+    result = CM_Vector4_SlerpF64(a, b, 0.5);
+
+    assert(fabs(result.x - 0.7071067811865475) < 1e-12);
+    assert(fabs(result.y - 0.7071067811865475) < 1e-12);
+
+    CM_Vector4F64 opposite = {-1.0, 0.0, 0.0, 0.0};
+
+    result = CM_Vector4_SlerpF64(a, opposite, 0.5);
+
+    assert(fabs(CM_Vector4_LengthF64(result) - 1.0) < 1e-12);
+}
+
+
+/* Vector4 F32 Reflect & Project Tests */
+
+static void TestVector4F32ReflectProject(void)
+{
+    CM_Vector4F32 value = {1.0f, -1.0f, 0.0f, 0.0f};
+    CM_Vector4F32 normal = {0.0f, 1.0f, 0.0f, 0.0f};
+
+    CM_Vector4F32 result =
+        CM_Vector4_ReflectF32(value, normal);
+
+    assert(result.x == 1.0f);
+    assert(result.y == 1.0f);
+    assert(result.z == 0.0f);
+    assert(result.w == 0.0f);
+
+    result = CM_Vector4_ProjectF32(value, normal);
+
+    assert(result.x == 0.0f);
+    assert(result.y == -1.0f);
+    assert(result.z == 0.0f);
+    assert(result.w == 0.0f);
+}
+
+/* Vector4 F64 Reflect & Project Tests */
+
+static void TestVector4F64ReflectProject(void)
+{
+    CM_Vector4F64 value = {1.0, -1.0, 0.0, 0.0};
+    CM_Vector4F64 normal = {0.0, 1.0, 0.0, 0.0};
+
+    CM_Vector4F64 result =
+        CM_Vector4_ReflectF64(value, normal);
+
+    assert(result.x == 1.0);
+    assert(result.y == 1.0);
+    assert(result.z == 0.0);
+    assert(result.w == 0.0);
+
+    result = CM_Vector4_ProjectF64(value, normal);
+
+    assert(result.x == 0.0);
+    assert(result.y == -1.0);
+    assert(result.z == 0.0);
+    assert(result.w == 0.0);
+}
+
+
+/* Vector4 F32 Angle Between Tests */
+
+static void TestVector4F32AngleBetween(void)
+{
+    CM_Vector4F32 a = {1.0f, 0.0f, 0.0f, 0.0f};
+    CM_Vector4F32 b = {0.0f, 1.0f, 0.0f, 0.0f};
+
+    CM_Float32 angle = CM_Vector4_AngleBetweenF32(a, b);
+
+    assert(fabsf(angle - (float)(acos(-1.0) / 2.0)) < 1e-5f);
+
+    CM_Vector4F32 opposite = {-1.0f, 0.0f, 0.0f, 0.0f};
+
+    angle = CM_Vector4_AngleBetweenF32(a, opposite);
+
+    assert(fabsf(angle - (float)acos(-1.0)) < 1e-5f);
+
+    CM_Vector4F32 zero = CM_Vector4_ZeroF32();
+
+    assert(isnan(CM_Vector4_AngleBetweenF32(a, zero)));
+}
+
+/* Vector4 F64 Angle Between Tests */
+
+static void TestVector4F64AngleBetween(void)
+{
+    CM_Vector4F64 a = {1.0, 0.0, 0.0, 0.0};
+    CM_Vector4F64 b = {0.0, 1.0, 0.0, 0.0};
+
+    CM_Float64 angle = CM_Vector4_AngleBetweenF64(a, b);
+
+    assert(fabs(angle - (acos(-1.0) / 2.0)) < 1e-12);
+
+    CM_Vector4F64 opposite = {-1.0, 0.0, 0.0, 0.0};
+
+    angle = CM_Vector4_AngleBetweenF64(a, opposite);
+
+    assert(fabs(angle - acos(-1.0)) < 1e-12);
+
+    CM_Vector4F64 zero = CM_Vector4_ZeroF64();
+
+    assert(isnan(CM_Vector4_AngleBetweenF64(a, zero)));
+}
+
+
+/* Vector4 F32 Utilities Tests */
+
+static void TestVector4F32Utilities(void)
+{
+    CM_Vector4F32 a = {-2.0f, 4.0f, -6.0f, 8.0f};
+    CM_Vector4F32 b = {1.0f, 3.0f, -7.0f, 9.0f};
+
+    CM_Vector4F32 result = CM_Vector4_MinF32(a, b);
+
+    assert(result.x == -2.0f);
+    assert(result.y == 3.0f);
+    assert(result.z == -7.0f);
+    assert(result.w == 8.0f);
+
+    result = CM_Vector4_MaxF32(a, b);
+
+    assert(result.x == 1.0f);
+    assert(result.y == 4.0f);
+    assert(result.z == -6.0f);
+    assert(result.w == 9.0f);
+
+    result = CM_Vector4_ClampF32(a, (CM_Vector4F32){-1.0f, -1.0f, -1.0f, -1.0f}, (CM_Vector4F32){5.0f, 5.0f, 5.0f, 5.0f});
+
+    assert(result.x == -1.0f);
+    assert(result.y == 4.0f);
+    assert(result.z == -1.0f);
+    assert(result.w == 5.0f);
+
+    result = CM_Vector4_AbsF32(a);
+
+    assert(result.x == 2.0f);
+    assert(result.y == 4.0f);
+    assert(result.z == 6.0f);
+    assert(result.w == 8.0f);
+
+    result = CM_Vector4_SignF32(a);
+
+    assert(result.x == -1.0f);
+    assert(result.y == 1.0f);
+    assert(result.z == -1.0f);
+    assert(result.w == 1.0f);
+
+    /* NaN propagation */
+
+    CM_Vector4F32 nanValue = {NAN, 2.0f, 3.0f, 4.0f};
+    CM_Vector4F32 normalValue = {1.0f, 5.0f, 6.0f, 7.0f};
+
+    CM_Vector4F32 minResult =
+        CM_Vector4_MinF32(nanValue, normalValue);
+
+    assert(isnan(minResult.x));
+    assert(minResult.y == 2.0f);
+    assert(minResult.z == 3.0f);
+    assert(minResult.w == 4.0f);
+
+    CM_Vector4F32 maxResult =
+        CM_Vector4_MaxF32(nanValue, normalValue);
+
+    assert(isnan(maxResult.x));
+    assert(maxResult.y == 5.0f);
+    assert(maxResult.z == 6.0f);
+    assert(maxResult.w == 7.0f);
+
+    CM_Vector4F32 clampResult =
+        CM_Vector4_ClampF32(
+            nanValue,
+            (CM_Vector4F32){0.0f, 0.0f, 0.0f, 0.0f},
+            (CM_Vector4F32){8.0f, 8.0f, 8.0f, 8.0f}
+        );
+
+    assert(isnan(clampResult.x));
+    assert(clampResult.y == 2.0f);
+    assert(clampResult.z == 3.0f);
+    assert(clampResult.w == 4.0f);
+}
+
+/* Vector4 F64 Utilities Tests */
+
+static void TestVector4F64Utilities(void)
+{
+    CM_Vector4F64 a = {-2.0, 4.0, -6.0, 8.0};
+    CM_Vector4F64 b = {1.0, 3.0, -7.0, 9.0};
+
+    CM_Vector4F64 result = CM_Vector4_MinF64(a, b);
+
+    assert(result.x == -2.0);
+    assert(result.y == 3.0);
+    assert(result.z == -7.0);
+    assert(result.w == 8.0);
+
+    result = CM_Vector4_MaxF64(a, b);
+
+    assert(result.x == 1.0);
+    assert(result.y == 4.0);
+    assert(result.z == -6.0);
+    assert(result.w == 9.0);
+
+    result = CM_Vector4_ClampF64(a, (CM_Vector4F64){-1.0, -1.0, -1.0, -1.0}, (CM_Vector4F64){5.0, 5.0, 5.0, 5.0});
+
+    assert(result.x == -1.0);
+    assert(result.y == 4.0);
+    assert(result.z == -1.0);
+    assert(result.w == 5.0);
+
+    result = CM_Vector4_AbsF64(a);
+
+    assert(result.x == 2.0);
+    assert(result.y == 4.0);
+    assert(result.z == 6.0);
+    assert(result.w == 8.0);
+
+    result = CM_Vector4_SignF64(a);
+
+    assert(result.x == -1.0);
+    assert(result.y == 1.0);
+    assert(result.z == -1.0);
+    assert(result.w == 1.0);
+
+    /* NaN propagation */
+
+    CM_Vector4F64 nanValue = {NAN, 2.0, 3.0, 4.0};
+    CM_Vector4F64 normalValue = {1.0, 5.0, 6.0, 7.0};
+
+    CM_Vector4F64 minResult =
+        CM_Vector4_MinF64(nanValue, normalValue);
+
+    assert(isnan(minResult.x));
+    assert(minResult.y == 2.0);
+    assert(minResult.z == 3.0);
+    assert(minResult.w == 4.0);
+
+    CM_Vector4F64 maxResult =
+        CM_Vector4_MaxF64(nanValue, normalValue);
+
+    assert(isnan(maxResult.x));
+    assert(maxResult.y == 5.0);
+    assert(maxResult.z == 6.0);
+    assert(maxResult.w == 7.0);
+
+    CM_Vector4F64 clampResult =
+        CM_Vector4_ClampF64(
+            nanValue,
+            (CM_Vector4F64){0.0, 0.0, 0.0, 0.0},
+            (CM_Vector4F64){8.0, 8.0, 8.0, 8.0}
+        );
+
+    assert(isnan(clampResult.x));
+    assert(clampResult.y == 2.0);
+    assert(clampResult.z == 3.0);
+    assert(clampResult.w == 4.0);
+}
+
+
+/* Vector4 F32 Movement Tests */
+
+static void TestVector4F32Movement(void)
+{
+    CM_Vector4F32 current = {0.0f, 0.0f, 0.0f, 0.0f};
+    CM_Vector4F32 target = {3.0f, 0.0f, 0.0f, 4.0f};
+
+    CM_Vector4F32 result =
+        CM_Vector4_MoveTowardsF32(current, target, 2.0f);
+
+    assert(fabsf(result.x - 1.2f) < 1e-6f);
+    assert(fabsf(result.w - 1.6f) < 1e-6f);
+
+    result = CM_Vector4_ClampMagnitudeF32(target, 2.5f);
+
+    assert(fabsf(CM_Vector4_LengthF32(result) - 2.5f) < 1e-5f);
+
+    result = CM_Vector4_DirectionF32(current, target);
+
+    assert(fabsf(result.x - 0.6f) < 1e-6f);
+    assert(fabsf(result.w - 0.8f) < 1e-6f);
+}
+
+/* Vector4 F64 Movement Tests */
+
+static void TestVector4F64Movement(void)
+{
+    CM_Vector4F64 current = {0.0, 0.0, 0.0, 0.0};
+    CM_Vector4F64 target = {3.0, 0.0, 0.0, 4.0};
+
+    CM_Vector4F64 result =
+        CM_Vector4_MoveTowardsF64(current, target, 2.0);
+
+    assert(fabs(result.x - 1.2) < 1e-12);
+    assert(fabs(result.w - 1.6) < 1e-12);
+
+    result = CM_Vector4_ClampMagnitudeF64(target, 2.5);
+
+    assert(fabs(CM_Vector4_LengthF64(result) - 2.5) < 1e-12);
+
+    result = CM_Vector4_DirectionF64(current, target);
+
+    assert(fabs(result.x - 0.6) < 1e-12);
+    assert(fabs(result.w - 0.8) < 1e-12);
+}
+
+
+/* Vector4 F32 Edge Cases */
+
+static void TestVector4F32EdgeCases(void)
+{
+    CM_Vector4F32 zero = CM_Vector4_ZeroF32();
+    CM_Vector4F32 a = {1.0f, 2.0f, 3.0f, 4.0f};
+
+    CM_Vector4F32 result = CM_Vector4_NormalizeF32(zero);
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+    assert(result.z == 0.0f);
+    assert(result.w == 0.0f);
+
+    result = CM_Vector4_DivideScalarF32(a, 0.0f);
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+    assert(isnan(result.z));
+    assert(isnan(result.w));
+
+    result = CM_Vector4_DivideF32(
+        a,
+        (CM_Vector4F32){0.0f, 2.0f, 0.0f, 4.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 1.0f);
+    assert(isnan(result.z));
+    assert(result.w == 1.0f);
+
+    result = CM_Vector4_ClampF32(a, (CM_Vector4F32){5.0f, 5.0f, 5.0f, 5.0f}, (CM_Vector4F32){2.0f, 2.0f, 2.0f, 2.0f});
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+    assert(isnan(result.z));
+    assert(isnan(result.w));
+
+    assert(!CM_Vector4_ApproximatelyEqualsF32(a, a, -1.0f));
+    assert(!CM_Vector4_ApproximatelyEqualsF32(a, a, NAN));
+
+    CM_Vector4F32 nanVector = {NAN, 2.0f, 3.0f, 4.0f};
+
+    assert(!CM_Vector4_EqualsF32(nanVector, nanVector));
+    assert(isnan(CM_Vector4_AngleBetweenF32(a, zero)));
+}
+
+/* Vector4 F64 Edge Cases */
+
+static void TestVector4F64EdgeCases(void)
+{
+    CM_Vector4F64 zero = CM_Vector4_ZeroF64();
+    CM_Vector4F64 a = {1.0, 2.0, 3.0, 4.0};
+
+    CM_Vector4F64 result = CM_Vector4_NormalizeF64(zero);
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+    assert(result.z == 0.0);
+    assert(result.w == 0.0);
+
+    result = CM_Vector4_DivideScalarF64(a, 0.0);
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+    assert(isnan(result.z));
+    assert(isnan(result.w));
+
+    result = CM_Vector4_DivideF64(
+        a,
+        (CM_Vector4F64){0.0, 2.0, 0.0, 4.0}
+    );
+
+    assert(isnan(result.x));
+    assert(result.y == 1.0);
+    assert(isnan(result.z));
+    assert(result.w == 1.0);
+
+    result = CM_Vector4_ClampF64(a, (CM_Vector4F64){5.0, 5.0, 5.0, 5.0}, (CM_Vector4F64){2.0, 2.0, 2.0, 2.0});
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+    assert(isnan(result.z));
+    assert(isnan(result.w));
+
+    assert(!CM_Vector4_ApproximatelyEqualsF64(a, a, -1.0));
+    assert(!CM_Vector4_ApproximatelyEqualsF64(a, a, NAN));
+
+    CM_Vector4F64 nanVector = {NAN, 2.0, 3.0, 4.0};
+
+    assert(!CM_Vector4_EqualsF64(nanVector, nanVector));
+    assert(isnan(CM_Vector4_AngleBetweenF64(a, zero)));
+}
+
 int main(void)
 {
     TestVector2F32Constants();
@@ -177,6 +2166,83 @@ int main(void)
     TestVector3F64Constants();
     TestVector4F32Constants();
     TestVector4F64Constants();
+
+    TestVector2F32Arithmetic();
+    TestVector2F64Arithmetic();
+    TestVector3F32Arithmetic();
+    TestVector3F64Arithmetic();
+    TestVector4F32Arithmetic();
+    TestVector4F64Arithmetic();
+
+    TestVector4F32MultiplyDivide();
+    TestVector4F64MultiplyDivide();
+
+    TestVector2F32DotCross();
+    TestVector2F64DotCross();
+    TestVector3F32DotCross();
+    TestVector3F64DotCross();
+
+    TestVector4F32Dot();
+    TestVector4F64Dot();
+
+    TestVector2F32Geometry();
+    TestVector2F64Geometry();
+    TestVector3F32Geometry();
+    TestVector3F64Geometry();
+    TestVector4F32Geometry();
+    TestVector4F64Geometry();
+
+    TestVector2F32Comparison();
+    TestVector2F64Comparison();
+    TestVector3F32Comparison();
+    TestVector3F64Comparison();
+    TestVector4F32Comparison();
+    TestVector4F64Comparison();
+
+    TestVector2F32Interpolation();
+    TestVector2F64Interpolation();
+    TestVector3F32Interpolation();
+    TestVector3F64Interpolation();
+    TestVector4F32Interpolation();
+    TestVector4F64Interpolation();
+
+    TestVector2F32ReflectProject();
+    TestVector2F64ReflectProject();
+    TestVector3F32ReflectProject();
+    TestVector3F64ReflectProject();
+    TestVector4F32ReflectProject();
+    TestVector4F64ReflectProject();
+
+    TestVector2F32AngleBetween();
+    TestVector2F64AngleBetween();
+    TestVector3F32AngleBetween();
+    TestVector3F64AngleBetween();
+    TestVector4F32AngleBetween();
+    TestVector4F64AngleBetween();
+
+    TestVector2F32Utilities();
+    TestVector2F64Utilities();
+    TestVector3F32Utilities();
+    TestVector3F64Utilities();
+    TestVector4F32Utilities();
+    TestVector4F64Utilities();
+
+    TestVector2F32Movement();
+    TestVector2F64Movement();
+    TestVector3F32Movement();
+    TestVector3F64Movement();
+    TestVector4F32Movement();
+    TestVector4F64Movement();
+
+    TestVector2F32Rotation();
+    TestVector2F64Rotation();
+
+    TestVector2F32EdgeCases();
+    TestVector2F64EdgeCases();
+    TestVector3F32EdgeCases();
+    TestVector3F64EdgeCases();
+    TestVector4F32EdgeCases();
+    TestVector4F64EdgeCases();
 
     printf("Vector tests passed.\n");
 
