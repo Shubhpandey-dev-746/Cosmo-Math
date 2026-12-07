@@ -14,4 +14,10 @@ option(COSMOMATH_BUILD_TESTS "Build CosmoMath tests" ON)
 option(COSMOMATH_BUILD_BENCHMARKS "Build benchmarks" OFF)
 option(COSMOMATH_BUILD_EXAMPLES "Build examples" ON)
 
+include(CTest)
+
 add_subdirectory(Modules/Core)
+
+if(BUILD_TESTING AND COSMOMATH_BUILD_TESTS)
+    add_subdirectory(Tests)
+endif()
