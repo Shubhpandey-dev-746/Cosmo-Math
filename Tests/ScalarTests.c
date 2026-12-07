@@ -1,0 +1,110 @@
+#include "CosmoMath/Scalar/Scalar.h"
+
+#include <math.h>
+#include <stdio.h>
+
+#define CHECK(condition)                                      \
+    do                                                        \
+    {                                                         \
+        if (!(condition))                                     \
+        {                                                     \
+            printf("FAILED: %s (line %d)\n",                  \
+                   #condition, __LINE__);                    \
+            return 1;                                         \
+        }                                                     \
+    } while (0)
+
+#define NEAR_F32(a, b) (fabsf((a) - (b)) <= 1e-6f)
+#define NEAR_F64(a, b) (fabs((a) - (b)) <= 1e-12)
+
+/* Minimum and Maximum */
+
+static int TestMinMax(void)
+{
+    CHECK(CM_Scalar_MinF32(5.0f, 3.0f) == 3.0f);
+    CHECK(CM_Scalar_MinF64(5.0, 3.0) == 3.0);
+
+    CHECK(CM_Scalar_MaxF32(5.0f, 3.0f) == 5.0f);
+    CHECK(CM_Scalar_MaxF64(5.0, 3.0) == 5.0);
+
+    CHECK(isnan(CM_Scalar_MinF32(NAN, 1.0f)));
+    CHECK(isnan(CM_Scalar_MaxF64(1.0, NAN)));
+
+    return 0;
+}
+
+/* Clamp */
+
+static int TestClamp(void)
+{
+    CHECK(CM_Scalar_ClampF32(5.0f, 0.0f, 10.0f) == 5.0f);
+    CHECK(CM_Scalar_ClampF32(-5.0f, 0.0f, 10.0f) == 0.0f);
+    CHECK(CM_Scalar_ClampF64(15.0, 0.0, 10.0) == 10.0);
+
+    CHECK(CM_Scalar_ClampF64(5.0, 5.0, 5.0) == 5.0);
+    CHECK(isnan(CM_Scalar_ClampF32(NAN, 0.0f, 10.0f)));
+    CHECK(isnan(CM_Scalar_ClampF64(5.0, 10.0, 0.0)));
+
+    return 0;
+}
+
+/* Absolute value */
+
+static int TestAbs(void)
+{
+    CHECK(CM_Scalar_AbsF32(-5.0f) == 5.0f);
+    CHECK(CM_Scalar_AbsF64(-10.0) == 10.0);
+
+    CHECK(CM_Scalar_AbsF32(5.0f) == 5.0f);
+    CHECK(CM_Scalar_AbsF64(0.0) == 0.0);
+
+    return 0;
+}
+
+/* Linear interpolation */
+
+static int TestLerp(void)
+{
+    CHECK(NEAR_F32(CM_Scalar_LerpF32(0.0f, 10.0f, 0.5f), 5.0f));
+    CHECK(NEAR_F64(CM_Scalar_LerpF64(0.0, 10.0, 0.5), 5.0));
+
+    CHECK(CM_Scalar_LerpF32(2.0f, 8.0f, 0.0f) == 2.0f);
+    CHECK(CM_Scalar_LerpF64(2.0, 8.0, 1.0) == 8.0);
+
+    /* Extrapolation is allowed. */
+    CHECK(CM_Scalar_LerpF32(0.0f, 10.0f, 2.0f) == 20.0f);
+
+    return 0;
+}
+
+/* Floating-point classification */
+
+static int TestClassification(void)
+{
+    CHECK(CM_Scalar_IsFiniteF32(1.0f));
+    CHECK(CM_Scalar_IsFiniteF64(-100.0));
+
+    CHECK(!CM_Scalar_IsFiniteF32(INFINITY));
+    CHECK(!CM_Scalar_IsFiniteF64(-INFINITY));
+    CHECK(!CM_Scalar_IsFiniteF32(NAN));
+
+    CHECK(CM_Scalar_IsNaNF32(NAN));
+    CHECK(CM_Scalar_IsNaNF64(NAN));
+
+    CHECK(!CM_Scalar_IsNaNF32(1.0f));
+    CHECK(!CM_Scalar_IsNaNF64(INFINITY));
+
+    return 0;
+}
+
+int main(void)
+{
+    CHECK(TestMinMax() == 0);
+    CHECK(TestClamp() == 0);
+    CHECK(TestAbs() == 0);
+    CHECK(TestLerp() == 0);
+    CHECK(TestClassification() == 0);
+
+    printf("All Scalar tests passed.\n");
+    return 0;
+}

@@ -11,3 +11,17 @@ add_test(
     NAME CosmoMath.Core.Types
     COMMAND CosmoMathCoreTests
 )
+
+add_executable(CosmoMathScalarTests
+    ScalarTests.c
+)
+
+target_link_libraries(CosmoMathScalarTests
+    PRIVATE
+        CosmoMathScalar
+)
+
+add_test(
+    NAME CosmoMath.Scalar
+    COMMAND CosmoMathScalarTests
+)

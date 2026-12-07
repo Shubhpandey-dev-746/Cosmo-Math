@@ -17,6 +17,7 @@ option(COSMOMATH_BUILD_EXAMPLES "Build examples" ON)
 include(CTest)
 
 add_subdirectory(Modules/Core)
+add_subdirectory(Modules/Scalar)
 
 if(BUILD_TESTING AND COSMOMATH_BUILD_TESTS)
     add_subdirectory(Tests)
