@@ -1,3 +1,4 @@
+
 cmake_minimum_required(VERSION 3.25)
 
 project(CosmoMath
@@ -18,7 +19,9 @@ include(CTest)
 
 add_subdirectory(Modules/Core)
 add_subdirectory(Modules/Scalar)
+add_subdirectory(Modules/Vector)
 
 if(BUILD_TESTING AND COSMOMATH_BUILD_TESTS)
     add_subdirectory(Tests)
 endif()
+
