@@ -794,16 +794,19 @@ CM_Float64 CM_Vector2_AngleBetweenF64(
     CM_Vector2F64 na = CM_Vector2_NormalizeF64(a);
     CM_Vector2F64 nb = CM_Vector2_NormalizeF64(b);
 
-    if (CM_Vector2_LengthSquaredF64(na) == 0.0 ||
-        CM_Vector2_LengthSquaredF64(nb) == 0.0)
+    if ((na.x == 0.0 && na.y == 0.0) ||
+        (nb.x == 0.0 && nb.y == 0.0))
     {
         return NAN;
     }
 
-    CM_Float64 dot = CM_Vector2_DotF64(na, nb);
-    dot = fmax(-1.0, fmin(1.0, dot));
+    CM_Float64 cross =
+        na.x * nb.y - na.y * nb.x;
 
-    return acos(dot);
+    CM_Float64 dot =
+        na.x * nb.x + na.y * nb.y;
+
+    return atan2(fabs(cross), dot);
 }
 
 /* Vector2 Signed Angle - F32 */
