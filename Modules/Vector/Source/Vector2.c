@@ -763,16 +763,21 @@ CM_Float32 CM_Vector2_AngleBetweenF32(
     CM_Vector2F32 na = CM_Vector2_NormalizeF32(a);
     CM_Vector2F32 nb = CM_Vector2_NormalizeF32(b);
 
-    if (CM_Vector2_LengthSquaredF32(na) == 0.0f ||
-        CM_Vector2_LengthSquaredF32(nb) == 0.0f)
+    if ((na.x == 0.0f && na.y == 0.0f) ||
+        (nb.x == 0.0f && nb.y == 0.0f))
     {
         return NAN;
     }
 
-    CM_Float32 dot = CM_Vector2_DotF32(na, nb);
-    dot = fmaxf(-1.0f, fminf(1.0f, dot));
+    CM_Float64 cross =
+        (CM_Float64)na.x * nb.y -
+        (CM_Float64)na.y * nb.x;
 
-    return acosf(dot);
+    CM_Float64 dot =
+        (CM_Float64)na.x * nb.x +
+        (CM_Float64)na.y * nb.y;
+
+    return (CM_Float32)atan2(fabs(cross), dot);
 }
 
 /* Vector2 Angle Between - F64 */

@@ -536,6 +536,24 @@ static void TestVector2F32AngleBetween(void)
     CM_Vector2F32 perpendicular = CM_Vector2_PerpendicularF32(x);
     assert(perpendicular.x == 0.0f);
     assert(perpendicular.y == 1.0f);
+
+    /* Near-parallel vectors */
+
+    CM_Vector2F32 nearParallel = {1.0f, 0.000001f};
+
+    angle = CM_Vector2_AngleBetweenF32(x, nearParallel);
+
+    assert(angle > 0.0f);
+    assert(angle < 0.00001f);
+
+    /* Near-antiparallel vectors */
+
+    CM_Vector2F32 nearAntiparallel = {-1.0f, 0.000001f};
+
+    angle = CM_Vector2_AngleBetweenF32(x, nearAntiparallel);
+
+    assert(angle < 3.1415927f);
+    assert(angle > 3.1415f);
 }
 
 static void TestVector2F64AngleBetween(void)
