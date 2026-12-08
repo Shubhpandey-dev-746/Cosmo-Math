@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <time.h>
+#include <math.h>
 #include <stdint.h>
 
 #include "CosmoMath/Vector/Vector.h"
@@ -142,42 +143,118 @@ static void CM_PrintBenchmark(
            operationsPerSecond);
 }
 
-#define CM_RUN_BENCHMARK(name, expression)                 \
-    do                                                     \
-    {                                                      \
-        double samples[CM_BENCH_SAMPLES] = {0.0};          \
-                                                           \
+
+#define CM_RUN_BENCHMARK(name, expression)                  \
+    do                                                      \
+    {                                                       \
+        double samples[CM_BENCH_SAMPLES] = {0.0};           \
+        uint32_t completedSamples = 0;                      \
+                                                            \
         for (uint32_t sample = 0;                           \
-             sample < CM_BENCH_SAMPLES; ++sample)          \
-        {                                                  \
-            double warmupSum = 0.0;                        \
-                                                           \
-            for (uint64_t i = 0;                           \
-                 i < CM_BENCH_WARMUP_ITERATIONS; ++i)      \
-            {                                              \
-                warmupSum += (expression);                 \
-            }                                              \
-                                                           \
-            CM_BenchmarkSink = warmupSum;                  \
-                                                           \
-            double resultSum = 0.0;                        \
-            double start = CM_GetTimeSeconds();            \
-                                                           \
-            for (uint64_t i = 0;                           \
-                 i < CM_BENCH_ITERATIONS; ++i)             \
-            {                                              \
-                resultSum += (expression);                 \
-            }                                              \
-                                                           \
-            double end = CM_GetTimeSeconds();              \
-            CM_BenchmarkSink = resultSum;                  \
-                                                           \
-            samples[sample] = end - start;                 \
-        }                                                  \
-                                                           \
-        CM_PrintBenchmark(                                 \
-            name, samples, CM_BENCH_ITERATIONS);           \
+             sample < CM_BENCH_SAMPLES; ++sample)           \
+        {                                                   \
+            double warmupSum = 0.0;                         \
+                                                            \
+            for (uint64_t i = 0;                            \
+                 i < CM_BENCH_WARMUP_ITERATIONS; ++i)       \
+            {                                               \
+                warmupSum += (expression);                  \
+            }                                               \
+                                                            \
+            CM_BenchmarkSink = warmupSum;                   \
+            double resultSum = 0.0;                         \
+            double start = CM_GetTimeSeconds();             \
+                                                            \
+            if (start < 0.0)                                \
+            {                                               \
+                printf("%-30s | Timer start failed\n", name);\
+                break;                                      \
+            }                                               \
+                                                            \
+            for (uint64_t i = 0;                            \
+                 i < CM_BENCH_ITERATIONS; ++i)              \
+            {                                               \
+                resultSum += (expression);                  \
+            }                                               \
+                                                            \
+            double end = CM_GetTimeSeconds();               \
+                                                            \
+            if (end < 0.0 || end < start)                   \
+            {                                               \
+                printf("%-30s | Timer measurement failed\n", name); \
+                break;                                      \
+            }                                               \
+                                                            \
+            CM_BenchmarkSink = resultSum;                   \
+            samples[sample] = end - start;                  \
+            completedSamples++;                            \
+        }                                                   \
+                                                            \
+        if (completedSamples != CM_BENCH_SAMPLES)           \
+        {                                                   \
+            printf("%-30s | Incomplete benchmark samples\n", name); \
+        }                                                   \
+        else                                                \
+        {                                                   \
+            CM_PrintBenchmark(                              \
+                name, samples, CM_BENCH_ITERATIONS);        \
+        }                                                   \
+                                                            \
     } while (0)
+
+static double CM_BenchVector2LengthFastF32(CM_Vector2F32 value)
+{
+    return sqrtf(
+        (value.x * value.x) +
+        (value.y * value.y)
+    );
+}
+
+static double CM_BenchVector2LengthFastF64(CM_Vector2F64 value)
+{
+    return sqrt(
+        (value.x * value.x) +
+        (value.y * value.y)
+    );
+}
+
+static double CM_BenchVector2LengthScaledF32(CM_Vector2F32 value)
+{
+    float x = fabsf(value.x);
+    float y = fabsf(value.y);
+
+    float maxValue = fmaxf(x, y);
+
+    if (maxValue == 0.0f)
+        return 0.0;
+
+    if (!isfinite(maxValue))
+        return hypotf(value.x, value.y);
+
+    x /= maxValue;
+    y /= maxValue;
+
+    return (double)(maxValue * sqrtf(x * x + y * y));
+}
+
+static double CM_BenchVector2LengthScaledF64(CM_Vector2F64 value)
+{
+    double x = fabs(value.x);
+    double y = fabs(value.y);
+
+    double maxValue = fmax(x, y);
+
+    if (maxValue == 0.0)
+        return 0.0;
+
+    if (!isfinite(maxValue))
+        return hypot(value.x, value.y);
+
+    x /= maxValue;
+    y /= maxValue;
+
+    return maxValue * sqrt(x * x + y * y);
+}
 
 static double CM_BenchVector2NormalizeF32(CM_Vector2F32 value)
 {
@@ -186,6 +263,7 @@ static double CM_BenchVector2NormalizeF32(CM_Vector2F32 value)
     return (double)result.x + result.y;
 }
 
+
 /* Vector2 F32 */
 
 static void CM_BenchmarkVector2F32(void)
@@ -193,6 +271,20 @@ static void CM_BenchmarkVector2F32(void)
     CM_RUN_BENCHMARK(
         "Vector2 F32 Length",
         CM_Vector2_LengthF32(
+            CM_InputVector2F32[i & CM_BENCH_INPUT_MASK]
+        )
+    );
+
+    CM_RUN_BENCHMARK(
+        "Vector2 F32 Length (sqrt)",
+        CM_BenchVector2LengthFastF32(
+            CM_InputVector2F32[i & CM_BENCH_INPUT_MASK]
+        )
+    );
+
+    CM_RUN_BENCHMARK(
+        "Vector2 F32 Length (scaled)",
+        CM_BenchVector2LengthScaledF32(
             CM_InputVector2F32[i & CM_BENCH_INPUT_MASK]
         )
     );
@@ -231,6 +323,20 @@ static void CM_BenchmarkVector2F64(void)
         )
     );
 
+    CM_RUN_BENCHMARK(
+        "Vector2 F64 Length (sqrt)",
+        CM_BenchVector2LengthFastF64(
+            CM_InputVector2F64[i & CM_BENCH_INPUT_MASK]
+        )
+    );
+
+    CM_RUN_BENCHMARK(
+        "Vector2 F64 Length (scaled)",
+        CM_BenchVector2LengthScaledF64(
+            CM_InputVector2F64[i & CM_BENCH_INPUT_MASK]
+        )
+    );
+    
     CM_RUN_BENCHMARK(
         "Vector2 F64 Distance",
         CM_Vector2_DistanceF64(
