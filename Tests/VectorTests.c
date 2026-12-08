@@ -457,6 +457,26 @@ static void TestVector2F64ReflectProject(void)
     );
 
     assert(result.x == 0.0 && result.y == 0.0);
+
+    /* Non-unit normal */
+
+    result = CM_Vector2_ReflectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){0.0, 2.0}
+    );
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y - 4.0) < 0.0000000001);
+
+    /* Zero normal */
+
+    result = CM_Vector2_ReflectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){0.0, 0.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F32AngleBetween(void)

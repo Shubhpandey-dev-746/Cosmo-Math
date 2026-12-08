@@ -656,21 +656,23 @@ CM_Vector2F32 CM_Vector2_ReflectF32(
 CM_Vector2F64 CM_Vector2_ReflectF64(
     CM_Vector2F64 value, CM_Vector2F64 normal)
 {
-    CM_Float64 normalLengthSquared =
-        CM_Vector2_LengthSquaredF64(normal);
+    CM_Vector2F64 unitNormal =
+        CM_Vector2_NormalizeF64(normal);
 
-    if (normalLengthSquared == 0.0 ||
-        !isfinite(normalLengthSquared))
+    if (!isfinite(unitNormal.x) ||
+        !isfinite(unitNormal.y) ||
+        (unitNormal.x == 0.0 && unitNormal.y == 0.0))
     {
         return (CM_Vector2F64){NAN, NAN};
     }
 
-    CM_Float64 dot = CM_Vector2_DotF64(value, normal);
+    CM_Float64 dot =
+        CM_Vector2_DotF64(value, unitNormal);
 
     return (CM_Vector2F64)
     {
-        .x = value.x - 2.0 * dot * normal.x,
-        .y = value.y - 2.0 * dot * normal.y
+        .x = value.x - 2.0 * dot * unitNormal.x,
+        .y = value.y - 2.0 * dot * unitNormal.y
     };
 }
 
