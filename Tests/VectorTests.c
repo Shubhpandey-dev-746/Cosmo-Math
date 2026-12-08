@@ -497,6 +497,26 @@ static void TestVector2F64ReflectProject(void)
 
     assert(isnan(result.x));
     assert(isnan(result.y));
+
+    /* Extremely large non-zero projection vector */
+
+    result = CM_Vector2_ProjectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){DBL_MAX, 0.0}
+    );
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    /* Extremely small non-zero projection vector */
+
+    result = CM_Vector2_ProjectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){nextafter(0.0, 1.0), 0.0}
+    );
+
+    assert(fabs(result.x - 3.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
 }
 
 static void TestVector2F32AngleBetween(void)

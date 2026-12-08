@@ -712,18 +712,41 @@ CM_Vector2F32 CM_Vector2_ProjectF32(
 CM_Vector2F64 CM_Vector2_ProjectF64(
     CM_Vector2F64 value, CM_Vector2F64 onto)
 {
-    CM_Float64 denominator =
-        CM_Vector2_LengthSquaredF64(onto);
+    CM_Vector2F64 unitOnto =
+        CM_Vector2_NormalizeF64(onto);
 
-    if (denominator == 0.0)
+    if (!isfinite(unitOnto.x) ||
+        !isfinite(unitOnto.y) ||
+        (unitOnto.x == 0.0 && unitOnto.y == 0.0))
+    {
+        if (onto.x == 0.0 && onto.y == 0.0)
+        {
+            return (CM_Vector2F64){0.0, 0.0};
+        }
+
+        return (CM_Vector2F64){NAN, NAN};
+    }
+
+    CM_Float64 valueScale =
+        fmax(fabs(value.x), fabs(value.y));
+
+    if (valueScale == 0.0)
     {
         return (CM_Vector2F64){0.0, 0.0};
     }
 
-    CM_Float64 scale =
-        CM_Vector2_DotF64(value, onto) / denominator;
+    CM_Float64 scaledX = value.x / valueScale;
+    CM_Float64 scaledY = value.y / valueScale;
 
-    return CM_Vector2_MultiplyScalarF64(onto, scale);
+    CM_Float64 dot =
+        scaledX * unitOnto.x +
+        scaledY * unitOnto.y;
+
+    return (CM_Vector2F64)
+    {
+        .x = (dot * unitOnto.x) * valueScale,
+        .y = (dot * unitOnto.y) * valueScale
+    };
 }
 
 /* Vector2 Angle Between - F32 */
