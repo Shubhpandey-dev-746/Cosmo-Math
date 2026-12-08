@@ -554,6 +554,34 @@ static void TestVector2F32AngleBetween(void)
 
     assert(angle < 3.1415927f);
     assert(angle > 3.1415f);
+
+    /* Signed angle: near-parallel vectors */
+
+    angle = CM_Vector2_SignedAngleF32(x, nearParallel);
+
+    assert(angle > 0.0f);
+    assert(angle < 0.00001f);
+
+    /* Signed angle: near-antiparallel vectors */
+
+    angle = CM_Vector2_SignedAngleF32(x, nearAntiparallel);
+
+    assert(angle < 3.1415927f);
+    assert(angle > 3.1415f);
+
+    /* Signed angle: opposite vectors */
+
+    CM_Vector2F32 opposite = {-1.0f, 0.0f};
+
+    angle = CM_Vector2_SignedAngleF32(x, opposite);
+
+    assert(fabsf(angle - 3.14159265358979323846f) < 0.0001f);
+
+    /* Signed angle: zero vector */
+
+    CM_Vector2F32 zero = {0.0f, 0.0f};
+
+    assert(isnan(CM_Vector2_SignedAngleF32(x, zero)));
 }
 
 static void TestVector2F64AngleBetween(void)
