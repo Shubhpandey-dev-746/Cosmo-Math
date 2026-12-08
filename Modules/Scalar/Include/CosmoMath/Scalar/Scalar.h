@@ -7,12 +7,66 @@
 
 /* Minimum */
 
+/**
+ * @brief Returns the smaller of two Float32 values.
+ *
+ * @param a First floating-point value.
+ * @param b Second floating-point value.
+ *
+ * @return The smaller value.
+ *         Returns NaN if either input is NaN.
+ *
+ * @note If both values compare equal and are signed zeros,
+ *       negative zero is preferred.
+ */
+
 CM_Float32 CM_Scalar_MinF32(CM_Float32 a, CM_Float32 b);
+
+/**
+ * @brief Returns the smaller of two Float64 values.
+ *
+ * @param a First floating-point value.
+ * @param b Second floating-point value.
+ *
+ * @return The smaller value.
+ *         Returns NaN if either input is NaN.
+ *
+ * @note If both values compare equal and are signed zeros,
+ *       negative zero is preferred.
+ */
+
 CM_Float64 CM_Scalar_MinF64(CM_Float64 a, CM_Float64 b);
 
 /* Maximum */
 
+/**
+ * @brief Returns the larger of two Float32 values.
+ *
+ * @param a First floating-point value.
+ * @param b Second floating-point value.
+ *
+ * @return The larger value.
+ *         Returns NaN if either input is NaN.
+ *
+ * @note If both values compare equal and are signed zeros,
+ *       positive zero is preferred.
+ */
+
 CM_Float32 CM_Scalar_MaxF32(CM_Float32 a, CM_Float32 b);
+
+/**
+ * @brief Returns the larger of two Float64 values.
+ *
+ * @param a First floating-point value.
+ * @param b Second floating-point value.
+ *
+ * @return The larger value.
+ *         Returns NaN if either input is NaN.
+ *
+ * @note If both values compare equal and are signed zeros,
+ *       positive zero is preferred.
+ */
+
 CM_Float64 CM_Scalar_MaxF64(CM_Float64 a, CM_Float64 b);
 
 /* Clamp */
