@@ -823,8 +823,8 @@ CM_Float32 CM_Vector2_SignedAngleF32(
     CM_Vector2F32 na = CM_Vector2_NormalizeF32(a);
     CM_Vector2F32 nb = CM_Vector2_NormalizeF32(b);
 
-    if (CM_Vector2_LengthSquaredF32(na) == 0.0f ||
-        CM_Vector2_LengthSquaredF32(nb) == 0.0f)
+    if ((na.x == 0.0f && na.y == 0.0f) ||
+        (nb.x == 0.0f && nb.y == 0.0f))
     {
         return NAN;
     }
@@ -854,8 +854,8 @@ CM_Float64 CM_Vector2_SignedAngleF64(
     CM_Vector2F64 na = CM_Vector2_NormalizeF64(a);
     CM_Vector2F64 nb = CM_Vector2_NormalizeF64(b);
 
-    if (CM_Vector2_LengthSquaredF64(na) == 0.0 ||
-        CM_Vector2_LengthSquaredF64(nb) == 0.0)
+    if ((na.x == 0.0 && na.y == 0.0) ||
+        (nb.x == 0.0 && nb.y == 0.0))
     {
         return NAN;
     }
