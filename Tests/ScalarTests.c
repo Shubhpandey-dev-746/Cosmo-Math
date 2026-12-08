@@ -87,6 +87,56 @@ static int TestClamp(void)
     CHECK(isnan(CM_Scalar_ClampF32(NAN, 0.0f, 10.0f)));
     CHECK(isnan(CM_Scalar_ClampF64(5.0, 10.0, 0.0)));
 
+    /* F32 NaN bounds */
+
+    CHECK(isnan(CM_Scalar_ClampF32(5.0f, NAN, 10.0f)));
+    CHECK(isnan(CM_Scalar_ClampF32(5.0f, 0.0f, NAN)));
+
+    /* F32 infinite bounds */
+
+    CHECK(CM_Scalar_ClampF32(
+        5.0f, -INFINITY, INFINITY) == 5.0f);
+
+    CHECK(CM_Scalar_ClampF32(
+        INFINITY, 0.0f, 10.0f) == 10.0f);
+
+    CHECK(CM_Scalar_ClampF32(
+        -INFINITY, 0.0f, 10.0f) == 0.0f);
+
+    /* F32 signed-zero bounds */
+
+    CHECK(signbit(CM_Scalar_ClampF32(
+        -0.0f, -0.0f, 1.0f)));
+
+    /* F64 NaN bounds */
+
+    CHECK(isnan(CM_Scalar_ClampF64(5.0, NAN, 10.0)));
+    CHECK(isnan(CM_Scalar_ClampF64(5.0, 0.0, NAN)));
+
+    /* F64 infinite bounds */
+
+    CHECK(CM_Scalar_ClampF64(
+        5.0, -INFINITY, INFINITY) == 5.0);
+
+    CHECK(CM_Scalar_ClampF64(
+        INFINITY, 0.0, 10.0) == 10.0);
+
+    CHECK(CM_Scalar_ClampF64(
+        -INFINITY, 0.0, 10.0) == 0.0);
+
+    /* F64 signed-zero bounds */
+
+    CHECK(signbit(CM_Scalar_ClampF64(
+        -0.0, -0.0, 1.0)));
+
+    /* Invalid bounds */
+
+    CHECK(isnan(CM_Scalar_ClampF32(5.0f, 10.0f, 0.0f)));
+
+    /* F64 NaN value */
+
+    CHECK(isnan(CM_Scalar_ClampF64(NAN, 0.0, 10.0)));
+
     return 0;
 }
 
