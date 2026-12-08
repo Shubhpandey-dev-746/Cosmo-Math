@@ -432,6 +432,26 @@ static void TestVector2F32ReflectProject(void)
     );
     assert(isnan(result.x));
     assert(isnan(result.y));
+
+    /* Extremely large non-zero projection vector */
+
+    result = CM_Vector2_ProjectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){FLT_MAX, 0.0f}
+    );
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    /* Extremely small non-zero projection vector */
+
+    result = CM_Vector2_ProjectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){nextafterf(0.0f, 1.0f), 0.0f}
+    );
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
 }
 
 static void TestVector2F64ReflectProject(void)

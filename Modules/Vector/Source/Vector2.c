@@ -681,18 +681,30 @@ CM_Vector2F64 CM_Vector2_ReflectF64(
 CM_Vector2F32 CM_Vector2_ProjectF32(
     CM_Vector2F32 value, CM_Vector2F32 onto)
 {
-    CM_Float32 denominator =
-        CM_Vector2_LengthSquaredF32(onto);
+    CM_Vector2F32 unitOnto =
+        CM_Vector2_NormalizeF32(onto);
 
-    if (denominator == 0.0f)
+    if (!isfinite(unitOnto.x) ||
+        !isfinite(unitOnto.y) ||
+        (unitOnto.x == 0.0f && unitOnto.y == 0.0f))
     {
-        return (CM_Vector2F32){0.0f, 0.0f};
+        if (onto.x == 0.0f && onto.y == 0.0f)
+        {
+            return (CM_Vector2F32){0.0f, 0.0f};
+        }
+
+        return (CM_Vector2F32){NAN, NAN};
     }
 
-    CM_Float32 scale =
-        CM_Vector2_DotF32(value, onto) / denominator;
+    CM_Float64 dot =
+        (CM_Float64)value.x * unitOnto.x +
+        (CM_Float64)value.y * unitOnto.y;
 
-    return CM_Vector2_MultiplyScalarF32(onto, scale);
+    return (CM_Vector2F32)
+    {
+        .x = (CM_Float32)(dot * unitOnto.x),
+        .y = (CM_Float32)(dot * unitOnto.y)
+    };
 }
 
 /* Vector2 Projection - F64 */
