@@ -87,12 +87,30 @@ CM_Float64 CM_Scalar_AbsF64(CM_Float64 value)
 CM_Float32 CM_Scalar_LerpF32(
     CM_Float32 a, CM_Float32 b, CM_Float32 t)
 {
+    if (t == 0.0f)
+        return a;
+
+    if (t == 1.0f)
+        return b;
+
+    if (signbit(a) != signbit(b))
+        return (1.0f - t) * a + t * b;
+
     return a + (b - a) * t;
 }
 
 CM_Float64 CM_Scalar_LerpF64(
     CM_Float64 a, CM_Float64 b, CM_Float64 t)
 {
+    if (t == 0.0)
+        return a;
+
+    if (t == 1.0)
+        return b;
+
+    if (signbit(a) != signbit(b))
+        return (1.0 - t) * a + t * b;
+
     return a + (b - a) * t;
 }
 

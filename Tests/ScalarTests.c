@@ -203,6 +203,74 @@ static int TestLerp(void)
     /* Extrapolation is allowed. */
     CHECK(CM_Scalar_LerpF32(0.0f, 10.0f, 2.0f) == 20.0f);
 
+    /* F32 extreme-value interpolation */
+
+    CHECK(CM_Scalar_LerpF32(
+        -FLT_MAX, FLT_MAX, 0.5f) == 0.0f);
+
+    CHECK(CM_Scalar_LerpF32(
+        FLT_MAX, -FLT_MAX, 0.5f) == 0.0f);
+
+    /* F32 interpolation endpoints with extreme values */
+
+    CHECK(CM_Scalar_LerpF32(
+        -FLT_MAX, FLT_MAX, 0.0f) == -FLT_MAX);
+
+    CHECK(CM_Scalar_LerpF32(
+        -FLT_MAX, FLT_MAX, 1.0f) == FLT_MAX);
+
+    /* F32 same-sign extreme values */
+
+    CHECK(CM_Scalar_LerpF32(
+        FLT_MAX, FLT_MAX, 0.5f) == FLT_MAX);
+
+    CHECK(isfinite(CM_Scalar_LerpF32(
+        FLT_MAX, FLT_MAX * 0.5f, 0.5f)));
+
+    /* F32 interpolation of identical values */
+
+    CHECK(CM_Scalar_LerpF32(
+        12345.0f, 12345.0f, 0.75f) == 12345.0f);
+
+    /* F32 extrapolation in negative direction */
+
+    CHECK(CM_Scalar_LerpF32(
+        0.0f, 10.0f, -1.0f) == -10.0f);
+
+    /* F64 extreme-value interpolation */
+
+    CHECK(CM_Scalar_LerpF64(
+        -DBL_MAX, DBL_MAX, 0.5) == 0.0);
+
+    CHECK(CM_Scalar_LerpF64(
+        DBL_MAX, -DBL_MAX, 0.5) == 0.0);
+
+    /* F64 interpolation endpoints with extreme values */
+
+    CHECK(CM_Scalar_LerpF64(
+        -DBL_MAX, DBL_MAX, 0.0) == -DBL_MAX);
+
+    CHECK(CM_Scalar_LerpF64(
+        -DBL_MAX, DBL_MAX, 1.0) == DBL_MAX);
+
+    /* F64 same-sign extreme values */
+
+    CHECK(CM_Scalar_LerpF64(
+        DBL_MAX, DBL_MAX, 0.5) == DBL_MAX);
+
+    CHECK(isfinite(CM_Scalar_LerpF64(
+        DBL_MAX, DBL_MAX * 0.5, 0.5)));
+
+    /* F64 interpolation of identical values */
+
+    CHECK(CM_Scalar_LerpF64(
+        12345.0, 12345.0, 0.75) == 12345.0);
+
+    /* F64 extrapolation in negative direction */
+
+    CHECK(CM_Scalar_LerpF64(
+        0.0, 10.0, -1.0) == -10.0);
+
     return 0;
 }
 
