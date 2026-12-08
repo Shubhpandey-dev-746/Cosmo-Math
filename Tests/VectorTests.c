@@ -3,6 +3,7 @@
 
 #include <assert.h>
 #include <math.h>
+#include <float.h>
 #include <stdio.h>
 
 static void TestVector2F32Constants(void)
@@ -155,6 +156,71 @@ static void TestVector2F32Geometry(void)
 
     result = CM_Vector2_NormalizeF32(b);
     assert(result.x == 0.0f && result.y == 0.0f);
+
+    /* Extreme Finite Values */
+
+    CM_Vector2F32 extreme = {
+        FLT_MAX / 2.0f,
+        FLT_MAX / 2.0f
+    };
+
+    float extremeLength = CM_Vector2_LengthF32(extreme);
+
+    assert(isfinite(extremeLength));
+    assert(extremeLength > 0.0f);
+
+    result = CM_Vector2_NormalizeF32(extreme);
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+    assert(fabsf(CM_Vector2_LengthF32(result) - 1.0f) < 0.00001f);
+
+    /* Subnormal Values */
+
+    CM_Vector2F32 subnormal = {
+        FLT_TRUE_MIN,
+        FLT_TRUE_MIN
+    };
+
+    result = CM_Vector2_NormalizeF32(subnormal);
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+    assert(fabsf(CM_Vector2_LengthF32(result) - 1.0f) < 0.00001f);
+
+    /* Distance with Extreme Coordinates */
+
+    CM_Vector2F32 distanceA = {
+        FLT_MAX / 2.0f,
+        0.0f
+    };
+
+    CM_Vector2F32 distanceB = {
+        -FLT_MAX / 2.0f,
+        0.0f
+    };
+
+    float distance = CM_Vector2_DistanceF32(distanceA, distanceB);
+
+    assert(isfinite(distance));
+    assert(distance > FLT_MAX / 2.0f);
+
+    /* Non-finite Values */
+
+    CM_Vector2F32 invalid = {NAN, 1.0f};
+    CM_Vector2F32 infinite = {INFINITY, 1.0f};
+
+    result = CM_Vector2_NormalizeF32(invalid);
+    assert(isnan(result.x) && isnan(result.y));
+
+    result = CM_Vector2_NormalizeF32(infinite);
+    assert(isnan(result.x) && isnan(result.y));
+
+    assert(isnan(CM_Vector2_LengthF32(invalid)));
+    assert(isinf(CM_Vector2_LengthF32(infinite)));
+
+    assert(isnan(CM_Vector2_DistanceF32(invalid, b)));
+    assert(isinf(CM_Vector2_DistanceF32(infinite, b)));
 }
 
 static void TestVector2F64Geometry(void)
@@ -173,6 +239,71 @@ static void TestVector2F64Geometry(void)
 
     result = CM_Vector2_NormalizeF64(b);
     assert(result.x == 0.0 && result.y == 0.0);
+
+    /* Extreme Finite Values */
+
+    CM_Vector2F64 extreme = {
+        DBL_MAX / 2.0,
+        DBL_MAX / 2.0
+    };
+
+    double extremeLength = CM_Vector2_LengthF64(extreme);
+
+    assert(isfinite(extremeLength));
+    assert(extremeLength > 0.0);
+
+    result = CM_Vector2_NormalizeF64(extreme);
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+    assert(fabs(CM_Vector2_LengthF64(result) - 1.0) < 0.0000000001);
+
+    /* Subnormal Values */
+
+    CM_Vector2F64 subnormal = {
+        DBL_TRUE_MIN,
+        DBL_TRUE_MIN
+    };
+
+    result = CM_Vector2_NormalizeF64(subnormal);
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+    assert(fabs(CM_Vector2_LengthF64(result) - 1.0) < 0.0000000001);
+
+    /* Distance with Extreme Coordinates */
+
+    CM_Vector2F64 distanceA = {
+        DBL_MAX / 2.0,
+        0.0
+    };
+
+    CM_Vector2F64 distanceB = {
+        -DBL_MAX / 2.0,
+        0.0
+    };
+
+    double distance = CM_Vector2_DistanceF64(distanceA, distanceB);
+
+    assert(isfinite(distance));
+    assert(distance > DBL_MAX / 2.0);
+
+    /* Non-finite Values */
+
+    CM_Vector2F64 invalid = {NAN, 1.0};
+    CM_Vector2F64 infinite = {INFINITY, 1.0};
+
+    result = CM_Vector2_NormalizeF64(invalid);
+    assert(isnan(result.x) && isnan(result.y));
+
+    result = CM_Vector2_NormalizeF64(infinite);
+    assert(isnan(result.x) && isnan(result.y));
+
+    assert(isnan(CM_Vector2_LengthF64(invalid)));
+    assert(isinf(CM_Vector2_LengthF64(infinite)));
+
+    assert(isnan(CM_Vector2_DistanceF64(invalid, b)));
+    assert(isinf(CM_Vector2_DistanceF64(infinite, b)));
 }
 
 static void TestVector2F32Comparison(void)
@@ -833,6 +964,77 @@ static void TestVector3F32Geometry(void)
     assert(zero.x == 0.0f);
     assert(zero.y == 0.0f);
     assert(zero.z == 0.0f);
+
+    /* Extreme Finite Values */
+
+    CM_Vector3F32 extreme = {
+        FLT_MAX / 2.0f,
+        FLT_MAX / 2.0f,
+        FLT_MAX / 2.0f
+    };
+
+    CM_Float32 extremeLength = CM_Vector3_LengthF32(extreme);
+
+    assert(isfinite(extremeLength));
+    assert(extremeLength > 0.0f);
+
+    normalized = CM_Vector3_NormalizeF32(extreme);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(fabsf(CM_Vector3_LengthF32(normalized) - 1.0f) < 0.00001f);
+
+    /* Subnormal Values */
+
+    CM_Vector3F32 subnormal = {
+        FLT_TRUE_MIN,
+        FLT_TRUE_MIN,
+        FLT_TRUE_MIN
+    };
+
+    normalized = CM_Vector3_NormalizeF32(subnormal);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(fabsf(CM_Vector3_LengthF32(normalized) - 1.0f) < 0.00001f);
+
+    /* Distance with Extreme Coordinates */
+
+    CM_Vector3F32 distanceA = {
+        FLT_MAX / 2.0f, 0.0f, 0.0f
+    };
+
+    CM_Vector3F32 distanceB = {
+        -FLT_MAX / 2.0f, 0.0f, 0.0f
+    };
+
+    distance = CM_Vector3_DistanceF32(distanceA, distanceB);
+
+    assert(isfinite(distance));
+    assert(distance > FLT_MAX / 2.0f);
+
+    /* Non-finite Values */
+
+    CM_Vector3F32 invalid = {NAN, 1.0f, 2.0f};
+    CM_Vector3F32 infinite = {INFINITY, 1.0f, 2.0f};
+
+    normalized = CM_Vector3_NormalizeF32(invalid);
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+
+    normalized = CM_Vector3_NormalizeF32(infinite);
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+
+    assert(isnan(CM_Vector3_LengthF32(invalid)));
+    assert(isinf(CM_Vector3_LengthF32(infinite)));
+
+    assert(isnan(CM_Vector3_DistanceF32(invalid, b)));
+    assert(isinf(CM_Vector3_DistanceF32(infinite, b)));
 }
 
 static void TestVector3F64Geometry(void)
@@ -860,6 +1062,77 @@ static void TestVector3F64Geometry(void)
     assert(zero.x == 0.0);
     assert(zero.y == 0.0);
     assert(zero.z == 0.0);
+
+    /* Extreme Finite Values */
+
+    CM_Vector3F64 extreme = {
+        DBL_MAX / 2.0,
+        DBL_MAX / 2.0,
+        DBL_MAX / 2.0
+    };
+
+    CM_Float64 extremeLength = CM_Vector3_LengthF64(extreme);
+
+    assert(isfinite(extremeLength));
+    assert(extremeLength > 0.0);
+
+    normalized = CM_Vector3_NormalizeF64(extreme);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(fabs(CM_Vector3_LengthF64(normalized) - 1.0) < 0.0000000001);
+
+    /* Subnormal Values */
+
+    CM_Vector3F64 subnormal = {
+        DBL_TRUE_MIN,
+        DBL_TRUE_MIN,
+        DBL_TRUE_MIN
+    };
+
+    normalized = CM_Vector3_NormalizeF64(subnormal);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(fabs(CM_Vector3_LengthF64(normalized) - 1.0) < 0.0000000001);
+
+    /* Distance with Extreme Coordinates */
+
+    CM_Vector3F64 distanceA = {
+        DBL_MAX / 2.0, 0.0, 0.0
+    };
+
+    CM_Vector3F64 distanceB = {
+        -DBL_MAX / 2.0, 0.0, 0.0
+    };
+
+    distance = CM_Vector3_DistanceF64(distanceA, distanceB);
+
+    assert(isfinite(distance));
+    assert(distance > DBL_MAX / 2.0);
+
+    /* Non-finite Values */
+
+    CM_Vector3F64 invalid = {NAN, 1.0, 2.0};
+    CM_Vector3F64 infinite = {INFINITY, 1.0, 2.0};
+
+    normalized = CM_Vector3_NormalizeF64(invalid);
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+
+    normalized = CM_Vector3_NormalizeF64(infinite);
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+
+    assert(isnan(CM_Vector3_LengthF64(invalid)));
+    assert(isinf(CM_Vector3_LengthF64(infinite)));
+
+    assert(isnan(CM_Vector3_DistanceF64(invalid, b)));
+    assert(isinf(CM_Vector3_DistanceF64(infinite, b)));
 }
 
 static void TestVector3F32Comparison(void)
@@ -1651,6 +1924,96 @@ static void TestVector4F32Geometry(void)
     assert(fabsf(normalized.y - 0.5f) < 1e-6f);
     assert(fabsf(normalized.z - 0.5f) < 1e-6f);
     assert(fabsf(normalized.w - 0.5f) < 1e-6f);
+
+    /* Zero Vector */
+
+    CM_Vector4F32 zero = {0.0f, 0.0f, 0.0f, 0.0f};
+
+    normalized = CM_Vector4_NormalizeF32(zero);
+
+    assert(normalized.x == 0.0f);
+    assert(normalized.y == 0.0f);
+    assert(normalized.z == 0.0f);
+    assert(normalized.w == 0.0f);
+
+    /* Extreme Finite Values */
+
+    CM_Vector4F32 extreme = {
+        FLT_MAX / 2.0f,
+        FLT_MAX / 2.0f,
+        FLT_MAX / 2.0f,
+        FLT_MAX / 2.0f
+    };
+
+    CM_Float32 extremeLength = CM_Vector4_LengthF32(extreme);
+
+    assert(isfinite(extremeLength));
+    assert(extremeLength > 0.0f);
+
+    normalized = CM_Vector4_NormalizeF32(extreme);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(isfinite(normalized.w));
+    assert(fabsf(CM_Vector4_LengthF32(normalized) - 1.0f) < 0.00001f);
+
+    /* Subnormal Values */
+
+    CM_Vector4F32 subnormal = {
+        FLT_TRUE_MIN,
+        FLT_TRUE_MIN,
+        FLT_TRUE_MIN,
+        FLT_TRUE_MIN
+    };
+
+    normalized = CM_Vector4_NormalizeF32(subnormal);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(isfinite(normalized.w));
+    assert(fabsf(CM_Vector4_LengthF32(normalized) - 1.0f) < 0.00001f);
+
+    /* Distance with Extreme Coordinates */
+
+    CM_Vector4F32 distanceA = {
+        FLT_MAX / 2.0f, 0.0f, 0.0f, 0.0f
+    };
+
+    CM_Vector4F32 distanceB = {
+        -FLT_MAX / 2.0f, 0.0f, 0.0f, 0.0f
+    };
+
+    CM_Float32 distance = CM_Vector4_DistanceF32(distanceA, distanceB);
+
+    assert(isfinite(distance));
+    assert(distance > FLT_MAX / 2.0f);
+
+    /* Non-finite Values */
+
+    CM_Vector4F32 invalid = {NAN, 1.0f, 2.0f, 3.0f};
+    CM_Vector4F32 infinite = {INFINITY, 1.0f, 2.0f, 3.0f};
+
+    normalized = CM_Vector4_NormalizeF32(invalid);
+
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+    assert(isnan(normalized.w));
+
+    normalized = CM_Vector4_NormalizeF32(infinite);
+
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+    assert(isnan(normalized.w));
+
+    assert(isnan(CM_Vector4_LengthF32(invalid)));
+    assert(isinf(CM_Vector4_LengthF32(infinite)));
+
+    assert(isnan(CM_Vector4_DistanceF32(invalid, zero)));
+    assert(isinf(CM_Vector4_DistanceF32(infinite, zero)));
 }
 
 /* Vector4 F64 Geometry Tests */
@@ -1673,6 +2036,96 @@ static void TestVector4F64Geometry(void)
     assert(fabs(normalized.y - 0.5) < 1e-12);
     assert(fabs(normalized.z - 0.5) < 1e-12);
     assert(fabs(normalized.w - 0.5) < 1e-12);
+
+    /* Zero Vector */
+
+    CM_Vector4F64 zero = {0.0, 0.0, 0.0, 0.0};
+
+    normalized = CM_Vector4_NormalizeF64(zero);
+
+    assert(normalized.x == 0.0);
+    assert(normalized.y == 0.0);
+    assert(normalized.z == 0.0);
+    assert(normalized.w == 0.0);
+
+    /* Extreme Finite Values */
+
+    CM_Vector4F64 extreme = {
+        DBL_MAX / 2.0,
+        DBL_MAX / 2.0,
+        DBL_MAX / 2.0,
+        DBL_MAX / 2.0
+    };
+
+    CM_Float64 extremeLength = CM_Vector4_LengthF64(extreme);
+
+    assert(isfinite(extremeLength));
+    assert(extremeLength > 0.0);
+
+    normalized = CM_Vector4_NormalizeF64(extreme);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(isfinite(normalized.w));
+    assert(fabs(CM_Vector4_LengthF64(normalized) - 1.0) < 0.0000000001);
+
+    /* Subnormal Values */
+
+    CM_Vector4F64 subnormal = {
+        DBL_TRUE_MIN,
+        DBL_TRUE_MIN,
+        DBL_TRUE_MIN,
+        DBL_TRUE_MIN
+    };
+
+    normalized = CM_Vector4_NormalizeF64(subnormal);
+
+    assert(isfinite(normalized.x));
+    assert(isfinite(normalized.y));
+    assert(isfinite(normalized.z));
+    assert(isfinite(normalized.w));
+    assert(fabs(CM_Vector4_LengthF64(normalized) - 1.0) < 0.0000000001);
+
+    /* Distance with Extreme Coordinates */
+
+    CM_Vector4F64 distanceA = {
+        DBL_MAX / 2.0, 0.0, 0.0, 0.0
+    };
+
+    CM_Vector4F64 distanceB = {
+        -DBL_MAX / 2.0, 0.0, 0.0, 0.0
+    };
+
+    CM_Float64 distance = CM_Vector4_DistanceF64(distanceA, distanceB);
+
+    assert(isfinite(distance));
+    assert(distance > DBL_MAX / 2.0);
+
+    /* Non-finite Values */
+
+    CM_Vector4F64 invalid = {NAN, 1.0, 2.0, 3.0};
+    CM_Vector4F64 infinite = {INFINITY, 1.0, 2.0, 3.0};
+
+    normalized = CM_Vector4_NormalizeF64(invalid);
+
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+    assert(isnan(normalized.w));
+
+    normalized = CM_Vector4_NormalizeF64(infinite);
+
+    assert(isnan(normalized.x));
+    assert(isnan(normalized.y));
+    assert(isnan(normalized.z));
+    assert(isnan(normalized.w));
+
+    assert(isnan(CM_Vector4_LengthF64(invalid)));
+    assert(isinf(CM_Vector4_LengthF64(infinite)));
+
+    assert(isnan(CM_Vector4_DistanceF64(invalid, zero)));
+    assert(isinf(CM_Vector4_DistanceF64(infinite, zero)));
 }
 
 
