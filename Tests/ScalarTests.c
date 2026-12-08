@@ -1,5 +1,6 @@
 #include "CosmoMath/Scalar/Scalar.h"
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 
@@ -149,6 +150,42 @@ static int TestAbs(void)
 
     CHECK(CM_Scalar_AbsF32(5.0f) == 5.0f);
     CHECK(CM_Scalar_AbsF64(0.0) == 0.0);
+
+    /* F32 signed zero */
+
+    CHECK(!signbit(CM_Scalar_AbsF32(-0.0f)));
+
+    /* F32 infinity */
+
+    CHECK(isinf(CM_Scalar_AbsF32(INFINITY)));
+    CHECK(!signbit(CM_Scalar_AbsF32(-INFINITY)));
+
+    /* F32 NaN */
+
+    CHECK(isnan(CM_Scalar_AbsF32(NAN)));
+
+    /* F32 maximum finite value */
+
+    CHECK(CM_Scalar_AbsF32(FLT_MAX) == FLT_MAX);
+    CHECK(CM_Scalar_AbsF32(-FLT_MAX) == FLT_MAX);
+
+    /* F64 signed zero */
+
+    CHECK(!signbit(CM_Scalar_AbsF64(-0.0)));
+
+    /* F64 infinity */
+
+    CHECK(isinf(CM_Scalar_AbsF64(INFINITY)));
+    CHECK(!signbit(CM_Scalar_AbsF64(-INFINITY)));
+
+    /* F64 NaN */
+
+    CHECK(isnan(CM_Scalar_AbsF64(NAN)));
+
+    /* F64 maximum finite value */
+
+    CHECK(CM_Scalar_AbsF64(DBL_MAX) == DBL_MAX);
+    CHECK(CM_Scalar_AbsF64(-DBL_MAX) == DBL_MAX);
 
     return 0;
 }
