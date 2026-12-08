@@ -278,12 +278,25 @@ static int TestLerp(void)
 
 static int TestClassification(void)
 {
+    /* F32 */
     CHECK(CM_Scalar_IsFiniteF32(1.0f));
-    CHECK(CM_Scalar_IsFiniteF64(-100.0));
-
+    CHECK(CM_Scalar_IsFiniteF32(0.0f));
+    CHECK(CM_Scalar_IsFiniteF32(-123.5f));
+    CHECK(CM_Scalar_IsFiniteF32(FLT_MAX));
+    CHECK(CM_Scalar_IsFiniteF32(FLT_MIN));
     CHECK(!CM_Scalar_IsFiniteF32(INFINITY));
-    CHECK(!CM_Scalar_IsFiniteF64(-INFINITY));
+    CHECK(!CM_Scalar_IsFiniteF32(-INFINITY));
     CHECK(!CM_Scalar_IsFiniteF32(NAN));
+
+    /* F64 */
+    CHECK(CM_Scalar_IsFiniteF64(-100.0));
+    CHECK(CM_Scalar_IsFiniteF64(0.0));
+    CHECK(CM_Scalar_IsFiniteF64(-123.5));
+    CHECK(CM_Scalar_IsFiniteF64(DBL_MAX));
+    CHECK(CM_Scalar_IsFiniteF64(DBL_MIN));
+    CHECK(!CM_Scalar_IsFiniteF64(INFINITY));
+    CHECK(!CM_Scalar_IsFiniteF64(-INFINITY));
+    CHECK(!CM_Scalar_IsFiniteF64(NAN));
 
     CHECK(CM_Scalar_IsNaNF32(NAN));
     CHECK(CM_Scalar_IsNaNF64(NAN));
