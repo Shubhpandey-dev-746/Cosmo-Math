@@ -413,6 +413,25 @@ static void TestVector2F32ReflectProject(void)
     );
 
     assert(result.x == 0.0f && result.y == 0.0f);
+
+    /* Non-unit normal */
+
+    result = CM_Vector2_ReflectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){0.0f, 2.0f}
+    );
+
+    assert(fabsf(result.x - 3.0f) < 0.00001f);
+    assert(fabsf(result.y - 4.0f) < 0.00001f);
+
+    /* Zero normal */
+
+    result = CM_Vector2_ReflectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){0.0f, 0.0f}
+    );
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F64ReflectProject(void)

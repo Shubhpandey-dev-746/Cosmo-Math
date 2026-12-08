@@ -631,21 +631,23 @@ CM_Vector2F64 CM_Vector2_SlerpF64(
 CM_Vector2F32 CM_Vector2_ReflectF32(
     CM_Vector2F32 value, CM_Vector2F32 normal)
 {
-    CM_Float32 normalLengthSquared =
-        CM_Vector2_LengthSquaredF32(normal);
+    CM_Vector2F32 unitNormal =
+        CM_Vector2_NormalizeF32(normal);
 
-    if (normalLengthSquared == 0.0f ||
-        !isfinite(normalLengthSquared))
+    if (!isfinite(unitNormal.x) ||
+        !isfinite(unitNormal.y) ||
+        (unitNormal.x == 0.0f && unitNormal.y == 0.0f))
     {
         return (CM_Vector2F32){NAN, NAN};
     }
 
-    CM_Float32 dot = CM_Vector2_DotF32(value, normal);
+    CM_Float32 dot =
+        CM_Vector2_DotF32(value, unitNormal);
 
     return (CM_Vector2F32)
     {
-        .x = value.x - 2.0f * dot * normal.x,
-        .y = value.y - 2.0f * dot * normal.y
+        .x = value.x - 2.0f * dot * unitNormal.x,
+        .y = value.y - 2.0f * dot * unitNormal.y
     };
 }
 
