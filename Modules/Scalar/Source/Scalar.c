@@ -9,6 +9,9 @@ CM_Float32 CM_Scalar_MinF32(CM_Float32 a, CM_Float32 b)
     if (isnan(a) || isnan(b))
         return NAN;
 
+    if (a == b)
+        return signbit(a) ? a : b;
+
     return (a < b) ? a : b;
 }
 
@@ -16,6 +19,9 @@ CM_Float64 CM_Scalar_MinF64(CM_Float64 a, CM_Float64 b)
 {
     if (isnan(a) || isnan(b))
         return NAN;
+
+    if (a == b)
+        return signbit(a) ? a : b;
 
     return (a < b) ? a : b;
 }
@@ -27,6 +33,9 @@ CM_Float32 CM_Scalar_MaxF32(CM_Float32 a, CM_Float32 b)
     if (isnan(a) || isnan(b))
         return NAN;
 
+    if (a == b)
+        return signbit(a) ? b : a;
+
     return (a > b) ? a : b;
 }
 
@@ -34,6 +43,9 @@ CM_Float64 CM_Scalar_MaxF64(CM_Float64 a, CM_Float64 b)
 {
     if (isnan(a) || isnan(b))
         return NAN;
+
+    if (a == b)
+        return signbit(a) ? b : a;
 
     return (a > b) ? a : b;
 }

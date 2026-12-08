@@ -30,6 +30,48 @@ static int TestMinMax(void)
     CHECK(isnan(CM_Scalar_MinF32(NAN, 1.0f)));
     CHECK(isnan(CM_Scalar_MaxF64(1.0, NAN)));
 
+    /* Signed zero */
+
+    CM_Float32 positiveZero = 0.0f;
+    CM_Float32 negativeZero = -0.0f;
+
+    CHECK(signbit(CM_Scalar_MinF32(positiveZero, negativeZero)));
+    CHECK(signbit(CM_Scalar_MinF32(negativeZero, positiveZero)));
+
+    CHECK(!signbit(CM_Scalar_MaxF32(positiveZero, negativeZero)));
+    CHECK(!signbit(CM_Scalar_MaxF32(negativeZero, positiveZero)));
+
+    /* Equal values */
+
+    CHECK(CM_Scalar_MinF32(5.0f, 5.0f) == 5.0f);
+    CHECK(CM_Scalar_MaxF32(5.0f, 5.0f) == 5.0f);
+
+    /* Infinity */
+
+    CHECK(CM_Scalar_MinF32(INFINITY, 5.0f) == 5.0f);
+    CHECK(CM_Scalar_MaxF32(-INFINITY, 5.0f) == 5.0f);
+
+    /* F64 signed zero */
+
+    CM_Float64 positiveZeroF64 = 0.0;
+    CM_Float64 negativeZeroF64 = -0.0;
+
+    CHECK(signbit(CM_Scalar_MinF64(positiveZeroF64, negativeZeroF64)));
+    CHECK(signbit(CM_Scalar_MinF64(negativeZeroF64, positiveZeroF64)));
+
+    CHECK(!signbit(CM_Scalar_MaxF64(positiveZeroF64, negativeZeroF64)));
+    CHECK(!signbit(CM_Scalar_MaxF64(negativeZeroF64, positiveZeroF64)));
+
+    /* F64 equal values */
+
+    CHECK(CM_Scalar_MinF64(5.0, 5.0) == 5.0);
+    CHECK(CM_Scalar_MaxF64(5.0, 5.0) == 5.0);
+
+    /* F64 infinity */
+
+    CHECK(CM_Scalar_MinF64(INFINITY, 5.0) == 5.0);
+    CHECK(CM_Scalar_MaxF64(-INFINITY, 5.0) == 5.0);
+
     return 0;
 }
 
