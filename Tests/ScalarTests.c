@@ -298,11 +298,24 @@ static int TestClassification(void)
     CHECK(!CM_Scalar_IsFiniteF64(-INFINITY));
     CHECK(!CM_Scalar_IsFiniteF64(NAN));
 
-    CHECK(CM_Scalar_IsNaNF32(NAN));
-    CHECK(CM_Scalar_IsNaNF64(NAN));
+    /* F32 IsNaN */
 
     CHECK(!CM_Scalar_IsNaNF32(1.0f));
+    CHECK(CM_Scalar_IsNaNF32(NAN));
+    CHECK(CM_Scalar_IsNaNF32(nanf("")));
+    CHECK(!CM_Scalar_IsNaNF32(0.0f));
+    CHECK(!CM_Scalar_IsNaNF32(FLT_MAX));
+    CHECK(!CM_Scalar_IsNaNF32(INFINITY));
+    CHECK(!CM_Scalar_IsNaNF32(-INFINITY));
+
+    /* F64 IsNaN */
+
+    CHECK(CM_Scalar_IsNaNF64(NAN));
+    CHECK(CM_Scalar_IsNaNF64(nan("")));
+    CHECK(!CM_Scalar_IsNaNF64(0.0));
+    CHECK(!CM_Scalar_IsNaNF64(DBL_MAX));
     CHECK(!CM_Scalar_IsNaNF64(INFINITY));
+    CHECK(!CM_Scalar_IsNaNF64(-INFINITY));
 
     return 0;
 }
