@@ -175,6 +175,24 @@ static void TestVector2F32Geometry(void)
     assert(isfinite(result.y));
     assert(fabsf(CM_Vector2_LengthF32(result) - 1.0f) < 0.00001f);
 
+    /* Length Squared Overflow */
+
+    CM_Vector2F32 largeSquared = {
+        FLT_MAX / 2.0f,
+        FLT_MAX / 2.0f
+    };
+
+    assert(isinf(CM_Vector2_LengthSquaredF32(largeSquared)));
+
+    /* Length Squared Underflow */
+
+    CM_Vector2F32 smallSquared = {
+        FLT_TRUE_MIN,
+        FLT_TRUE_MIN
+    };
+
+    assert(CM_Vector2_LengthSquaredF32(smallSquared) == 0.0f);
+
     /* Subnormal Values */
 
     CM_Vector2F32 subnormal = {
@@ -257,6 +275,24 @@ static void TestVector2F64Geometry(void)
     assert(isfinite(result.x));
     assert(isfinite(result.y));
     assert(fabs(CM_Vector2_LengthF64(result) - 1.0) < 0.0000000001);
+
+    /* Length Squared Overflow */
+
+    CM_Vector2F64 largeSquared = {
+        DBL_MAX / 2.0,
+        DBL_MAX / 2.0
+    };
+
+    assert(isinf(CM_Vector2_LengthSquaredF64(largeSquared)));
+
+    /* Length Squared Underflow */
+
+    CM_Vector2F64 smallSquared = {
+        DBL_TRUE_MIN,
+        DBL_TRUE_MIN
+    };
+
+    assert(CM_Vector2_LengthSquaredF64(smallSquared) == 0.0);
 
     /* Subnormal Values */
 
