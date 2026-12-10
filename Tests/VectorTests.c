@@ -294,6 +294,51 @@ static void TestVector2F32DotCross(void)
 
     CM_Float32 cross = CM_Vector2_CrossF32(a, b);
     assert(cross == 2.0f);
+
+    /* Zero Vector */
+
+    CM_Vector2F32 zero = {0.0f, 0.0f};
+
+    assert(CM_Vector2_DotF32(zero, a) == 0.0f);
+    assert(CM_Vector2_CrossF32(zero, a) == 0.0f);
+
+    /* Perpendicular Vectors */
+
+    CM_Vector2F32 perpendicularA = {1.0f, 0.0f};
+    CM_Vector2F32 perpendicularB = {0.0f, 1.0f};
+
+    assert(CM_Vector2_DotF32(perpendicularA, perpendicularB) == 0.0f);
+    assert(CM_Vector2_CrossF32(perpendicularA, perpendicularB) == 1.0f);
+
+    /* Parallel Vectors */
+
+    CM_Vector2F32 parallel = {6.0f, 8.0f};
+
+    assert(CM_Vector2_CrossF32(a, parallel) == 0.0f);
+
+    /* NaN Propagation */
+
+    CM_Vector2F32 nanVector = {NAN, 1.0f};
+
+    assert(isnan(CM_Vector2_DotF32(nanVector, a)));
+    assert(isnan(CM_Vector2_CrossF32(nanVector, a)));
+
+    /* Large Values - Intermediate Precision */
+
+    CM_Vector2F32 largeA = {FLT_MAX, FLT_MAX};
+    CM_Vector2F32 largeDotB = {2.0f, -2.0f};
+    CM_Vector2F32 largeCrossB = {2.0f, 2.0f};
+
+    assert(CM_Vector2_DotF32(largeA, largeDotB) == 0.0f);
+    assert(CM_Vector2_CrossF32(largeA, largeCrossB) == 0.0f);
+
+    /* Infinity Propagation */
+
+    CM_Vector2F32 infinite = {INFINITY, 1.0f};
+    CM_Vector2F32 finite = {1.0f, 2.0f};
+
+    assert(isinf(CM_Vector2_DotF32(infinite, finite)));
+    assert(isinf(CM_Vector2_CrossF32(infinite, finite)));
 }
 
 static void TestVector2F64DotCross(void)
@@ -306,6 +351,52 @@ static void TestVector2F64DotCross(void)
 
     CM_Float64 cross = CM_Vector2_CrossF64(a, b);
     assert(cross == 2.0);
+
+    /* Zero Vector */
+
+    CM_Vector2F64 zero = {0.0, 0.0};
+
+    assert(CM_Vector2_DotF64(zero, a) == 0.0);
+    assert(CM_Vector2_CrossF64(zero, a) == 0.0);
+
+    /* Perpendicular Vectors */
+
+    CM_Vector2F64 perpendicularA = {1.0, 0.0};
+    CM_Vector2F64 perpendicularB = {0.0, 1.0};
+
+    assert(CM_Vector2_DotF64(perpendicularA, perpendicularB) == 0.0);
+    assert(CM_Vector2_CrossF64(perpendicularA, perpendicularB) == 1.0);
+
+    /* Parallel Vectors */
+
+    CM_Vector2F64 parallel = {6.0, 8.0};
+
+    assert(CM_Vector2_CrossF64(a, parallel) == 0.0);
+
+    /* NaN Propagation */
+
+    CM_Vector2F64 nanVector = {NAN, 1.0};
+
+    assert(isnan(CM_Vector2_DotF64(nanVector, a)));
+    assert(isnan(CM_Vector2_CrossF64(nanVector, a)));
+
+    /* Large Values - Overflow */
+
+    CM_Vector2F64 largeA = {DBL_MAX, 0.0};
+    CM_Vector2F64 largeB = {2.0, 0.0};
+
+    assert(isinf(CM_Vector2_DotF64(largeA, largeB)));
+    assert(!signbit(CM_Vector2_DotF64(largeA, largeB)));
+
+    assert(CM_Vector2_CrossF64(largeA, largeB) == 0.0);
+
+    /* Infinity Propagation */
+
+    CM_Vector2F64 infinite = {INFINITY, 1.0};
+    CM_Vector2F64 finite = {1.0, 2.0};
+
+    assert(isinf(CM_Vector2_DotF64(infinite, finite)));
+    assert(isinf(CM_Vector2_CrossF64(infinite, finite)));
 }
 
 static void TestVector2F32Geometry(void)
