@@ -646,6 +646,116 @@ static void TestVector2F32Interpolation(void)
 
     assert(fabsf(result.x + invSqrt5) < 0.00001f);
     assert(fabsf(result.y - 2.0f * invSqrt5) < 0.00001f);
+
+    /* Slerp Endpoint Tests */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){2.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 3.0f},
+        0.0f
+    );
+
+    assert(fabsf(result.x - 1.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){2.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 3.0f},
+        1.0f
+    );
+
+    assert(fabsf(result.x) < 0.00001f);
+    assert(fabsf(result.y - 1.0f) < 0.00001f);
+
+    /* Slerp Antiparallel Tests */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){-1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(fabsf(result.x) < 0.00001f);
+    assert(fabsf(result.y - 1.0f) < 0.00001f);
+
+    /* Slerp Extrapolation Tests */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 1.0f},
+        -1.0f
+    );
+
+    assert(fabsf(result.x) < 0.00001f);
+    assert(fabsf(result.y + 1.0f) < 0.00001f);
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 1.0f},
+        2.0f
+    );
+
+    assert(fabsf(result.x + 1.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    /* Slerp Invalid Input Tests */
+
+    /* Zero Vector */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){0.0f, 0.0f},
+        (CM_Vector2F32){1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Input */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){NAN, 1.0f},
+        (CM_Vector2F32){1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Input */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){INFINITY, 1.0f},
+        (CM_Vector2F32){1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Non-finite Interpolation Factor */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 1.0f},
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Slerp Near-Parallel Tests */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){1.0f, 0.000001f},
+        0.5f
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabsf(CM_Vector2_LengthF32(result) - 1.0f) < 0.00001f);
 }
 
 static void TestVector2F64Interpolation(void)
@@ -786,6 +896,116 @@ static void TestVector2F64Interpolation(void)
 
     assert(fabs(result.x + invSqrt5) < 0.0000000001);
     assert(fabs(result.y - 2.0 * invSqrt5) < 0.0000000001);
+
+    /* Slerp Endpoint Tests */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){2.0, 0.0},
+        (CM_Vector2F64){0.0, 3.0},
+        0.0
+    );
+
+    assert(fabs(result.x - 1.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){2.0, 0.0},
+        (CM_Vector2F64){0.0, 3.0},
+        1.0
+    );
+
+    assert(fabs(result.x) < 0.0000000001);
+    assert(fabs(result.y - 1.0) < 0.0000000001);
+
+    /* Slerp Antiparallel Tests */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){-1.0, 0.0},
+        0.5
+    );
+
+    assert(fabs(result.x) < 0.0000000001);
+    assert(fabs(result.y - 1.0) < 0.0000000001);
+
+    /* Slerp Extrapolation Tests */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){0.0, 1.0},
+        -1.0
+    );
+
+    assert(fabs(result.x) < 0.0000000001);
+    assert(fabs(result.y + 1.0) < 0.0000000001);
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){0.0, 1.0},
+        2.0
+    );
+
+    assert(fabs(result.x + 1.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    /* Slerp Invalid Input Tests */
+
+    /* Zero Vector */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){0.0, 0.0},
+        (CM_Vector2F64){1.0, 0.0},
+        0.5
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Input */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){NAN, 1.0},
+        (CM_Vector2F64){1.0, 0.0},
+        0.5
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Input */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){INFINITY, 1.0},
+        (CM_Vector2F64){1.0, 0.0},
+        0.5
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Non-finite Interpolation Factor */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){0.0, 1.0},
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Slerp Near-Parallel Tests */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){1.0, 0.000000000001},
+        0.5
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabs(CM_Vector2_LengthF64(result) - 1.0) < 0.0000000001);
 }
 
 static void TestVector2F32ReflectProject(void)
