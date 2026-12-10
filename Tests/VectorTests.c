@@ -717,6 +717,30 @@ static void TestVector2F32Comparison(void)
 
     assert(!CM_Vector2_ApproximatelyNotEqualsF32(
         boundaryA, boundaryB, 0.125f));
+
+    /* NaN Epsilon */
+
+    assert(!CM_Vector2_ApproximatelyEqualsF32(
+        a, c, NAN));
+
+    assert(!CM_Vector2_ApproximatelyNotEqualsF32(
+        a, c, NAN));
+
+    /* Positive Infinity Epsilon */
+
+    assert(CM_Vector2_ApproximatelyEqualsF32(
+        a, c, INFINITY));
+
+    assert(!CM_Vector2_ApproximatelyNotEqualsF32(
+        a, c, INFINITY));
+
+    /* Signed Zero */
+
+    CM_Vector2F32 positiveZero = {0.0f, 0.0f};
+    CM_Vector2F32 negativeZero = {-0.0f, -0.0f};
+
+    assert(CM_Vector2_EqualsF32(positiveZero, negativeZero));
+    assert(!CM_Vector2_NotEqualsF32(positiveZero, negativeZero));
 }
 
 static void TestVector2F64Comparison(void)
@@ -773,6 +797,30 @@ static void TestVector2F64Comparison(void)
 
     assert(!CM_Vector2_ApproximatelyNotEqualsF64(
         boundaryA, boundaryB, 0.125));
+
+    /* NaN Epsilon */
+
+    assert(!CM_Vector2_ApproximatelyEqualsF64(
+        a, c, NAN));
+
+    assert(!CM_Vector2_ApproximatelyNotEqualsF64(
+        a, c, NAN));
+
+    /* Positive Infinity Epsilon */
+
+    assert(CM_Vector2_ApproximatelyEqualsF64(
+        a, c, INFINITY));
+
+    assert(!CM_Vector2_ApproximatelyNotEqualsF64(
+        a, c, INFINITY));
+
+    /* Signed Zero */
+
+    CM_Vector2F64 positiveZero = {0.0, 0.0};
+    CM_Vector2F64 negativeZero = {-0.0, -0.0};
+
+    assert(CM_Vector2_EqualsF64(positiveZero, negativeZero));
+    assert(!CM_Vector2_NotEqualsF64(positiveZero, negativeZero));
 }
 
 static void TestVector2F32Interpolation(void)
