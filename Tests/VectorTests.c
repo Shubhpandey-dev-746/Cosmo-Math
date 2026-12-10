@@ -218,6 +218,20 @@ static void TestVector2F32Geometry(void)
         0.0f
     };
 
+    /* Distance Beyond Representable Range */
+
+    CM_Vector2F32 overflowA = {
+        -FLT_MAX,
+        0.0f
+    };
+
+    CM_Vector2F32 overflowB = {
+        FLT_MAX,
+        0.0f
+    };
+
+    assert(isinf(CM_Vector2_DistanceF32(overflowA, overflowB)));
+
     float distance = CM_Vector2_DistanceF32(distanceA, distanceB);
 
     assert(isfinite(distance));
@@ -323,6 +337,20 @@ static void TestVector2F64Geometry(void)
 
     assert(isfinite(distance));
     assert(distance > DBL_MAX / 2.0);
+
+    /* Distance Beyond Representable Range */
+
+    CM_Vector2F64 overflowA = {
+        -DBL_MAX,
+        0.0
+    };
+
+    CM_Vector2F64 overflowB = {
+        DBL_MAX,
+        0.0
+    };
+
+    assert(isinf(CM_Vector2_DistanceF64(overflowA, overflowB)));
 
     /* Non-finite Values */
 
