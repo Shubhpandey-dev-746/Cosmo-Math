@@ -113,6 +113,57 @@ static void TestVector2F32Arithmetic(void)
 
     assert(isnan(result.x));
     assert(isnan(result.y));
+
+    /* Multiplication Edge Cases */
+
+    result = CM_Vector2_MultiplyScalarF32(
+        (CM_Vector2F32){FLT_MAX, -FLT_MAX},
+        2.0f
+    );
+
+    assert(isinf(result.x) && !signbit(result.x));
+    assert(isinf(result.y) && signbit(result.y));
+
+    result = CM_Vector2_MultiplyF32(
+        (CM_Vector2F32){INFINITY, NAN},
+        (CM_Vector2F32){2.0f, 1.0f}
+    );
+
+    assert(isinf(result.x));
+    assert(isnan(result.y));
+
+    result = CM_Vector2_MultiplyScalarF32(
+        (CM_Vector2F32){-0.0f, 0.0f},
+        -2.0f
+    );
+
+    assert(result.x == 0.0f && !signbit(result.x));
+    assert(result.y == 0.0f && signbit(result.y));
+
+    /* Division Edge Cases */
+
+    result = CM_Vector2_DivideScalarF32(
+        (CM_Vector2F32){1.0f, 2.0f},
+        -0.0f
+    );
+
+    assert(isnan(result.x) && isnan(result.y));
+
+    result = CM_Vector2_DivideF32(
+        (CM_Vector2F32){NAN, INFINITY},
+        (CM_Vector2F32){2.0f, 2.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isinf(result.y));
+
+    result = CM_Vector2_DivideF32(
+        (CM_Vector2F32){1.0f, -1.0f},
+        (CM_Vector2F32){INFINITY, INFINITY}
+    );
+
+    assert(result.x == 0.0f && !signbit(result.x));
+    assert(result.y == 0.0f && signbit(result.y));
 }
 
 static void TestVector2F64Arithmetic(void)
@@ -180,6 +231,57 @@ static void TestVector2F64Arithmetic(void)
 
     assert(isnan(result.x));
     assert(isnan(result.y));
+
+    /* Multiplication Edge Cases */
+
+    result = CM_Vector2_MultiplyScalarF64(
+        (CM_Vector2F64){DBL_MAX, -DBL_MAX},
+        2.0
+    );
+
+    assert(isinf(result.x) && !signbit(result.x));
+    assert(isinf(result.y) && signbit(result.y));
+
+    result = CM_Vector2_MultiplyF64(
+        (CM_Vector2F64){INFINITY, NAN},
+        (CM_Vector2F64){2.0, 1.0}
+    );
+
+    assert(isinf(result.x));
+    assert(isnan(result.y));
+
+    result = CM_Vector2_MultiplyScalarF64(
+        (CM_Vector2F64){-0.0, 0.0},
+        -2.0
+    );
+
+    assert(result.x == 0.0 && !signbit(result.x));
+    assert(result.y == 0.0 && signbit(result.y));
+
+    /* Division Edge Cases */
+
+    result = CM_Vector2_DivideScalarF64(
+        (CM_Vector2F64){1.0, 2.0},
+        -0.0
+    );
+
+    assert(isnan(result.x) && isnan(result.y));
+
+    result = CM_Vector2_DivideF64(
+        (CM_Vector2F64){NAN, INFINITY},
+        (CM_Vector2F64){2.0, 2.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isinf(result.y));
+
+    result = CM_Vector2_DivideF64(
+        (CM_Vector2F64){1.0, -1.0},
+        (CM_Vector2F64){INFINITY, INFINITY}
+    );
+
+    assert(result.x == 0.0 && !signbit(result.x));
+    assert(result.y == 0.0 && signbit(result.y));
 }
 
 static void TestVector2F32DotCross(void)
