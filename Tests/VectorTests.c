@@ -253,6 +253,20 @@ static void TestVector2F32Geometry(void)
 
     assert(isnan(CM_Vector2_DistanceF32(invalid, b)));
     assert(isinf(CM_Vector2_DistanceF32(infinite, b)));
+
+    /* Signed Zero */
+
+    CM_Vector2F32 signedZero = {
+        -0.0f,
+        -0.0f
+    };
+
+    result = CM_Vector2_NormalizeF32(signedZero);
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+    assert(!signbit(result.x));
+    assert(!signbit(result.y));
 }
 
 static void TestVector2F64Geometry(void)
@@ -368,6 +382,20 @@ static void TestVector2F64Geometry(void)
 
     assert(isnan(CM_Vector2_DistanceF64(invalid, b)));
     assert(isinf(CM_Vector2_DistanceF64(infinite, b)));
+
+    /* Signed Zero */
+
+    CM_Vector2F64 signedZero = {
+        -0.0,
+        -0.0
+    };
+
+    result = CM_Vector2_NormalizeF64(signedZero);
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+    assert(!signbit(result.x));
+    assert(!signbit(result.y));
 }
 
 static void TestVector2F32Comparison(void)
