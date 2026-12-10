@@ -80,6 +80,39 @@ static void TestVector2F32Arithmetic(void)
 
     result = CM_Vector2_DivideF32(a, (CM_Vector2F32){0.0f, 2.0f});
     assert(isnan(result.x) && result.y == 2.0f);
+
+    /* Arithmetic Edge Cases */
+
+    result = CM_Vector2_AddF32(
+        (CM_Vector2F32){FLT_MAX, 1.0f},
+        (CM_Vector2F32){FLT_MAX, -1.0f}
+    );
+
+    assert(isinf(result.x));
+    assert(result.y == 0.0f);
+
+    result = CM_Vector2_SubtractF32(
+        (CM_Vector2F32){FLT_MAX, 1.0f},
+        (CM_Vector2F32){-FLT_MAX, 2.0f}
+    );
+
+    assert(isinf(result.x));
+    assert(result.y == -1.0f);
+
+    result = CM_Vector2_NegateF32(
+        (CM_Vector2F32){INFINITY, -INFINITY}
+    );
+
+    assert(isinf(result.x) && signbit(result.x));
+    assert(isinf(result.y) && !signbit(result.y));
+
+    result = CM_Vector2_AddF32(
+        (CM_Vector2F32){NAN, 1.0f},
+        (CM_Vector2F32){2.0f, NAN}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F64Arithmetic(void)
@@ -114,6 +147,39 @@ static void TestVector2F64Arithmetic(void)
 
     result = CM_Vector2_DivideF64(a, (CM_Vector2F64){0.0, 2.0});
     assert(isnan(result.x) && result.y == 2.0);
+
+    /* Arithmetic Edge Cases */
+
+    result = CM_Vector2_AddF64(
+        (CM_Vector2F64){DBL_MAX, 1.0},
+        (CM_Vector2F64){DBL_MAX, -1.0}
+    );
+
+    assert(isinf(result.x));
+    assert(result.y == 0.0);
+
+    result = CM_Vector2_SubtractF64(
+        (CM_Vector2F64){DBL_MAX, 1.0},
+        (CM_Vector2F64){-DBL_MAX, 2.0}
+    );
+
+    assert(isinf(result.x));
+    assert(result.y == -1.0);
+
+    result = CM_Vector2_NegateF64(
+        (CM_Vector2F64){INFINITY, -INFINITY}
+    );
+
+    assert(isinf(result.x) && signbit(result.x));
+    assert(isinf(result.y) && !signbit(result.y));
+
+    result = CM_Vector2_AddF64(
+        (CM_Vector2F64){NAN, 1.0},
+        (CM_Vector2F64){2.0, NAN}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F32DotCross(void)
