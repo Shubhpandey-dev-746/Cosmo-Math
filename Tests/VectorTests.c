@@ -534,6 +534,43 @@ static void TestVector2F32Interpolation(void)
 
     assert(fabsf(result.x - 0.70710678f) < 0.0001f);
     assert(fabsf(result.y - 0.70710678f) < 0.0001f);
+
+    /* Lerp Endpoint Tests */
+
+    CM_Vector2F32 endpointA = {3.0f, -5.0f};
+    CM_Vector2F32 endpointB = {8.0f, 12.0f};
+
+    result = CM_Vector2_LerpF32(endpointA, endpointB, 0.0f);
+
+    assert(result.x == endpointA.x);
+    assert(result.y == endpointA.y);
+
+    result = CM_Vector2_LerpF32(endpointA, endpointB, 1.0f);
+
+    assert(result.x == endpointB.x);
+    assert(result.y == endpointB.y);
+
+    /* Lerp Extrapolation Tests */
+
+    result = CM_Vector2_LerpF32(endpointA, endpointB, -1.0f);
+
+    assert(result.x == -2.0f);
+    assert(result.y == -22.0f);
+
+    result = CM_Vector2_LerpF32(endpointA, endpointB, 2.0f);
+
+    assert(result.x == 13.0f);
+    assert(result.y == 29.0f);
+
+    /* Lerp Large Value Stability */
+
+    CM_Vector2F32 largeA = {-FLT_MAX, -FLT_MAX};
+    CM_Vector2F32 largeB = {FLT_MAX, FLT_MAX};
+
+    result = CM_Vector2_LerpF32(largeA, largeB, 0.5f);
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
 }
 
 static void TestVector2F64Interpolation(void)
@@ -560,6 +597,43 @@ static void TestVector2F64Interpolation(void)
 
     assert(fabs(result.x - 0.7071067811865476) < 0.0000000001);
     assert(fabs(result.y - 0.7071067811865476) < 0.0000000001);
+
+    /* Lerp Endpoint Tests */
+
+    CM_Vector2F64 endpointA = {3.0, -5.0};
+    CM_Vector2F64 endpointB = {8.0, 12.0};
+
+    result = CM_Vector2_LerpF64(endpointA, endpointB, 0.0);
+
+    assert(result.x == endpointA.x);
+    assert(result.y == endpointA.y);
+
+    result = CM_Vector2_LerpF64(endpointA, endpointB, 1.0);
+
+    assert(result.x == endpointB.x);
+    assert(result.y == endpointB.y);
+
+    /* Lerp Extrapolation Tests */
+
+    result = CM_Vector2_LerpF64(endpointA, endpointB, -1.0);
+
+    assert(result.x == -2.0);
+    assert(result.y == -22.0);
+
+    result = CM_Vector2_LerpF64(endpointA, endpointB, 2.0);
+
+    assert(result.x == 13.0);
+    assert(result.y == 29.0);
+
+    /* Lerp Large Value Stability */
+
+    CM_Vector2F64 largeA = {-DBL_MAX, -DBL_MAX};
+    CM_Vector2F64 largeB = {DBL_MAX, DBL_MAX};
+
+    result = CM_Vector2_LerpF64(largeA, largeB, 0.5);
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
 }
 
 static void TestVector2F32ReflectProject(void)

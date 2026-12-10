@@ -471,10 +471,21 @@ bool CM_Vector2_ApproximatelyNotEqualsF64(
 CM_Vector2F32 CM_Vector2_LerpF32(
     CM_Vector2F32 a, CM_Vector2F32 b, CM_Float32 t)
 {
+    if (t == 0.0f)
+        return a;
+
+    if (t == 1.0f)
+        return b;
+
     return (CM_Vector2F32)
     {
-        .x = a.x + (b.x - a.x) * t,
-        .y = a.y + (b.y - a.y) * t
+        .x = (signbit(a.x) != signbit(b.x))
+            ? (1.0f - t) * a.x + t * b.x
+            : a.x + (b.x - a.x) * t,
+
+        .y = (signbit(a.y) != signbit(b.y))
+            ? (1.0f - t) * a.y + t * b.y
+            : a.y + (b.y - a.y) * t
     };
 }
 
@@ -495,10 +506,21 @@ CM_Vector2F32 CM_Vector2_NlerpF32(
 CM_Vector2F64 CM_Vector2_LerpF64(
     CM_Vector2F64 a, CM_Vector2F64 b, CM_Float64 t)
 {
+    if (t == 0.0)
+        return a;
+
+    if (t == 1.0)
+        return b;
+
     return (CM_Vector2F64)
     {
-        .x = a.x + (b.x - a.x) * t,
-        .y = a.y + (b.y - a.y) * t
+        .x = (signbit(a.x) != signbit(b.x))
+            ? (1.0 - t) * a.x + t * b.x
+            : a.x + (b.x - a.x) * t,
+
+        .y = (signbit(a.y) != signbit(b.y))
+            ? (1.0 - t) * a.y + t * b.y
+            : a.y + (b.y - a.y) * t
     };
 }
 
