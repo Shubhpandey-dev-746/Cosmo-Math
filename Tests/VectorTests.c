@@ -571,6 +571,81 @@ static void TestVector2F32Interpolation(void)
 
     assert(result.x == 0.0f);
     assert(result.y == 0.0f);
+
+    /* Nlerp Edge Case Tests */
+
+    /* Same Direction */
+
+    result = CM_Vector2_NlerpF32(
+        (CM_Vector2F32){2.0f, 0.0f},
+        (CM_Vector2F32){4.0f, 0.0f},
+        0.5f
+    );
+
+    assert(fabsf(result.x - 1.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
+    /* Opposite Direction - Zero Midpoint */
+
+    result = CM_Vector2_NlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){-1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+
+    /* Zero Input */
+
+    result = CM_Vector2_NlerpF32(
+        (CM_Vector2F32){0.0f, 0.0f},
+        (CM_Vector2F32){1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(result.x == 1.0f);
+    assert(result.y == 0.0f);
+
+    /* Nlerp Non-finite Input Tests */
+
+    result = CM_Vector2_NlerpF32(
+        (CM_Vector2F32){NAN, 1.0f},
+        (CM_Vector2F32){1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    result = CM_Vector2_NlerpF32(
+        (CM_Vector2F32){INFINITY, 1.0f},
+        (CM_Vector2F32){1.0f, 0.0f},
+        0.5f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    const CM_Float32 invSqrt5 = 0.4472135955f;
+
+    result = CM_Vector2_NlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 1.0f},
+        -1.0f
+    );
+
+    assert(fabsf(result.x - 2.0f * invSqrt5) < 0.00001f);
+    assert(fabsf(result.y + invSqrt5) < 0.00001f);
+
+    result = CM_Vector2_NlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 1.0f},
+        2.0f
+    );
+
+    assert(fabsf(result.x + invSqrt5) < 0.00001f);
+    assert(fabsf(result.y - 2.0f * invSqrt5) < 0.00001f);
 }
 
 static void TestVector2F64Interpolation(void)
@@ -634,6 +709,83 @@ static void TestVector2F64Interpolation(void)
 
     assert(result.x == 0.0);
     assert(result.y == 0.0);
+
+    /* Nlerp Edge Case Tests */
+
+    /* Same Direction */
+
+    result = CM_Vector2_NlerpF64(
+        (CM_Vector2F64){2.0, 0.0},
+        (CM_Vector2F64){4.0, 0.0},
+        0.5
+    );
+
+    assert(fabs(result.x - 1.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
+
+    /* Opposite Direction - Zero Midpoint */
+
+    result = CM_Vector2_NlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){-1.0, 0.0},
+        0.5
+    );
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+
+    /* Zero Input */
+
+    result = CM_Vector2_NlerpF64(
+        (CM_Vector2F64){0.0, 0.0},
+        (CM_Vector2F64){1.0, 0.0},
+        0.5
+    );
+
+    assert(result.x == 1.0);
+    assert(result.y == 0.0);
+
+    /* Nlerp Non-finite Input Tests */
+
+    result = CM_Vector2_NlerpF64(
+        (CM_Vector2F64){NAN, 1.0},
+        (CM_Vector2F64){1.0, 0.0},
+        0.5
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    result = CM_Vector2_NlerpF64(
+        (CM_Vector2F64){INFINITY, 1.0},
+        (CM_Vector2F64){1.0, 0.0},
+        0.5
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Nlerp Extrapolation Tests */
+
+    const CM_Float64 invSqrt5 = 0.4472135954999579;
+
+    result = CM_Vector2_NlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){0.0, 1.0},
+        -1.0
+    );
+
+    assert(fabs(result.x - 2.0 * invSqrt5) < 0.0000000001);
+    assert(fabs(result.y + invSqrt5) < 0.0000000001);
+
+    result = CM_Vector2_NlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){0.0, 1.0},
+        2.0
+    );
+
+    assert(fabs(result.x + invSqrt5) < 0.0000000001);
+    assert(fabs(result.y - 2.0 * invSqrt5) < 0.0000000001);
 }
 
 static void TestVector2F32ReflectProject(void)
