@@ -567,7 +567,7 @@ CM_Vector2F32 CM_Vector2_SlerpF32(
 
     dot = fmaxf(-1.0f, fminf(1.0f, dot));
 
-    if (dot > 1.0f - PARALLEL_EPSILON)
+    if (dot > 1.0f - PARALLEL_EPSILON && t >= 0.0f && t <= 1.0f)
     {
         return CM_Vector2_NlerpF32(na, nb, t);
     }
@@ -581,7 +581,10 @@ CM_Vector2F32 CM_Vector2_SlerpF32(
         angle = PI;
     }
 
-    CM_Float32 interpolatedAngle = angle * t;
+    CM_Float32 period = (2.0f * PI) / angle;
+    CM_Float32 reducedT = remainderf(t, period);
+
+    CM_Float32 interpolatedAngle = angle * reducedT;
 
     CM_Float32 cosine = cosf(interpolatedAngle);
     CM_Float32 sine= sinf(interpolatedAngle);
@@ -628,7 +631,7 @@ CM_Vector2F64 CM_Vector2_SlerpF64(
 
     dot = fmax(-1.0, fmin(1.0, dot));
 
-    if (dot > 1.0 - PARALLEL_EPSILON)
+    if (dot > 1.0 - PARALLEL_EPSILON && t >= 0.0 && t <= 1.0)
     {
         return CM_Vector2_NlerpF64(na, nb, t);
     }
@@ -642,7 +645,10 @@ CM_Vector2F64 CM_Vector2_SlerpF64(
         angle = PI;
     }
 
-    CM_Float64 interpolatedAngle = angle * t;
+    CM_Float64 period = (2.0 * PI) / angle;
+    CM_Float64 reducedT = remainder(t, period);
+
+    CM_Float64 interpolatedAngle = angle * reducedT;
 
     CM_Float64 cosine = cos(interpolatedAngle);
     CM_Float64 sine = sin(interpolatedAngle);

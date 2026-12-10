@@ -756,6 +756,30 @@ static void TestVector2F32Interpolation(void)
     assert(isfinite(result.y));
 
     assert(fabsf(CM_Vector2_LengthF32(result) - 1.0f) < 0.00001f);
+
+    /* Slerp Large Finite Interpolation Factor */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){0.0f, 1.0f},
+        FLT_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabsf(CM_Vector2_LengthF32(result) - 1.0f) < 0.0001f);
+
+    /* Slerp Near-Parallel Large Interpolation Factor */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        (CM_Vector2F32){1.0f, 0.000001f},
+        FLT_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
 }
 
 static void TestVector2F64Interpolation(void)
@@ -1006,6 +1030,30 @@ static void TestVector2F64Interpolation(void)
     assert(isfinite(result.y));
 
     assert(fabs(CM_Vector2_LengthF64(result) - 1.0) < 0.0000000001);
+
+    /* Slerp Large Finite Interpolation Factor */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){0.0, 1.0},
+        DBL_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabs(CM_Vector2_LengthF64(result) - 1.0) < 0.0000000001);
+
+    /* Slerp Near-Parallel Large Interpolation Factor */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){1.0, 0.0},
+        (CM_Vector2F64){1.0, 0.000000000001},
+        DBL_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
 }
 
 static void TestVector2F32ReflectProject(void)
