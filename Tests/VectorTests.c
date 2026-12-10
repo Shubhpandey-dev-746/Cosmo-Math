@@ -513,6 +513,9 @@ static void TestVector2F32Geometry(void)
     assert(isnan(CM_Vector2_DistanceF32(invalid, b)));
     assert(isinf(CM_Vector2_DistanceF32(infinite, b)));
 
+    assert(isnan(CM_Vector2_LengthSquaredF32(invalid)));
+    assert(isinf(CM_Vector2_LengthSquaredF32(infinite)));
+
     /* Signed Zero */
 
     CM_Vector2F32 signedZero = {
@@ -641,6 +644,9 @@ static void TestVector2F64Geometry(void)
 
     assert(isnan(CM_Vector2_DistanceF64(invalid, b)));
     assert(isinf(CM_Vector2_DistanceF64(infinite, b)));
+
+    assert(isnan(CM_Vector2_LengthSquaredF64(invalid)));
+    assert(isinf(CM_Vector2_LengthSquaredF64(infinite)));
 
     /* Signed Zero */
 
