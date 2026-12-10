@@ -412,6 +412,19 @@ static void TestVector2F32Comparison(void)
 
     assert(!CM_Vector2_ApproximatelyEqualsF32(a, c, -0.01f));
     assert(!CM_Vector2_ApproximatelyNotEqualsF32(a, c, -0.01f));
+
+    /* Infinity Comparison */
+
+    CM_Vector2F32 positiveInfinity = {INFINITY, 2.0f};
+    CM_Vector2F32 sameInfinity = {INFINITY, 2.0f};
+    CM_Vector2F32 negativeInfinity = {-INFINITY, 2.0f};
+
+    assert(CM_Vector2_EqualsF32(positiveInfinity, sameInfinity));
+    assert(CM_Vector2_ApproximatelyEqualsF32(
+        positiveInfinity, sameInfinity, 0.001f));
+
+    assert(!CM_Vector2_ApproximatelyEqualsF32(
+        positiveInfinity, negativeInfinity, 0.001f));
 }
 
 static void TestVector2F64Comparison(void)
@@ -428,6 +441,19 @@ static void TestVector2F64Comparison(void)
 
     assert(!CM_Vector2_ApproximatelyEqualsF64(a, c, -0.01));
     assert(!CM_Vector2_ApproximatelyNotEqualsF64(a, c, -0.01));
+
+    /* Infinity Comparison */
+
+    CM_Vector2F64 positiveInfinity = {INFINITY, 2.0};
+    CM_Vector2F64 sameInfinity = {INFINITY, 2.0};
+    CM_Vector2F64 negativeInfinity = {-INFINITY, 2.0};
+
+    assert(CM_Vector2_EqualsF64(positiveInfinity, sameInfinity));
+    assert(CM_Vector2_ApproximatelyEqualsF64(
+        positiveInfinity, sameInfinity, 0.001));
+
+    assert(!CM_Vector2_ApproximatelyEqualsF64(
+        positiveInfinity, negativeInfinity, 0.001));
 }
 
 static void TestVector2F32Interpolation(void)

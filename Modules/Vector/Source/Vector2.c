@@ -407,8 +407,12 @@ bool CM_Vector2_ApproximatelyEqualsF32(
         return false;
     }
 
-    return fabsf(a.x - b.x) <= epsilon &&
-           fabsf(a.y - b.y) <= epsilon;
+    return (a.x == b.x ||
+        (isfinite(a.x) && isfinite(b.x) &&
+            fabsf(a.x - b.x) <= epsilon)) &&
+        (a.y == b.y ||
+            (isfinite(a.y) && isfinite(b.y) &&
+            fabsf(a.y - b.y) <= epsilon));
 }
 
 bool CM_Vector2_ApproximatelyNotEqualsF32(
@@ -441,8 +445,12 @@ bool CM_Vector2_ApproximatelyEqualsF64(
         return false;
     }
 
-    return fabs(a.x - b.x) <= epsilon &&
-           fabs(a.y - b.y) <= epsilon;
+    return (a.x == b.x ||
+        (isfinite(a.x) && isfinite(b.x) &&
+            fabs(a.x - b.x) <= epsilon)) &&
+        (a.y == b.y ||
+            (isfinite(a.y) && isfinite(b.y) &&
+            fabs(a.y - b.y) <= epsilon));
 }
 
 bool CM_Vector2_ApproximatelyNotEqualsF64(
