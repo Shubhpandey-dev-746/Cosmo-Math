@@ -425,6 +425,33 @@ static void TestVector2F32Comparison(void)
 
     assert(!CM_Vector2_ApproximatelyEqualsF32(
         positiveInfinity, negativeInfinity, 0.001f));
+
+    /* NaN Comparison */
+
+    CM_Vector2F32 nanVector = {NAN, 2.0f};
+
+    assert(!CM_Vector2_EqualsF32(nanVector, nanVector));
+    assert(!CM_Vector2_ApproximatelyEqualsF32(
+        nanVector, nanVector, 0.001f));
+    assert(!CM_Vector2_ApproximatelyNotEqualsF32(
+        nanVector, nanVector, 0.001f));
+
+    /* Zero Epsilon and Exact Boundary */
+
+    CM_Vector2F32 zeroEpsilonA = {1.0f, 2.0f};
+    CM_Vector2F32 zeroEpsilonB = {1.0f, 2.0f};
+
+    assert(CM_Vector2_ApproximatelyEqualsF32(
+        zeroEpsilonA, zeroEpsilonB, 0.0f));
+
+    CM_Vector2F32 boundaryA = {1.0f, 2.0f};
+    CM_Vector2F32 boundaryB = {1.125f, 2.0f};
+
+    assert(CM_Vector2_ApproximatelyEqualsF32(
+        boundaryA, boundaryB, 0.125f));
+
+    assert(!CM_Vector2_ApproximatelyNotEqualsF32(
+        boundaryA, boundaryB, 0.125f));
 }
 
 static void TestVector2F64Comparison(void)
@@ -454,6 +481,33 @@ static void TestVector2F64Comparison(void)
 
     assert(!CM_Vector2_ApproximatelyEqualsF64(
         positiveInfinity, negativeInfinity, 0.001));
+
+    /* NaN Comparison */
+
+    CM_Vector2F64 nanVector = {NAN, 2.0};
+
+    assert(!CM_Vector2_EqualsF64(nanVector, nanVector));
+    assert(!CM_Vector2_ApproximatelyEqualsF64(
+        nanVector, nanVector, 0.001));
+    assert(!CM_Vector2_ApproximatelyNotEqualsF64(
+        nanVector, nanVector, 0.001));
+
+    /* Zero Epsilon and Exact Boundary */
+
+    CM_Vector2F64 zeroEpsilonA = {1.0, 2.0};
+    CM_Vector2F64 zeroEpsilonB = {1.0, 2.0};
+
+    assert(CM_Vector2_ApproximatelyEqualsF64(
+        zeroEpsilonA, zeroEpsilonB, 0.0));
+
+    CM_Vector2F64 boundaryA = {1.0, 2.0};
+    CM_Vector2F64 boundaryB = {1.125, 2.0};
+
+    assert(CM_Vector2_ApproximatelyEqualsF64(
+        boundaryA, boundaryB, 0.125));
+
+    assert(!CM_Vector2_ApproximatelyNotEqualsF64(
+        boundaryA, boundaryB, 0.125));
 }
 
 static void TestVector2F32Interpolation(void)
