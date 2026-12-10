@@ -1093,6 +1093,8 @@ static void TestVector2F32Interpolation(void)
 
     assert(isfinite(result.x));
     assert(isfinite(result.y));
+
+    assert(fabsf(CM_Vector2_LengthF32(result) - 1.0f) < 0.0001f);
 }
 
 static void TestVector2F64Interpolation(void)
@@ -1367,6 +1369,8 @@ static void TestVector2F64Interpolation(void)
 
     assert(isfinite(result.x));
     assert(isfinite(result.y));
+
+    assert(fabs(CM_Vector2_LengthF64(result) - 1.0) < 0.0000000001);
 }
 
 static void TestVector2F32ReflectProject(void)
