@@ -1,0 +1,82 @@
+
+#ifndef COSMOMATH_MATRIX_MATRIX_H
+#define COSMOMATH_MATRIX_MATRIX_H
+
+#include "CosmoMath/Core/Types.h"
+#include "CosmoMath/Vector/Vector.h"
+
+/* Matrix2 */
+
+typedef struct CM_Matrix2F32
+{
+    CM_Float32 elements[4];
+} CM_Matrix2F32;
+
+typedef struct CM_Matrix2F64
+{
+    CM_Float64 elements[4];
+} CM_Matrix2F64;
+
+/* Matrix3 */
+
+typedef struct CM_Matrix3F32
+{
+    CM_Float32 elements[9];
+} CM_Matrix3F32;
+
+typedef struct CM_Matrix3F64
+{
+    CM_Float64 elements[9];
+} CM_Matrix3F64;
+
+/* Matrix4 */
+
+typedef struct CM_Matrix4F32
+{
+    CM_Float32 elements[16];
+} CM_Matrix4F32;
+
+typedef struct CM_Matrix4F64
+{
+    CM_Float64 elements[16];
+} CM_Matrix4F64;
+
+/* Matrix2 F32 */
+
+CM_Matrix2F32 CM_Matrix2_ZeroF32(void);
+CM_Matrix2F32 CM_Matrix2_IdentityF32(void);
+
+CM_Matrix2F32 CM_Matrix2_AddF32(CM_Matrix2F32 a, CM_Matrix2F32 b);
+CM_Matrix2F32 CM_Matrix2_SubtractF32(CM_Matrix2F32 a, CM_Matrix2F32 b);
+CM_Matrix2F32 CM_Matrix2_MultiplyScalarF32(CM_Matrix2F32 matrix, CM_Float32 scalar);
+CM_Matrix2F32 CM_Matrix2_MultiplyF32(CM_Matrix2F32 a, CM_Matrix2F32 b);
+
+CM_Matrix2F32 CM_Matrix2_TransposeF32(CM_Matrix2F32 matrix);
+CM_Float32 CM_Matrix2_DeterminantF32(CM_Matrix2F32 matrix);
+CM_Matrix2F32 CM_Matrix2_InverseF32(CM_Matrix2F32 matrix);
+
+CM_Vector2F32 CM_Matrix2_MultiplyVectorF32(
+    CM_Matrix2F32 matrix,
+    CM_Vector2F32 vector
+);
+
+/* Matrix2 F64 */
+
+CM_Matrix2F64 CM_Matrix2_ZeroF64(void);
+CM_Matrix2F64 CM_Matrix2_IdentityF64(void);
+
+CM_Matrix2F64 CM_Matrix2_AddF64(CM_Matrix2F64 a, CM_Matrix2F64 b);
+CM_Matrix2F64 CM_Matrix2_SubtractF64(CM_Matrix2F64 a, CM_Matrix2F64 b);
+CM_Matrix2F64 CM_Matrix2_MultiplyScalarF64(CM_Matrix2F64 matrix, CM_Float64 scalar);
+CM_Matrix2F64 CM_Matrix2_MultiplyF64(CM_Matrix2F64 a, CM_Matrix2F64 b);
+
+CM_Matrix2F64 CM_Matrix2_TransposeF64(CM_Matrix2F64 matrix);
+CM_Float64 CM_Matrix2_DeterminantF64(CM_Matrix2F64 matrix);
+CM_Matrix2F64 CM_Matrix2_InverseF64(CM_Matrix2F64 matrix);
+
+CM_Vector2F64 CM_Matrix2_MultiplyVectorF64(
+    CM_Matrix2F64 matrix,
+    CM_Vector2F64 vector
+);
+
+#endif

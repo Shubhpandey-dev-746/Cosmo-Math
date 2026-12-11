@@ -42,3 +42,17 @@ add_test(
     NAME CosmoMath.Vector
     COMMAND CosmoMathVectorTests
 )
+
+add_executable(CosmoMathMatrixTests
+    MatrixTests.c
+)
+
+target_link_libraries(CosmoMathMatrixTests
+    PRIVATE
+        CosmoMathMatrix
+)
+
+add_test(
+    NAME CosmoMath.Matrix
+    COMMAND CosmoMathMatrixTests
+)
