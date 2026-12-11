@@ -1488,6 +1488,58 @@ static void TestVector2F32ReflectProject(void)
 
     assert(isnan(result.x));
     assert(isnan(result.y));
+
+    /* NaN projection vector */
+
+    result = CM_Vector2_ProjectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){NAN, 1.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite projection vector */
+
+    result = CM_Vector2_ProjectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){INFINITY, 1.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN projection value */
+
+    result = CM_Vector2_ProjectF32(
+        (CM_Vector2F32){NAN, -4.0f},
+        (CM_Vector2F32){1.0f, 0.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite projection value */
+
+    result = CM_Vector2_ProjectF32(
+        (CM_Vector2F32){INFINITY, -4.0f},
+        (CM_Vector2F32){1.0f, 0.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Extreme finite projection value */
+
+    result = CM_Vector2_ProjectF32(
+        (CM_Vector2F32){FLT_MAX, FLT_MAX},
+        (CM_Vector2F32){1.0f, 1.0f}
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+    assert(fabsf(result.x / FLT_MAX - 1.0f) < 1.0e-5f);
+    assert(fabsf(result.y / FLT_MAX - 1.0f) < 1.0e-5f);
 }
 
 static void TestVector2F64ReflectProject(void)
@@ -1606,6 +1658,58 @@ static void TestVector2F64ReflectProject(void)
 
     assert(isnan(result.x));
     assert(isnan(result.y));
+
+    /* NaN projection vector */
+
+    result = CM_Vector2_ProjectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){NAN, 1.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite projection vector */
+
+    result = CM_Vector2_ProjectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){INFINITY, 1.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN projection value */
+
+    result = CM_Vector2_ProjectF64(
+        (CM_Vector2F64){NAN, -4.0},
+        (CM_Vector2F64){1.0, 0.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite projection value */
+
+    result = CM_Vector2_ProjectF64(
+        (CM_Vector2F64){INFINITY, -4.0},
+        (CM_Vector2F64){1.0, 0.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Extreme finite projection value */
+
+    result = CM_Vector2_ProjectF64(
+        (CM_Vector2F64){DBL_MAX, DBL_MAX},
+        (CM_Vector2F64){1.0, 1.0}
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+    assert(fabs(result.x / DBL_MAX - 1.0) < 1.0e-10);
+    assert(fabs(result.y / DBL_MAX - 1.0) < 1.0e-10);
 }
 
 static void TestVector2F32AngleBetween(void)
