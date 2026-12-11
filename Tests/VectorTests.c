@@ -2489,6 +2489,56 @@ static void TestVector2F32Rotation(void)
     );
 
     assert(result.x == 3.0f && result.y == 4.0f);
+
+    /* Negative Angle - Clockwise Rotation */
+
+    result = CM_Vector2_RotateF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        -halfPi
+    );
+
+    assert(fabsf(result.x) < 0.00001f);
+    assert(fabsf(result.y + 1.0f) < 0.00001f);
+
+    /* NaN Vector Input */
+
+    result = CM_Vector2_RotateF32(
+        (CM_Vector2F32){NAN, 1.0f},
+        0.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Vector Input */
+
+    result = CM_Vector2_RotateF32(
+        (CM_Vector2F32){INFINITY, 1.0f},
+        0.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Angle */
+
+    result = CM_Vector2_RotateF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        NAN
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Angle */
+
+    result = CM_Vector2_RotateF32(
+        (CM_Vector2F32){1.0f, 0.0f},
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F64Rotation(void)
@@ -2509,6 +2559,56 @@ static void TestVector2F64Rotation(void)
     );
 
     assert(result.x == 3.0 && result.y == 4.0);
+
+    /* Negative Angle - Clockwise Rotation */
+
+    result = CM_Vector2_RotateF64(
+        (CM_Vector2F64){1.0, 0.0},
+        -halfPi
+    );
+
+    assert(fabs(result.x) < 0.0000000001);
+    assert(fabs(result.y + 1.0) < 0.0000000001);
+
+    /* NaN Vector Input */
+
+    result = CM_Vector2_RotateF64(
+        (CM_Vector2F64){NAN, 1.0},
+        0.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Vector Input */
+
+    result = CM_Vector2_RotateF64(
+        (CM_Vector2F64){INFINITY, 1.0},
+        0.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Angle */
+
+    result = CM_Vector2_RotateF64(
+        (CM_Vector2F64){1.0, 0.0},
+        NAN
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Angle */
+
+    result = CM_Vector2_RotateF64(
+        (CM_Vector2F64){1.0, 0.0},
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F32EdgeCases(void)
