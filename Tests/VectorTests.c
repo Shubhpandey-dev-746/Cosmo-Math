@@ -980,6 +980,20 @@ static void TestVector2F32Interpolation(void)
     assert(fabsf(result.x) < 0.00001f);
     assert(fabsf(result.y - 1.0f) < 0.00001f);
 
+    /* Slerp Same Direction */
+
+    result = CM_Vector2_SlerpF32(
+        (CM_Vector2F32){2.0f, 0.0f},
+        (CM_Vector2F32){4.0f, 0.0f},
+        0.5f
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabsf(result.x - 1.0f) < 0.00001f);
+    assert(fabsf(result.y) < 0.00001f);
+
     /* Slerp Antiparallel Tests */
 
     result = CM_Vector2_SlerpF32(
@@ -1255,6 +1269,20 @@ static void TestVector2F64Interpolation(void)
 
     assert(fabs(result.x) < 0.0000000001);
     assert(fabs(result.y - 1.0) < 0.0000000001);
+
+    /* Slerp Same Direction */
+
+    result = CM_Vector2_SlerpF64(
+        (CM_Vector2F64){2.0, 0.0},
+        (CM_Vector2F64){4.0, 0.0},
+        0.5
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabs(result.x - 1.0) < 0.0000000001);
+    assert(fabs(result.y) < 0.0000000001);
 
     /* Slerp Antiparallel Tests */
 
