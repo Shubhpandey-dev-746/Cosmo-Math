@@ -2075,6 +2075,89 @@ static void TestVector2F32Movement(void)
     assert(fabsf(result.x - 3.0f) < 0.00001f);
     assert(fabsf(result.y - 4.0f) < 0.00001f);
 
+    /* ClampMagnitude - Zero Vector */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){0.0f, 0.0f},
+        5.0f
+    );
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+
+    /* ClampMagnitude - Zero Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){6.0f, 8.0f},
+        0.0f
+    );
+
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+
+    /* ClampMagnitude - Negative Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){6.0f, 8.0f},
+        -1.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - NaN Input */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){NAN, 8.0f},
+        5.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - Infinite Input */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){INFINITY, 8.0f},
+        5.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - NaN Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){6.0f, 8.0f},
+        NAN
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - Infinite Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){6.0f, 8.0f},
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - Extreme Finite Inputs */
+
+    result = CM_Vector2_ClampMagnitudeF32(
+        (CM_Vector2F32){FLT_MAX, FLT_MAX},
+        FLT_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabsf(result.x / FLT_MAX - 0.70710678f) < 0.00001f);
+    assert(fabsf(result.y / FLT_MAX - 0.70710678f) < 0.00001f);
+
     result = CM_Vector2_DirectionF32(
         (CM_Vector2F32){1.0f, 2.0f},
         (CM_Vector2F32){4.0f, 6.0f}
@@ -2211,6 +2294,89 @@ static void TestVector2F64Movement(void)
 
     assert(fabs(result.x - 3.0) < 0.0000000001);
     assert(fabs(result.y - 4.0) < 0.0000000001);
+
+    /* ClampMagnitude - Zero Vector */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){0.0, 0.0},
+        5.0
+    );
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+
+    /* ClampMagnitude - Zero Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){6.0, 8.0},
+        0.0
+    );
+
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+
+    /* ClampMagnitude - Negative Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){6.0, 8.0},
+        -1.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - NaN Input */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){NAN, 8.0},
+        5.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - Infinite Input */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){INFINITY, 8.0},
+        5.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - NaN Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){6.0, 8.0},
+        NAN
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - Infinite Maximum */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){6.0, 8.0},
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* ClampMagnitude - Extreme Finite Inputs */
+
+    result = CM_Vector2_ClampMagnitudeF64(
+        (CM_Vector2F64){DBL_MAX, DBL_MAX},
+        DBL_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabs(result.x / DBL_MAX - 0.7071067811865475) < 1e-12);
+    assert(fabs(result.y / DBL_MAX - 0.7071067811865475) < 1e-12);
 
     result = CM_Vector2_DirectionF64(
         (CM_Vector2F64){1.0, 2.0},
