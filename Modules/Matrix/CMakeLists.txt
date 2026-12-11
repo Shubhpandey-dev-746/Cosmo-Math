@@ -2,6 +2,7 @@
 add_library(CosmoMathMatrix STATIC
     Source/Matrix2.c
     Source/Matrix3.c
+    Source/Matrix4.c
 )
 
 target_include_directories(CosmoMathMatrix
