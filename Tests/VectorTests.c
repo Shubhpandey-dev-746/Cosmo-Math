@@ -885,6 +885,20 @@ static void TestVector2F32Interpolation(void)
     assert(result.x == 0.0f);
     assert(result.y == 0.0f);
 
+    /* Lerp Same-Sign Large Value Stability */
+
+    result = CM_Vector2_LerpF32(
+        (CM_Vector2F32){FLT_MAX, FLT_MAX},
+        (CM_Vector2F32){FLT_MAX / 2.0f, FLT_MAX / 2.0f},
+        0.5f
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabsf(result.x / FLT_MAX - 0.75f) < 0.00001f);
+    assert(fabsf(result.y / FLT_MAX - 0.75f) < 0.00001f);
+
     /* Nlerp Edge Case Tests */
 
     /* Same Direction */
@@ -1172,6 +1186,20 @@ static void TestVector2F64Interpolation(void)
 
     assert(result.x == 0.0);
     assert(result.y == 0.0);
+
+    /* Lerp Same-Sign Large Value Stability */
+
+    result = CM_Vector2_LerpF64(
+        (CM_Vector2F64){DBL_MAX, DBL_MAX},
+        (CM_Vector2F64){DBL_MAX / 2.0, DBL_MAX / 2.0},
+        0.5
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabs(result.x / DBL_MAX - 0.75) < 0.0000000001);
+    assert(fabs(result.y / DBL_MAX - 0.75) < 0.0000000001);
 
     /* Nlerp Edge Case Tests */
 
