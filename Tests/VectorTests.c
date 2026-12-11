@@ -1961,6 +1961,113 @@ static void TestVector2F32Movement(void)
     result = CM_Vector2_MoveTowardsF32(current, target, 20.0f);
     assert(result.x == 10.0f && result.y == 0.0f);
 
+    /* Zero Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF32(
+        current, target, 0.0f
+    );
+
+    assert(result.x == current.x);
+    assert(result.y == current.y);
+
+    /* Negative Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF32(
+        current, target, -1.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Current Equals Target */
+
+    result = CM_Vector2_MoveTowardsF32(
+        current, current, 3.0f
+    );
+
+    assert(result.x == current.x);
+    assert(result.y == current.y);
+
+    /* NaN Current Input */
+
+    result = CM_Vector2_MoveTowardsF32(
+        (CM_Vector2F32){NAN, 0.0f},
+        target,
+        1.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Target Input */
+
+    result = CM_Vector2_MoveTowardsF32(
+        current,
+        (CM_Vector2F32){NAN, 0.0f},
+        1.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF32(
+        current,
+        target,
+        NAN
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Current Input */
+
+    result = CM_Vector2_MoveTowardsF32(
+        (CM_Vector2F32){INFINITY, 0.0f},
+        target,
+        1.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Target Input */
+
+    result = CM_Vector2_MoveTowardsF32(
+        current,
+        (CM_Vector2F32){0.0f, INFINITY},
+        1.0f
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF32(
+        current,
+        target,
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Extreme Finite Coordinates */
+
+    result = CM_Vector2_MoveTowardsF32(
+        (CM_Vector2F32){FLT_MAX, 0.0f},
+        (CM_Vector2F32){-FLT_MAX, 0.0f},
+        FLT_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabsf(result.x) < 1.0f);
+    assert(result.y == 0.0f);
+
     result = CM_Vector2_ClampMagnitudeF32(
         (CM_Vector2F32){6.0f, 8.0f}, 5.0f
     );
@@ -1990,6 +2097,113 @@ static void TestVector2F64Movement(void)
 
     result = CM_Vector2_MoveTowardsF64(current, target, 20.0);
     assert(result.x == 10.0 && result.y == 0.0);
+
+    /* Zero Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF64(
+        current, target, 0.0
+    );
+
+    assert(result.x == current.x);
+    assert(result.y == current.y);
+
+    /* Negative Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF64(
+        current, target, -1.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Current Equals Target */
+
+    result = CM_Vector2_MoveTowardsF64(
+        current, current, 3.0
+    );
+
+    assert(result.x == current.x);
+    assert(result.y == current.y);
+
+    /* NaN Current Input */
+
+    result = CM_Vector2_MoveTowardsF64(
+        (CM_Vector2F64){NAN, 0.0},
+        target,
+        1.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Target Input */
+
+    result = CM_Vector2_MoveTowardsF64(
+        current,
+        (CM_Vector2F64){NAN, 0.0},
+        1.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF64(
+        current,
+        target,
+        NAN
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Current Input */
+
+    result = CM_Vector2_MoveTowardsF64(
+        (CM_Vector2F64){INFINITY, 0.0},
+        target,
+        1.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Target Input */
+
+    result = CM_Vector2_MoveTowardsF64(
+        current,
+        (CM_Vector2F64){0.0, INFINITY},
+        1.0
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite Maximum Distance */
+
+    result = CM_Vector2_MoveTowardsF64(
+        current,
+        target,
+        INFINITY
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Extreme Finite Coordinates */
+
+    result = CM_Vector2_MoveTowardsF64(
+        (CM_Vector2F64){DBL_MAX, 0.0},
+        (CM_Vector2F64){-DBL_MAX, 0.0},
+        DBL_MAX
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabs(result.x) < 1.0);
+    assert(result.y == 0.0);
 
     result = CM_Vector2_ClampMagnitudeF64(
         (CM_Vector2F64){6.0, 8.0}, 5.0
