@@ -1448,6 +1448,46 @@ static void TestVector2F32ReflectProject(void)
 
     assert(fabsf(result.x - 3.0f) < 0.00001f);
     assert(fabsf(result.y) < 0.00001f);
+
+    /* NaN normal */
+
+    result = CM_Vector2_ReflectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){NAN, 1.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite normal */
+
+    result = CM_Vector2_ReflectF32(
+        (CM_Vector2F32){3.0f, -4.0f},
+        (CM_Vector2F32){INFINITY, 1.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN value */
+
+    result = CM_Vector2_ReflectF32(
+        (CM_Vector2F32){NAN, -4.0f},
+        (CM_Vector2F32){0.0f, 1.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite value */
+
+    result = CM_Vector2_ReflectF32(
+        (CM_Vector2F32){INFINITY, -4.0f},
+        (CM_Vector2F32){1.0f, 0.0f}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F64ReflectProject(void)
@@ -1526,6 +1566,46 @@ static void TestVector2F64ReflectProject(void)
 
     assert(fabs(result.x - 3.0) < 0.0000000001);
     assert(fabs(result.y) < 0.0000000001);
+
+    /* NaN normal */
+
+    result = CM_Vector2_ReflectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){NAN, 1.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite normal */
+
+    result = CM_Vector2_ReflectF64(
+        (CM_Vector2F64){3.0, -4.0},
+        (CM_Vector2F64){INFINITY, 1.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* NaN value */
+
+    result = CM_Vector2_ReflectF64(
+        (CM_Vector2F64){NAN, -4.0},
+        (CM_Vector2F64){0.0, 1.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
+
+    /* Infinite value */
+
+    result = CM_Vector2_ReflectF64(
+        (CM_Vector2F64){INFINITY, -4.0},
+        (CM_Vector2F64){1.0, 0.0}
+    );
+
+    assert(isnan(result.x));
+    assert(isnan(result.y));
 }
 
 static void TestVector2F32AngleBetween(void)

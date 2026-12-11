@@ -677,6 +677,11 @@ CM_Vector2F32 CM_Vector2_ReflectF32(
         return (CM_Vector2F32){NAN, NAN};
     }
 
+    if (!isfinite(value.x) || !isfinite(value.y))
+    {
+        return (CM_Vector2F32){NAN, NAN};
+    }
+
     CM_Float64 dot =
         (CM_Float64)value.x * unitNormal.x +
         (CM_Float64)value.y * unitNormal.y;
@@ -705,6 +710,11 @@ CM_Vector2F64 CM_Vector2_ReflectF64(
     if (!isfinite(unitNormal.x) ||
         !isfinite(unitNormal.y) ||
         (unitNormal.x == 0.0 && unitNormal.y == 0.0))
+    {
+        return (CM_Vector2F64){NAN, NAN};
+    }
+
+    if (!isfinite(value.x) || !isfinite(value.y))
     {
         return (CM_Vector2F64){NAN, NAN};
     }
