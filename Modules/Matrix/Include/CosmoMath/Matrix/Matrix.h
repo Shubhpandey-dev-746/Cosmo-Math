@@ -79,4 +79,56 @@ CM_Vector2F64 CM_Matrix2_MultiplyVectorF64(
     CM_Vector2F64 vector
 );
 
+/* Matrix3 F32 */
+
+CM_Matrix3F32 CM_Matrix3_ZeroF32(void);
+CM_Matrix3F32 CM_Matrix3_IdentityF32(void);
+
+CM_Matrix3F32 CM_Matrix3_AddF32(CM_Matrix3F32 a, CM_Matrix3F32 b);
+CM_Matrix3F32 CM_Matrix3_SubtractF32(CM_Matrix3F32 a, CM_Matrix3F32 b);
+CM_Matrix3F32 CM_Matrix3_MultiplyScalarF32(
+    CM_Matrix3F32 matrix,
+    CM_Float32 scalar
+);
+
+CM_Matrix3F32 CM_Matrix3_MultiplyF32(
+    CM_Matrix3F32 a,
+    CM_Matrix3F32 b
+);
+
+CM_Matrix3F32 CM_Matrix3_TransposeF32(CM_Matrix3F32 matrix);
+CM_Float32 CM_Matrix3_DeterminantF32(CM_Matrix3F32 matrix);
+CM_Matrix3F32 CM_Matrix3_InverseF32(CM_Matrix3F32 matrix);
+
+CM_Vector3F32 CM_Matrix3_MultiplyVectorF32(
+    CM_Matrix3F32 matrix,
+    CM_Vector3F32 vector
+);
+
+/* Matrix3 F64 */
+
+CM_Matrix3F64 CM_Matrix3_ZeroF64(void);
+CM_Matrix3F64 CM_Matrix3_IdentityF64(void);
+
+CM_Matrix3F64 CM_Matrix3_AddF64(CM_Matrix3F64 a, CM_Matrix3F64 b);
+CM_Matrix3F64 CM_Matrix3_SubtractF64(CM_Matrix3F64 a, CM_Matrix3F64 b);
+CM_Matrix3F64 CM_Matrix3_MultiplyScalarF64(
+    CM_Matrix3F64 matrix,
+    CM_Float64 scalar
+);
+
+CM_Matrix3F64 CM_Matrix3_MultiplyF64(
+    CM_Matrix3F64 a,
+    CM_Matrix3F64 b
+);
+
+CM_Matrix3F64 CM_Matrix3_TransposeF64(CM_Matrix3F64 matrix);
+CM_Float64 CM_Matrix3_DeterminantF64(CM_Matrix3F64 matrix);
+CM_Matrix3F64 CM_Matrix3_InverseF64(CM_Matrix3F64 matrix);
+
+CM_Vector3F64 CM_Matrix3_MultiplyVectorF64(
+    CM_Matrix3F64 matrix,
+    CM_Vector3F64 vector
+);
+
 #endif
