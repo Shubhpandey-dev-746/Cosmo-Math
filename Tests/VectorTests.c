@@ -1407,6 +1407,19 @@ static void TestVector2F32ReflectProject(void)
     assert(fabsf(result.x - 3.0f) < 0.00001f);
     assert(fabsf(result.y - 4.0f) < 0.00001f);
 
+    /* Extreme finite reflection */
+
+    result = CM_Vector2_ReflectF32(
+        (CM_Vector2F32){FLT_MAX, FLT_MAX},
+        (CM_Vector2F32){1.0f, 1.0f}
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabsf(result.x / FLT_MAX + 1.0f) < 0.0001f);
+    assert(fabsf(result.y / FLT_MAX + 1.0f) < 0.0001f);
+
     /* Zero normal */
 
     result = CM_Vector2_ReflectF32(
@@ -1470,6 +1483,19 @@ static void TestVector2F64ReflectProject(void)
 
     assert(fabs(result.x - 3.0) < 0.0000000001);
     assert(fabs(result.y - 4.0) < 0.0000000001);
+
+    /* Extreme finite reflection */
+
+    result = CM_Vector2_ReflectF64(
+        (CM_Vector2F64){DBL_MAX, DBL_MAX},
+        (CM_Vector2F64){1.0, 1.0}
+    );
+
+    assert(isfinite(result.x));
+    assert(isfinite(result.y));
+
+    assert(fabs(result.x / DBL_MAX + 1.0) < 0.0000000001);
+    assert(fabs(result.y / DBL_MAX + 1.0) < 0.0000000001);
 
     /* Zero normal */
 

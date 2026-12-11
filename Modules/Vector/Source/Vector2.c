@@ -677,13 +677,20 @@ CM_Vector2F32 CM_Vector2_ReflectF32(
         return (CM_Vector2F32){NAN, NAN};
     }
 
-    CM_Float32 dot =
-        CM_Vector2_DotF32(value, unitNormal);
+    CM_Float64 dot =
+        (CM_Float64)value.x * unitNormal.x +
+        (CM_Float64)value.y * unitNormal.y;
 
     return (CM_Vector2F32)
     {
-        .x = value.x - 2.0f * dot * unitNormal.x,
-        .y = value.y - 2.0f * dot * unitNormal.y
+        .x = (CM_Float32)(
+            (CM_Float64)value.x -
+            2.0 * dot * unitNormal.x
+        ),
+        .y = (CM_Float32)(
+            (CM_Float64)value.y -
+            2.0 * dot * unitNormal.y
+        )
     };
 }
 
@@ -702,13 +709,25 @@ CM_Vector2F64 CM_Vector2_ReflectF64(
         return (CM_Vector2F64){NAN, NAN};
     }
 
+    CM_Float64 valueScale =
+        fmax(fabs(value.x), fabs(value.y));
+
+    if (valueScale == 0.0)
+    {
+        return value;
+    }
+
+    CM_Float64 scaledX = value.x / valueScale;
+    CM_Float64 scaledY = value.y / valueScale;
+
     CM_Float64 dot =
-        CM_Vector2_DotF64(value, unitNormal);
+        scaledX * unitNormal.x +
+        scaledY * unitNormal.y;
 
     return (CM_Vector2F64)
     {
-        .x = value.x - 2.0 * dot * unitNormal.x,
-        .y = value.y - 2.0 * dot * unitNormal.y
+        .x = (scaledX - 2.0 * dot * unitNormal.x) * valueScale,
+        .y = (scaledY - 2.0 * dot * unitNormal.y) * valueScale
     };
 }
 
