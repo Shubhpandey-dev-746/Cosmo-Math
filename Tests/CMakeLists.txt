@@ -70,3 +70,17 @@ add_test(
     NAME CosmoMath.Quaternion
     COMMAND CosmoMathQuaternionTests
 )
+
+add_executable(CosmoMathGeometryTests
+    GeometryTests.c
+)
+
+target_link_libraries(CosmoMathGeometryTests
+    PRIVATE
+        CosmoMathGeometry
+)
+
+add_test(
+    NAME CosmoMath.Geometry
+    COMMAND CosmoMathGeometryTests
+)
