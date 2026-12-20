@@ -330,18 +330,43 @@ CM_QuaternionF32 CM_Quaternion_InverseF32(
     CM_QuaternionF32 q
 )
 {
-    CM_Float32 length_squared =
-        CM_Quaternion_LengthSquaredF32(q);
+    if (!isfinite(q.x) || !isfinite(q.y) ||
+        !isfinite(q.z) || !isfinite(q.w))
+    {
+        return CM_Quaternion_ZeroF32();
+    }
 
-    if (length_squared == 0.0f)
+    CM_Float32 max_component = fmaxf(
+        fmaxf(fabsf(q.x), fabsf(q.y)),
+        fmaxf(fabsf(q.z), fabsf(q.w))
+    );
+
+    if (max_component == 0.0f)
         return CM_Quaternion_ZeroF32();
 
+    CM_QuaternionF32 scaled =
+    {
+        q.x / max_component,
+        q.y / max_component,
+        q.z / max_component,
+        q.w / max_component
+    };
+
+    CM_Float32 scaled_length_squared =
+        CM_Quaternion_LengthSquaredF32(scaled);
+
     CM_QuaternionF32 conjugate =
-        CM_Quaternion_ConjugateF32(q);
+        CM_Quaternion_ConjugateF32(scaled);
+
+    CM_QuaternionF32 result =
+        CM_Quaternion_MultiplyScalarF32(
+            conjugate,
+            1.0f / scaled_length_squared
+        );
 
     return CM_Quaternion_MultiplyScalarF32(
-        conjugate,
-        1.0f / length_squared
+        result,
+        1.0f / max_component
     );
 }
 
@@ -364,18 +389,43 @@ CM_QuaternionF64 CM_Quaternion_InverseF64(
     CM_QuaternionF64 q
 )
 {
-    CM_Float64 length_squared =
-        CM_Quaternion_LengthSquaredF64(q);
+    if (!isfinite(q.x) || !isfinite(q.y) ||
+        !isfinite(q.z) || !isfinite(q.w))
+    {
+        return CM_Quaternion_ZeroF64();
+    }
 
-    if (length_squared == 0.0)
+    CM_Float64 max_component = fmax(
+        fmax(fabs(q.x), fabs(q.y)),
+        fmax(fabs(q.z), fabs(q.w))
+    );
+
+    if (max_component == 0.0)
         return CM_Quaternion_ZeroF64();
 
+    CM_QuaternionF64 scaled =
+    {
+        q.x / max_component,
+        q.y / max_component,
+        q.z / max_component,
+        q.w / max_component
+    };
+
+    CM_Float64 scaled_length_squared =
+        CM_Quaternion_LengthSquaredF64(scaled);
+
     CM_QuaternionF64 conjugate =
-        CM_Quaternion_ConjugateF64(q);
+        CM_Quaternion_ConjugateF64(scaled);
+
+    CM_QuaternionF64 result =
+        CM_Quaternion_MultiplyScalarF64(
+            conjugate,
+            1.0 / scaled_length_squared
+        );
 
     return CM_Quaternion_MultiplyScalarF64(
-        conjugate,
-        1.0 / length_squared
+        result,
+        1.0 / max_component
     );
 }
 

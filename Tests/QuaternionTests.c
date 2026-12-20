@@ -290,6 +290,40 @@ int main(void)
             CM_Quaternion_IdentityF32()))
         return 1;
 
+    /* F32 Inverse: Extreme Values */
+
+    CM_QuaternionF32 large_inverse =
+        CM_Quaternion_InverseF32(
+            (CM_QuaternionF32){FLT_MAX, 0.0f, 0.0f, 0.0f}
+        );
+
+    CM_QuaternionF32 large_product =
+        CM_Quaternion_MultiplyF32(
+            (CM_QuaternionF32){FLT_MAX, 0.0f, 0.0f, 0.0f},
+            large_inverse
+        );
+
+    if (!CM_Test_QuaternionF32(
+            large_product,
+            CM_Quaternion_IdentityF32()))
+        return 1;
+
+    CM_QuaternionF32 small_inverse =
+        CM_Quaternion_InverseF32(
+            (CM_QuaternionF32){FLT_MIN, 0.0f, 0.0f, 0.0f}
+        );
+
+    CM_QuaternionF32 small_product =
+        CM_Quaternion_MultiplyF32(
+            (CM_QuaternionF32){FLT_MIN, 0.0f, 0.0f, 0.0f},
+            small_inverse
+        );
+
+    if (!CM_Test_QuaternionF32(
+            small_product,
+            CM_Quaternion_IdentityF32()))
+        return 1;
+
     /* F64 Normalize */
 
     CM_QuaternionF64 normalized64 =
@@ -317,6 +351,40 @@ int main(void)
 
     if (!CM_Test_QuaternionF64(
             product64,
+            CM_Quaternion_IdentityF64()))
+        return 1;
+
+    /* F64 Inverse: Extreme Values */
+
+    CM_QuaternionF64 large_inverse64 =
+        CM_Quaternion_InverseF64(
+            (CM_QuaternionF64){DBL_MAX, 0.0, 0.0, 0.0}
+        );
+
+    CM_QuaternionF64 large_product64 =
+        CM_Quaternion_MultiplyF64(
+            (CM_QuaternionF64){DBL_MAX, 0.0, 0.0, 0.0},
+            large_inverse64
+        );
+
+    if (!CM_Test_QuaternionF64(
+            large_product64,
+            CM_Quaternion_IdentityF64()))
+        return 1;
+
+    CM_QuaternionF64 small_inverse64 =
+        CM_Quaternion_InverseF64(
+            (CM_QuaternionF64){DBL_MIN, 0.0, 0.0, 0.0}
+        );
+
+    CM_QuaternionF64 small_product64 =
+        CM_Quaternion_MultiplyF64(
+            (CM_QuaternionF64){DBL_MIN, 0.0, 0.0, 0.0},
+            small_inverse64
+        );
+
+    if (!CM_Test_QuaternionF64(
+            small_product64,
             CM_Quaternion_IdentityF64()))
         return 1;
 
