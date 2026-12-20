@@ -651,6 +651,53 @@ int main(void)
             rotated_vector.z, -1.0f))
         return 1;
 
+    /* F32 Vector Rotation Extreme Tests */
+
+    CM_Vector3F32 large_vector = { FLT_MAX, 0.0f, 0.0f };
+    CM_Vector3F32 large_rotated;
+
+    if (!CM_Quaternion_RotateVector3F32(rotation, large_vector, &large_rotated))
+    {
+        printf("RotateVector3F32: Large vector rotation failed.\n");
+        return 1;
+    }
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            large_rotated.z / FLT_MAX, -1.0f))
+    {
+        printf("RotateVector3F32: Extreme value comparison failed.\n");
+        return 1;
+    }
+
+    /* Zero vector */
+
+    CM_Vector3F32 zero_vector = { 0.0f, 0.0f, 0.0f };
+    CM_Vector3F32 zero_rotated;
+
+    if (!CM_Quaternion_RotateVector3F32(
+            rotation, zero_vector, &zero_rotated))
+        return 1;
+
+    if (zero_rotated.x != 0.0f ||
+        zero_rotated.y != 0.0f ||
+        zero_rotated.z != 0.0f)
+        return 1;
+
+    /* F32 Vector Rotation Invalid Input Tests */
+
+    CM_Vector3F32 invalid_vector = { NAN, 0.0f, 0.0f };
+    CM_Vector3F32 invalid_result;
+
+    if (CM_Quaternion_RotateVector3F32(
+            rotation, invalid_vector, &invalid_result))
+        return 1;
+
+    invalid_vector = (CM_Vector3F32){ INFINITY, 0.0f, 0.0f };
+
+    if (CM_Quaternion_RotateVector3F32(
+            rotation, invalid_vector, &invalid_result))
+        return 1;
+
     /* F64 Vector Rotation */
 
     CM_Vector3F64 input_vector64 = {1.0, 0.0, 0.0};
@@ -670,6 +717,51 @@ int main(void)
 
     if (!CM_Test_ApproximatelyEqualF64(
             rotated_vector64.z, -1.0))
+        return 1;
+
+    /* F64 Vector Rotation Extreme Tests */
+
+    CM_Vector3F64 large_vector64 = { DBL_MAX, 0.0, 0.0 };
+    CM_Vector3F64 large_rotated64;
+
+    if (!CM_Quaternion_RotateVector3F64(
+            rotation64, large_vector64, &large_rotated64))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            large_rotated64.z / DBL_MAX, -1.0))
+    {
+        printf("RotateVector3F64: Extreme value comparison failed.\n");
+        return 1;
+    }
+
+    /* Zero vector */
+
+    CM_Vector3F64 zero_vector64 = { 0.0, 0.0, 0.0 };
+    CM_Vector3F64 zero_rotated64;
+
+    if (!CM_Quaternion_RotateVector3F64(
+            rotation64, zero_vector64, &zero_rotated64))
+        return 1;
+
+    if (zero_rotated64.x != 0.0 ||
+        zero_rotated64.y != 0.0 ||
+        zero_rotated64.z != 0.0)
+        return 1;
+
+    /* F64 Vector Rotation Invalid Input Tests */
+
+    CM_Vector3F64 invalid_vector64 = { NAN, 0.0, 0.0 };
+    CM_Vector3F64 invalid_result64;
+
+    if (CM_Quaternion_RotateVector3F64(
+            rotation64, invalid_vector64, &invalid_result64))
+        return 1;
+
+    invalid_vector64 = (CM_Vector3F64){ INFINITY, 0.0, 0.0 };
+
+    if (CM_Quaternion_RotateVector3F64(
+            rotation64, invalid_vector64, &invalid_result64))
         return 1;
 
     /* Normalized Linear Interpolation (Nlerp) */

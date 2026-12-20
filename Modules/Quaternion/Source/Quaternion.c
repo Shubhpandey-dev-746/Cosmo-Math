@@ -696,26 +696,63 @@ bool CM_Quaternion_RotateVector3F32(
     if (result == NULL)
         return false;
 
+    if (!isfinite(vector.x) ||
+        !isfinite(vector.y) ||
+        !isfinite(vector.z))
+        return false;
+
     q = CM_Quaternion_NormalizeF32(q);
 
     if (CM_Quaternion_LengthSquaredF32(q) == 0.0f)
         return false;
 
+    CM_Float32 max_component = fmaxf(
+        fmaxf(fabsf(vector.x), fabsf(vector.y)),
+        fabsf(vector.z)
+    );
+
+    if (max_component == 0.0f)
+    {
+        *result = (CM_Vector3F32){ 0.0f, 0.0f, 0.0f };
+        return true;
+    }
+
+    CM_Vector3F32 scaled_vector =
+    {
+        vector.x / max_component,
+        vector.y / max_component,
+        vector.z / max_component
+    };
+
     CM_Vector3F32 u = { q.x, q.y, q.z };
 
     CM_Vector3F32 t =
     {
-        2.0f * (u.y * vector.z - u.z * vector.y),
-        2.0f * (u.z * vector.x - u.x * vector.z),
-        2.0f * (u.x * vector.y - u.y * vector.x)
+        2.0f * (u.y * scaled_vector.z - u.z * scaled_vector.y),
+        2.0f * (u.z * scaled_vector.x - u.x * scaled_vector.z),
+        2.0f * (u.x * scaled_vector.y - u.y * scaled_vector.x)
     };
 
-    *result = (CM_Vector3F32)
+    CM_Vector3F32 rotated =
     {
-        vector.x + q.w * t.x + (u.y * t.z - u.z * t.y),
-        vector.y + q.w * t.y + (u.z * t.x - u.x * t.z),
-        vector.z + q.w * t.z + (u.x * t.y - u.y * t.x)
+        scaled_vector.x + q.w * t.x + (u.y * t.z - u.z * t.y),
+        scaled_vector.y + q.w * t.y + (u.z * t.x - u.x * t.z),
+        scaled_vector.z + q.w * t.z + (u.x * t.y - u.y * t.x)
     };
+
+    CM_Vector3F32 final_result =
+    {
+        rotated.x * max_component,
+        rotated.y * max_component,
+        rotated.z * max_component
+    };
+
+    if (!isfinite(final_result.x) ||
+        !isfinite(final_result.y) ||
+        !isfinite(final_result.z))
+        return false;
+
+    *result = final_result;
 
     return true;
 }
@@ -731,26 +768,63 @@ bool CM_Quaternion_RotateVector3F64(
     if (result == NULL)
         return false;
 
+    if (!isfinite(vector.x) ||
+        !isfinite(vector.y) ||
+        !isfinite(vector.z))
+        return false;
+
     q = CM_Quaternion_NormalizeF64(q);
 
     if (CM_Quaternion_LengthSquaredF64(q) == 0.0)
         return false;
 
+    CM_Float64 max_component = fmax(
+        fmax(fabs(vector.x), fabs(vector.y)),
+        fabs(vector.z)
+    );
+
+    if (max_component == 0.0)
+    {
+        *result = (CM_Vector3F64){ 0.0, 0.0, 0.0 };
+        return true;
+    }
+
+    CM_Vector3F64 scaled_vector =
+    {
+        vector.x / max_component,
+        vector.y / max_component,
+        vector.z / max_component
+    };
+
     CM_Vector3F64 u = { q.x, q.y, q.z };
 
     CM_Vector3F64 t =
     {
-        2.0 * (u.y * vector.z - u.z * vector.y),
-        2.0 * (u.z * vector.x - u.x * vector.z),
-        2.0 * (u.x * vector.y - u.y * vector.x)
+        2.0 * (u.y * scaled_vector.z - u.z * scaled_vector.y),
+        2.0 * (u.z * scaled_vector.x - u.x * scaled_vector.z),
+        2.0 * (u.x * scaled_vector.y - u.y * scaled_vector.x)
     };
 
-    *result = (CM_Vector3F64)
+    CM_Vector3F64 rotated =
     {
-        vector.x + q.w * t.x + (u.y * t.z - u.z * t.y),
-        vector.y + q.w * t.y + (u.z * t.x - u.x * t.z),
-        vector.z + q.w * t.z + (u.x * t.y - u.y * t.x)
+        scaled_vector.x + q.w * t.x + (u.y * t.z - u.z * t.y),
+        scaled_vector.y + q.w * t.y + (u.z * t.x - u.x * t.z),
+        scaled_vector.z + q.w * t.z + (u.x * t.y - u.y * t.x)
     };
+
+    CM_Vector3F64 final_result =
+    {
+        rotated.x * max_component,
+        rotated.y * max_component,
+        rotated.z * max_component
+    };
+
+    if (!isfinite(final_result.x) ||
+        !isfinite(final_result.y) ||
+        !isfinite(final_result.z))
+        return false;
+
+    *result = final_result;
 
     return true;
 }
