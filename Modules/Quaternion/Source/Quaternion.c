@@ -837,6 +837,16 @@ CM_QuaternionF32 CM_Quaternion_NlerpF32(
     CM_Float32 t
 )
 {
+    if (!isfinite(t))
+        return CM_Quaternion_ZeroF32();
+
+    a = CM_Quaternion_NormalizeF32(a);
+    b = CM_Quaternion_NormalizeF32(b);
+
+    if (CM_Quaternion_LengthSquaredF32(a) == 0.0f ||
+        CM_Quaternion_LengthSquaredF32(b) == 0.0f)
+        return CM_Quaternion_ZeroF32();
+
     CM_Float32 dot = CM_Quaternion_DotF32(a, b);
 
     if (dot < 0.0f)
@@ -861,6 +871,16 @@ CM_QuaternionF64 CM_Quaternion_NlerpF64(
     CM_Float64 t
 )
 {
+    if (!isfinite(t))
+        return CM_Quaternion_ZeroF64();
+
+    a = CM_Quaternion_NormalizeF64(a);
+    b = CM_Quaternion_NormalizeF64(b);
+
+    if (CM_Quaternion_LengthSquaredF64(a) == 0.0 ||
+        CM_Quaternion_LengthSquaredF64(b) == 0.0)
+        return CM_Quaternion_ZeroF64();
+
     CM_Float64 dot = CM_Quaternion_DotF64(a, b);
 
     if (dot < 0.0)
@@ -885,8 +905,15 @@ CM_QuaternionF32 CM_Quaternion_SlerpF32(
     CM_Float32 t
 )
 {
+    if (!isfinite(t))
+        return CM_Quaternion_ZeroF32();
+
     a = CM_Quaternion_NormalizeF32(a);
     b = CM_Quaternion_NormalizeF32(b);
+
+    if (CM_Quaternion_LengthSquaredF32(a) == 0.0f ||
+        CM_Quaternion_LengthSquaredF32(b) == 0.0f)
+        return CM_Quaternion_ZeroF32();
 
     CM_Float32 dot = CM_Quaternion_DotF32(a, b);
 
@@ -896,11 +923,14 @@ CM_QuaternionF32 CM_Quaternion_SlerpF32(
         dot = -dot;
     }
 
-    if (dot > 0.9995f)
-        return CM_Quaternion_NlerpF32(a, b, t);
-
     if (dot > 1.0f)
         dot = 1.0f;
+
+    if (dot < -1.0f)
+        dot = -1.0f;
+
+    if (dot > 0.9995f)
+        return CM_Quaternion_NlerpF32(a, b, t);
 
     CM_Float32 theta = acosf(dot);
     CM_Float32 sin_theta = sinf(theta);
@@ -911,10 +941,12 @@ CM_QuaternionF32 CM_Quaternion_SlerpF32(
     CM_Float32 weight_b =
         sinf(t * theta) / sin_theta;
 
-    return CM_Quaternion_AddF32(
+    CM_QuaternionF32 result = CM_Quaternion_AddF32(
         CM_Quaternion_MultiplyScalarF32(a, weight_a),
         CM_Quaternion_MultiplyScalarF32(b, weight_b)
     );
+
+    return CM_Quaternion_NormalizeF32(result);
 }
 
 /* Interpolation: Slerp F64 */
@@ -925,8 +957,15 @@ CM_QuaternionF64 CM_Quaternion_SlerpF64(
     CM_Float64 t
 )
 {
+    if (!isfinite(t))
+        return CM_Quaternion_ZeroF64();
+
     a = CM_Quaternion_NormalizeF64(a);
     b = CM_Quaternion_NormalizeF64(b);
+
+    if (CM_Quaternion_LengthSquaredF64(a) == 0.0 ||
+        CM_Quaternion_LengthSquaredF64(b) == 0.0)
+        return CM_Quaternion_ZeroF64();
 
     CM_Float64 dot = CM_Quaternion_DotF64(a, b);
 
@@ -936,11 +975,14 @@ CM_QuaternionF64 CM_Quaternion_SlerpF64(
         dot = -dot;
     }
 
-    if (dot > 0.9995)
-        return CM_Quaternion_NlerpF64(a, b, t);
-
     if (dot > 1.0)
         dot = 1.0;
+
+    if (dot < -1.0)
+        dot = -1.0;
+
+    if (dot > 0.9995)
+        return CM_Quaternion_NlerpF64(a, b, t);
 
     CM_Float64 theta = acos(dot);
     CM_Float64 sin_theta = sin(theta);
@@ -951,10 +993,12 @@ CM_QuaternionF64 CM_Quaternion_SlerpF64(
     CM_Float64 weight_b =
         sin(t * theta) / sin_theta;
 
-    return CM_Quaternion_AddF64(
+    CM_QuaternionF64 result = CM_Quaternion_AddF64(
         CM_Quaternion_MultiplyScalarF64(a, weight_a),
         CM_Quaternion_MultiplyScalarF64(b, weight_b)
     );
+
+    return CM_Quaternion_NormalizeF64(result);
 }
 
 /* Division: F32 */

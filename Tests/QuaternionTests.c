@@ -778,6 +778,70 @@ int main(void)
             1.0f))
         return 1;
 
+    /* F32 Nlerp Invalid Input Tests */
+
+    CM_QuaternionF32 zero_quaternion =
+        CM_Quaternion_ZeroF32();
+
+    CM_QuaternionF32 invalid_quaternion =
+    {
+        NAN, 0.0f, 0.0f, 1.0f
+    };
+
+    CM_QuaternionF32 invalid_nlerp =
+        CM_Quaternion_NlerpF32(
+            zero_quaternion,
+            rotation,
+            0.5f
+        );
+
+    if (CM_Quaternion_LengthSquaredF32(invalid_nlerp) != 0.0f)
+        return 1;
+
+    invalid_nlerp =
+        CM_Quaternion_NlerpF32(
+            invalid_quaternion,
+            rotation,
+            0.5f
+        );
+
+    if (CM_Quaternion_LengthSquaredF32(invalid_nlerp) != 0.0f)
+        return 1;
+
+    /* Invalid interpolation parameter */
+
+    invalid_nlerp =
+        CM_Quaternion_NlerpF32(
+            CM_Quaternion_IdentityF32(),
+            rotation,
+            NAN
+        );
+
+    if (CM_Quaternion_LengthSquaredF32(invalid_nlerp) != 0.0f)
+        return 1;
+
+    /* F32 Nlerp Extreme Input Test */
+
+    CM_QuaternionF32 large_quaternion =
+    {
+        FLT_MAX,
+        FLT_MAX,
+        FLT_MAX,
+        FLT_MAX
+    };
+
+    CM_QuaternionF32 extreme_nlerp =
+        CM_Quaternion_NlerpF32(
+            large_quaternion,
+            CM_Quaternion_IdentityF32(),
+            0.5f
+        );
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            CM_Quaternion_LengthF32(extreme_nlerp),
+            1.0f))
+        return 1;
+
     /* Spherical Linear Interpolation (Slerp) */
 
     CM_QuaternionF32 slerp_result =
@@ -789,6 +853,52 @@ int main(void)
 
     if (!CM_Test_ApproximatelyEqualF32(
             CM_Quaternion_LengthF32(slerp_result),
+            1.0f))
+        return 1;
+
+    /* F32 Slerp Invalid Input Tests */
+
+    CM_QuaternionF32 invalid_slerp =
+        CM_Quaternion_SlerpF32(
+            CM_Quaternion_ZeroF32(),
+            rotation,
+            0.5f
+        );
+
+    if (CM_Quaternion_LengthSquaredF32(invalid_slerp) != 0.0f)
+        return 1;
+
+    invalid_slerp =
+        CM_Quaternion_SlerpF32(
+            invalid_quaternion,
+            rotation,
+            0.5f
+        );
+
+    if (CM_Quaternion_LengthSquaredF32(invalid_slerp) != 0.0f)
+        return 1;
+
+    invalid_slerp =
+        CM_Quaternion_SlerpF32(
+            CM_Quaternion_IdentityF32(),
+            rotation,
+            NAN
+        );
+
+    if (CM_Quaternion_LengthSquaredF32(invalid_slerp) != 0.0f)
+        return 1;
+
+    /* F32 Slerp Extrapolation Test */
+
+    CM_QuaternionF32 extrapolated_slerp =
+        CM_Quaternion_SlerpF32(
+            CM_Quaternion_IdentityF32(),
+            rotation,
+            1.5f
+        );
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            CM_Quaternion_LengthF32(extrapolated_slerp),
             1.0f))
         return 1;
 
@@ -806,6 +916,68 @@ int main(void)
             1.0))
         return 1;
 
+    /* F64 Nlerp Invalid Input Tests */
+
+    CM_QuaternionF64 zero_quaternion64 =
+        CM_Quaternion_ZeroF64();
+
+    CM_QuaternionF64 invalid_quaternion64 =
+    {
+        NAN, 0.0, 0.0, 1.0
+    };
+
+    CM_QuaternionF64 invalid_nlerp64 =
+        CM_Quaternion_NlerpF64(
+            zero_quaternion64,
+            rotation64,
+            0.5
+        );
+
+    if (CM_Quaternion_LengthSquaredF64(invalid_nlerp64) != 0.0)
+        return 1;
+
+    invalid_nlerp64 =
+        CM_Quaternion_NlerpF64(
+            invalid_quaternion64,
+            rotation64,
+            0.5
+        );
+
+    if (CM_Quaternion_LengthSquaredF64(invalid_nlerp64) != 0.0)
+        return 1;
+
+    invalid_nlerp64 =
+        CM_Quaternion_NlerpF64(
+            CM_Quaternion_IdentityF64(),
+            rotation64,
+            NAN
+        );
+
+    if (CM_Quaternion_LengthSquaredF64(invalid_nlerp64) != 0.0)
+        return 1;
+
+    /* F64 Nlerp Extreme Input Test */
+
+    CM_QuaternionF64 large_quaternion64 =
+    {
+        DBL_MAX,
+        DBL_MAX,
+        DBL_MAX,
+        DBL_MAX
+    };
+
+    CM_QuaternionF64 extreme_nlerp64 =
+        CM_Quaternion_NlerpF64(
+            large_quaternion64,
+            CM_Quaternion_IdentityF64(),
+            0.5
+        );
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            CM_Quaternion_LengthF64(extreme_nlerp64),
+            1.0))
+        return 1;
+
     /* F64 Slerp */
 
     CM_QuaternionF64 slerp_result64 =
@@ -817,6 +989,52 @@ int main(void)
 
     if (!CM_Test_ApproximatelyEqualF64(
             CM_Quaternion_LengthF64(slerp_result64),
+            1.0))
+        return 1;
+
+    /* F64 Slerp Invalid Input Tests */
+
+    CM_QuaternionF64 invalid_slerp64 =
+        CM_Quaternion_SlerpF64(
+            CM_Quaternion_ZeroF64(),
+            rotation64,
+            0.5
+        );
+
+    if (CM_Quaternion_LengthSquaredF64(invalid_slerp64) != 0.0)
+        return 1;
+
+    invalid_slerp64 =
+        CM_Quaternion_SlerpF64(
+            invalid_quaternion64,
+            rotation64,
+            0.5
+        );
+
+    if (CM_Quaternion_LengthSquaredF64(invalid_slerp64) != 0.0)
+        return 1;
+
+    invalid_slerp64 =
+        CM_Quaternion_SlerpF64(
+            CM_Quaternion_IdentityF64(),
+            rotation64,
+            NAN
+        );
+
+    if (CM_Quaternion_LengthSquaredF64(invalid_slerp64) != 0.0)
+        return 1;
+
+    /* F64 Slerp Extrapolation Test */
+
+    CM_QuaternionF64 extrapolated_slerp64 =
+        CM_Quaternion_SlerpF64(
+            CM_Quaternion_IdentityF64(),
+            rotation64,
+            1.5
+        );
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            CM_Quaternion_LengthF64(extrapolated_slerp64),
             1.0))
         return 1;
 
