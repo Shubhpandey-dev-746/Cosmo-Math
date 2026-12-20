@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <math.h>
+#include <float.h>
 
 #include "CosmoMath/Quaternion/Quaternion.h"
 
@@ -31,6 +32,90 @@ static int CM_Test_QuaternionF64(
            CM_Test_ApproximatelyEqualF64(actual.y, expected.y) &&
            CM_Test_ApproximatelyEqualF64(actual.z, expected.z) &&
            CM_Test_ApproximatelyEqualF64(actual.w, expected.w);
+}
+
+static int CM_Test_NormalizeExtremeF32(void)
+{
+    CM_QuaternionF32 large =
+    {
+        FLT_MAX, FLT_MAX, 0.0f, 0.0f
+    };
+
+    CM_QuaternionF32 small =
+    {
+        FLT_MIN, FLT_MIN, 0.0f, 0.0f
+    };
+
+    CM_QuaternionF32 normalized_large =
+        CM_Quaternion_NormalizeF32(large);
+
+    CM_QuaternionF32 normalized_small =
+        CM_Quaternion_NormalizeF32(small);
+
+    const CM_Float32 expected = 0.70710678f;
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            normalized_large.x, expected) ||
+        !CM_Test_ApproximatelyEqualF32(
+            normalized_large.y, expected))
+    {
+        printf("NormalizeExtremeF32: Large value test failed.\n");
+        return 1;
+    }
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            normalized_small.x, expected) ||
+        !CM_Test_ApproximatelyEqualF32(
+            normalized_small.y, expected))
+    {
+        printf("NormalizeExtremeF32: Small value test failed.\n");
+        return 1;
+    }
+
+    printf("NormalizeExtremeF32: Passed.\n");
+    return 0;
+}
+
+static int CM_Test_NormalizeExtremeF64(void)
+{
+    CM_QuaternionF64 large =
+    {
+        DBL_MAX, DBL_MAX, 0.0, 0.0
+    };
+
+    CM_QuaternionF64 small =
+    {
+        DBL_MIN, DBL_MIN, 0.0, 0.0
+    };
+
+    CM_QuaternionF64 normalized_large =
+        CM_Quaternion_NormalizeF64(large);
+
+    CM_QuaternionF64 normalized_small =
+        CM_Quaternion_NormalizeF64(small);
+
+    const CM_Float64 expected = 0.7071067811865475;
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            normalized_large.x, expected) ||
+        !CM_Test_ApproximatelyEqualF64(
+            normalized_large.y, expected))
+    {
+        printf("NormalizeExtremeF64: Large value test failed.\n");
+        return 1;
+    }
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            normalized_small.x, expected) ||
+        !CM_Test_ApproximatelyEqualF64(
+            normalized_small.y, expected))
+    {
+        printf("NormalizeExtremeF64: Small value test failed.\n");
+        return 1;
+    }
+
+    printf("NormalizeExtremeF64: Passed.\n");
+    return 0;
 }
 
 int main(void)
@@ -441,6 +526,14 @@ int main(void)
     if (!CM_Test_QuaternionF64(
             division_result64,
             CM_Quaternion_IdentityF64()))
+        return 1;
+
+    /* Extreme-value normalization tests */
+
+    if (CM_Test_NormalizeExtremeF32() != 0)
+        return 1;
+
+    if (CM_Test_NormalizeExtremeF64() != 0)
         return 1;
 
     printf("All Quaternion tests passed!\n");

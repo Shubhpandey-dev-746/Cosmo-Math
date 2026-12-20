@@ -1,5 +1,6 @@
 
 #include <math.h>
+#include <float.h>
 
 #include "CosmoMath/Quaternion/Quaternion.h"
 
@@ -227,14 +228,44 @@ CM_QuaternionF32 CM_Quaternion_NormalizeF32(
     CM_QuaternionF32 q
 )
 {
-    CM_Float32 length = CM_Quaternion_LengthF32(q);
-
-    if (length == 0.0f)
+    if (!isfinite(q.x) || !isfinite(q.y) ||
+        !isfinite(q.z) || !isfinite(q.w))
+    {
         return CM_Quaternion_ZeroF32();
+    }
+
+    CM_Float32 max_component = fmaxf(
+        fmaxf(fabsf(q.x), fabsf(q.y)),
+        fmaxf(fabsf(q.z), fabsf(q.w))
+    );
+
+    if (max_component == 0.0f)
+        return CM_Quaternion_ZeroF32();
+
+    if (!isfinite(max_component))
+        return CM_Quaternion_ZeroF32();
+
+    CM_QuaternionF32 scaled =
+    {
+        q.x / max_component,
+        q.y / max_component,
+        q.z / max_component,
+        q.w / max_component
+    };
+
+    CM_Float32 length = sqrtf(
+        scaled.x * scaled.x +
+        scaled.y * scaled.y +
+        scaled.z * scaled.z +
+        scaled.w * scaled.w
+    );
 
     CM_Float32 inverse_length = 1.0f / length;
 
-    return CM_Quaternion_MultiplyScalarF32(q, inverse_length);
+    return CM_Quaternion_MultiplyScalarF32(
+        scaled,
+        inverse_length
+    );
 }
 
 /* Normalization: F64 */
@@ -243,14 +274,41 @@ CM_QuaternionF64 CM_Quaternion_NormalizeF64(
     CM_QuaternionF64 q
 )
 {
-    CM_Float64 length = CM_Quaternion_LengthF64(q);
-
-    if (length == 0.0)
+    if (!isfinite(q.x) || !isfinite(q.y) ||
+        !isfinite(q.z) || !isfinite(q.w))
+    {
         return CM_Quaternion_ZeroF64();
+    }
+
+    CM_Float64 max_component = fmax(
+        fmax(fabs(q.x), fabs(q.y)),
+        fmax(fabs(q.z), fabs(q.w))
+    );
+
+    if (max_component == 0.0)
+        return CM_Quaternion_ZeroF64();
+
+    CM_QuaternionF64 scaled =
+    {
+        q.x / max_component,
+        q.y / max_component,
+        q.z / max_component,
+        q.w / max_component
+    };
+
+    CM_Float64 length = sqrt(
+        scaled.x * scaled.x +
+        scaled.y * scaled.y +
+        scaled.z * scaled.z +
+        scaled.w * scaled.w
+    );
 
     CM_Float64 inverse_length = 1.0 / length;
 
-    return CM_Quaternion_MultiplyScalarF64(q, inverse_length);
+    return CM_Quaternion_MultiplyScalarF64(
+        scaled,
+        inverse_length
+    );
 }
 
 /* Conjugation and Inverse: F32 */
