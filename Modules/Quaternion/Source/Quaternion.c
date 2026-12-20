@@ -191,7 +191,10 @@ CM_Float32 CM_Quaternion_LengthF32(
     CM_QuaternionF32 q
 )
 {
-    return sqrtf(CM_Quaternion_LengthSquaredF32(q));
+    return hypotf(
+        hypotf(q.x, q.y),
+        hypotf(q.z, q.w)
+    );
 }
 
 /* Mathematics: F64 */
@@ -219,7 +222,10 @@ CM_Float64 CM_Quaternion_LengthF64(
     CM_QuaternionF64 q
 )
 {
-    return sqrt(CM_Quaternion_LengthSquaredF64(q));
+    return hypot(
+        hypot(q.x, q.y),
+        hypot(q.z, q.w)
+    );
 }
 
 /* Normalization: F32 */

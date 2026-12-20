@@ -239,6 +239,23 @@ int main(void)
             sqrtf(30.0f)))
         return 1;
 
+    /* F32 Length: Extreme Values */
+    float large_length =
+        CM_Quaternion_LengthF32(
+            (CM_QuaternionF32){FLT_MAX, 0.0f, 0.0f, 0.0f}
+        );
+
+    if (large_length != FLT_MAX)
+        return 1;
+
+    float small_length =
+        CM_Quaternion_LengthF32(
+            (CM_QuaternionF32){FLT_TRUE_MIN, 0.0f, 0.0f, 0.0f}
+        );
+
+    if (small_length != FLT_TRUE_MIN)
+        return 1;
+
     /* F64 Dot Product */
 
     if (!CM_Test_ApproximatelyEqualF64(
@@ -258,6 +275,24 @@ int main(void)
     if (!CM_Test_ApproximatelyEqualF64(
             CM_Quaternion_LengthF64(a64),
             sqrt(30.0)))
+        return 1;
+
+    /* F64 Length: Extreme Values */
+
+    double large_length64 =
+        CM_Quaternion_LengthF64(
+            (CM_QuaternionF64){DBL_MAX, 0.0, 0.0, 0.0}
+        );
+
+    if (large_length64 != DBL_MAX)
+        return 1;
+
+    double small_length64 =
+        CM_Quaternion_LengthF64(
+            (CM_QuaternionF64){DBL_TRUE_MIN, 0.0, 0.0, 0.0}
+        );
+
+    if (small_length64 != DBL_TRUE_MIN)
         return 1;
 
     /* Normalize */
