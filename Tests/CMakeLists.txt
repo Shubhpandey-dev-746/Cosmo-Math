@@ -56,3 +56,17 @@ add_test(
     NAME CosmoMath.Matrix
     COMMAND CosmoMathMatrixTests
 )
+
+add_executable(CosmoMathQuaternionTests
+    QuaternionTests.c
+)
+
+target_link_libraries(CosmoMathQuaternionTests
+    PRIVATE
+        CosmoMathQuaternion
+)
+
+add_test(
+    NAME CosmoMath.Quaternion
+    COMMAND CosmoMathQuaternionTests
+)

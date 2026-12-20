@@ -25,6 +25,7 @@ add_subdirectory(Modules/Core)
 add_subdirectory(Modules/Scalar)
 add_subdirectory(Modules/Vector)
 add_subdirectory(Modules/Matrix)
+add_subdirectory(Modules/Quaternion)
 
 if(BUILD_TESTING AND COSMOMATH_BUILD_TESTS)
     add_subdirectory(Tests)

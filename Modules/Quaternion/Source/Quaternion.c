@@ -1,0 +1,773 @@
+
+#include <math.h>
+
+#include "CosmoMath/Quaternion/Quaternion.h"
+
+/* Constants */
+
+CM_QuaternionF32 CM_Quaternion_ZeroF32(void)
+{
+    return (CM_QuaternionF32){ 0.0f, 0.0f, 0.0f, 0.0f };
+}
+
+CM_QuaternionF32 CM_Quaternion_IdentityF32(void)
+{
+    return (CM_QuaternionF32){ 0.0f, 0.0f, 0.0f, 1.0f };
+}
+
+CM_QuaternionF64 CM_Quaternion_ZeroF64(void)
+{
+    return (CM_QuaternionF64){ 0.0, 0.0, 0.0, 0.0 };
+}
+
+CM_QuaternionF64 CM_Quaternion_IdentityF64(void)
+{
+    return (CM_QuaternionF64){ 0.0, 0.0, 0.0, 1.0 };
+}
+
+/* Arithmetic: F32 */
+
+CM_QuaternionF32 CM_Quaternion_AddF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b
+)
+{
+    return (CM_QuaternionF32)
+    {
+        a.x + b.x,
+        a.y + b.y,
+        a.z + b.z,
+        a.w + b.w
+    };
+}
+
+CM_QuaternionF32 CM_Quaternion_SubtractF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b
+)
+{
+    return (CM_QuaternionF32)
+    {
+        a.x - b.x,
+        a.y - b.y,
+        a.z - b.z,
+        a.w - b.w
+    };
+}
+
+CM_QuaternionF32 CM_Quaternion_NegateF32(
+    CM_QuaternionF32 q
+)
+{
+    return (CM_QuaternionF32)
+    {
+        -q.x, -q.y, -q.z, -q.w
+    };
+}
+
+/* Arithmetic: F64 */
+
+CM_QuaternionF64 CM_Quaternion_AddF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b
+)
+{
+    return (CM_QuaternionF64)
+    {
+        a.x + b.x,
+        a.y + b.y,
+        a.z + b.z,
+        a.w + b.w
+    };
+}
+
+CM_QuaternionF64 CM_Quaternion_SubtractF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b
+)
+{
+    return (CM_QuaternionF64)
+    {
+        a.x - b.x,
+        a.y - b.y,
+        a.z - b.z,
+        a.w - b.w
+    };
+}
+
+CM_QuaternionF64 CM_Quaternion_NegateF64(
+    CM_QuaternionF64 q
+)
+{
+    return (CM_QuaternionF64)
+    {
+        -q.x, -q.y, -q.z, -q.w
+    };
+}
+
+/* Multiplication: F32 */
+
+CM_QuaternionF32 CM_Quaternion_MultiplyScalarF32(
+    CM_QuaternionF32 q,
+    CM_Float32 scalar
+)
+{
+    return (CM_QuaternionF32)
+    {
+        q.x * scalar,
+        q.y * scalar,
+        q.z * scalar,
+        q.w * scalar
+    };
+}
+
+CM_QuaternionF32 CM_Quaternion_MultiplyF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b
+)
+{
+    return (CM_QuaternionF32)
+    {
+        a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+        a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+        a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+        a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z
+    };
+}
+
+/* Multiplication: F64 */
+
+CM_QuaternionF64 CM_Quaternion_MultiplyScalarF64(
+    CM_QuaternionF64 q,
+    CM_Float64 scalar
+)
+{
+    return (CM_QuaternionF64)
+    {
+        q.x * scalar,
+        q.y * scalar,
+        q.z * scalar,
+        q.w * scalar
+    };
+}
+
+CM_QuaternionF64 CM_Quaternion_MultiplyF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b
+)
+{
+    return (CM_QuaternionF64)
+    {
+        a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+        a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+        a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+        a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z
+    };
+}
+
+/* Mathematics: F32 */
+
+CM_Float32 CM_Quaternion_DotF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b
+)
+{
+    return
+        a.x * b.x +
+        a.y * b.y +
+        a.z * b.z +
+        a.w * b.w;
+}
+
+CM_Float32 CM_Quaternion_LengthSquaredF32(
+    CM_QuaternionF32 q
+)
+{
+    return CM_Quaternion_DotF32(q, q);
+}
+
+CM_Float32 CM_Quaternion_LengthF32(
+    CM_QuaternionF32 q
+)
+{
+    return sqrtf(CM_Quaternion_LengthSquaredF32(q));
+}
+
+/* Mathematics: F64 */
+
+CM_Float64 CM_Quaternion_DotF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b
+)
+{
+    return
+        a.x * b.x +
+        a.y * b.y +
+        a.z * b.z +
+        a.w * b.w;
+}
+
+CM_Float64 CM_Quaternion_LengthSquaredF64(
+    CM_QuaternionF64 q
+)
+{
+    return CM_Quaternion_DotF64(q, q);
+}
+
+CM_Float64 CM_Quaternion_LengthF64(
+    CM_QuaternionF64 q
+)
+{
+    return sqrt(CM_Quaternion_LengthSquaredF64(q));
+}
+
+/* Normalization: F32 */
+
+CM_QuaternionF32 CM_Quaternion_NormalizeF32(
+    CM_QuaternionF32 q
+)
+{
+    CM_Float32 length = CM_Quaternion_LengthF32(q);
+
+    if (length == 0.0f)
+        return CM_Quaternion_ZeroF32();
+
+    CM_Float32 inverse_length = 1.0f / length;
+
+    return CM_Quaternion_MultiplyScalarF32(q, inverse_length);
+}
+
+/* Normalization: F64 */
+
+CM_QuaternionF64 CM_Quaternion_NormalizeF64(
+    CM_QuaternionF64 q
+)
+{
+    CM_Float64 length = CM_Quaternion_LengthF64(q);
+
+    if (length == 0.0)
+        return CM_Quaternion_ZeroF64();
+
+    CM_Float64 inverse_length = 1.0 / length;
+
+    return CM_Quaternion_MultiplyScalarF64(q, inverse_length);
+}
+
+/* Conjugation and Inverse: F32 */
+
+CM_QuaternionF32 CM_Quaternion_ConjugateF32(
+    CM_QuaternionF32 q
+)
+{
+    return (CM_QuaternionF32)
+    {
+        -q.x,
+        -q.y,
+        -q.z,
+        q.w
+    };
+}
+
+CM_QuaternionF32 CM_Quaternion_InverseF32(
+    CM_QuaternionF32 q
+)
+{
+    CM_Float32 length_squared =
+        CM_Quaternion_LengthSquaredF32(q);
+
+    if (length_squared == 0.0f)
+        return CM_Quaternion_ZeroF32();
+
+    CM_QuaternionF32 conjugate =
+        CM_Quaternion_ConjugateF32(q);
+
+    return CM_Quaternion_MultiplyScalarF32(
+        conjugate,
+        1.0f / length_squared
+    );
+}
+
+/* Conjugation and Inverse: F64 */
+
+CM_QuaternionF64 CM_Quaternion_ConjugateF64(
+    CM_QuaternionF64 q
+)
+{
+    return (CM_QuaternionF64)
+    {
+        -q.x,
+        -q.y,
+        -q.z,
+        q.w
+    };
+}
+
+CM_QuaternionF64 CM_Quaternion_InverseF64(
+    CM_QuaternionF64 q
+)
+{
+    CM_Float64 length_squared =
+        CM_Quaternion_LengthSquaredF64(q);
+
+    if (length_squared == 0.0)
+        return CM_Quaternion_ZeroF64();
+
+    CM_QuaternionF64 conjugate =
+        CM_Quaternion_ConjugateF64(q);
+
+    return CM_Quaternion_MultiplyScalarF64(
+        conjugate,
+        1.0 / length_squared
+    );
+}
+
+/* Comparison: F32 */
+
+bool CM_Quaternion_EqualsF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b
+)
+{
+    return
+        a.x == b.x &&
+        a.y == b.y &&
+        a.z == b.z &&
+        a.w == b.w;
+}
+
+bool CM_Quaternion_NotEqualsF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b
+)
+{
+    return !CM_Quaternion_EqualsF32(a, b);
+}
+
+bool CM_Quaternion_ApproximatelyEqualsF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b,
+    CM_Float32 tolerance
+)
+{
+    return
+        fabsf(a.x - b.x) <= tolerance &&
+        fabsf(a.y - b.y) <= tolerance &&
+        fabsf(a.z - b.z) <= tolerance &&
+        fabsf(a.w - b.w) <= tolerance;
+}
+
+/* Comparison: F64 */
+
+bool CM_Quaternion_EqualsF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b
+)
+{
+    return
+        a.x == b.x &&
+        a.y == b.y &&
+        a.z == b.z &&
+        a.w == b.w;
+}
+
+bool CM_Quaternion_NotEqualsF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b
+)
+{
+    return !CM_Quaternion_EqualsF64(a, b);
+}
+
+bool CM_Quaternion_ApproximatelyEqualsF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b,
+    CM_Float64 tolerance
+)
+{
+    return
+        fabs(a.x - b.x) <= tolerance &&
+        fabs(a.y - b.y) <= tolerance &&
+        fabs(a.z - b.z) <= tolerance &&
+        fabs(a.w - b.w) <= tolerance;
+}
+
+/* Rotation: Axis-Angle F32 */
+
+bool CM_Quaternion_FromAxisAngleF32(
+    CM_Vector3F32 axis,
+    CM_Float32 angle,
+    CM_QuaternionF32* result
+)
+{
+    if (result == NULL)
+        return false;
+
+    CM_Float32 length = CM_Vector3_LengthF32(axis);
+
+    if (length == 0.0f)
+        return false;
+
+    CM_Float32 half_angle = angle * 0.5f;
+
+    CM_Float32 sin_half = sinf(half_angle);
+    CM_Float32 cos_half = cosf(half_angle);
+
+    CM_Float32 inverse_length = 1.0f / length;
+
+    *result = (CM_QuaternionF32)
+    {
+        axis.x * inverse_length * sin_half,
+        axis.y * inverse_length * sin_half,
+        axis.z * inverse_length * sin_half,
+        cos_half
+    };
+
+    return true;
+}
+
+/* Rotation: Axis-Angle F64 */
+
+bool CM_Quaternion_FromAxisAngleF64(
+    CM_Vector3F64 axis,
+    CM_Float64 angle,
+    CM_QuaternionF64* result
+)
+{
+    if (result == NULL)
+        return false;
+
+    CM_Float64 length = CM_Vector3_LengthF64(axis);
+
+    if (length == 0.0)
+        return false;
+
+    CM_Float64 half_angle = angle * 0.5;
+
+    CM_Float64 sin_half = sin(half_angle);
+    CM_Float64 cos_half = cos(half_angle);
+
+    CM_Float64 inverse_length = 1.0 / length;
+
+    *result = (CM_QuaternionF64)
+    {
+        axis.x * inverse_length * sin_half,
+        axis.y * inverse_length * sin_half,
+        axis.z * inverse_length * sin_half,
+        cos_half
+    };
+
+    return true;
+}
+
+/* Rotation: To Axis-Angle F32 */
+
+bool CM_Quaternion_ToAxisAngleF32(
+    CM_QuaternionF32 q,
+    CM_Vector3F32* axis,
+    CM_Float32* angle
+)
+{
+    if (axis == NULL || angle == NULL)
+        return false;
+
+    q = CM_Quaternion_NormalizeF32(q);
+
+    if (CM_Quaternion_LengthSquaredF32(q) == 0.0f)
+        return false;
+
+    if (q.w > 1.0f)
+        q.w = 1.0f;
+
+    if (q.w < -1.0f)
+        q.w = -1.0f;
+
+    *angle = 2.0f * acosf(q.w);
+
+    CM_Float32 sin_half =
+        sqrtf(1.0f - q.w * q.w);
+
+    if (sin_half < 1e-6f)
+    {
+        *axis = (CM_Vector3F32){ 1.0f, 0.0f, 0.0f };
+    }
+    else
+    {
+        *axis = (CM_Vector3F32)
+        {
+            q.x / sin_half,
+            q.y / sin_half,
+            q.z / sin_half
+        };
+    }
+
+    return true;
+}
+
+/* Rotation: To Axis-Angle F64 */
+
+bool CM_Quaternion_ToAxisAngleF64(
+    CM_QuaternionF64 q,
+    CM_Vector3F64* axis,
+    CM_Float64* angle
+)
+{
+    if (axis == NULL || angle == NULL)
+        return false;
+
+    q = CM_Quaternion_NormalizeF64(q);
+
+    if (CM_Quaternion_LengthSquaredF64(q) == 0.0)
+        return false;
+
+    if (q.w > 1.0)
+        q.w = 1.0;
+
+    if (q.w < -1.0)
+        q.w = -1.0;
+
+    *angle = 2.0 * acos(q.w);
+
+    CM_Float64 sin_half =
+        sqrt(1.0 - q.w * q.w);
+
+    if (sin_half < 1e-12)
+    {
+        *axis = (CM_Vector3F64){ 1.0, 0.0, 0.0 };
+    }
+    else
+    {
+        *axis = (CM_Vector3F64)
+        {
+            q.x / sin_half,
+            q.y / sin_half,
+            q.z / sin_half
+        };
+    }
+
+    return true;
+}
+
+/* Vector Rotation: F32 */
+
+bool CM_Quaternion_RotateVector3F32(
+    CM_QuaternionF32 q,
+    CM_Vector3F32 vector,
+    CM_Vector3F32* result
+)
+{
+    if (result == NULL)
+        return false;
+
+    q = CM_Quaternion_NormalizeF32(q);
+
+    if (CM_Quaternion_LengthSquaredF32(q) == 0.0f)
+        return false;
+
+    CM_Vector3F32 u = { q.x, q.y, q.z };
+
+    CM_Vector3F32 t =
+    {
+        2.0f * (u.y * vector.z - u.z * vector.y),
+        2.0f * (u.z * vector.x - u.x * vector.z),
+        2.0f * (u.x * vector.y - u.y * vector.x)
+    };
+
+    *result = (CM_Vector3F32)
+    {
+        vector.x + q.w * t.x + (u.y * t.z - u.z * t.y),
+        vector.y + q.w * t.y + (u.z * t.x - u.x * t.z),
+        vector.z + q.w * t.z + (u.x * t.y - u.y * t.x)
+    };
+
+    return true;
+}
+
+/* Vector Rotation: F64 */
+
+bool CM_Quaternion_RotateVector3F64(
+    CM_QuaternionF64 q,
+    CM_Vector3F64 vector,
+    CM_Vector3F64* result
+)
+{
+    if (result == NULL)
+        return false;
+
+    q = CM_Quaternion_NormalizeF64(q);
+
+    if (CM_Quaternion_LengthSquaredF64(q) == 0.0)
+        return false;
+
+    CM_Vector3F64 u = { q.x, q.y, q.z };
+
+    CM_Vector3F64 t =
+    {
+        2.0 * (u.y * vector.z - u.z * vector.y),
+        2.0 * (u.z * vector.x - u.x * vector.z),
+        2.0 * (u.x * vector.y - u.y * vector.x)
+    };
+
+    *result = (CM_Vector3F64)
+    {
+        vector.x + q.w * t.x + (u.y * t.z - u.z * t.y),
+        vector.y + q.w * t.y + (u.z * t.x - u.x * t.z),
+        vector.z + q.w * t.z + (u.x * t.y - u.y * t.x)
+    };
+
+    return true;
+}
+
+/* Interpolation: Nlerp F32 */
+
+CM_QuaternionF32 CM_Quaternion_NlerpF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b,
+    CM_Float32 t
+)
+{
+    CM_Float32 dot = CM_Quaternion_DotF32(a, b);
+
+    if (dot < 0.0f)
+        b = CM_Quaternion_NegateF32(b);
+
+    CM_QuaternionF32 result =
+    {
+        a.x + (b.x - a.x) * t,
+        a.y + (b.y - a.y) * t,
+        a.z + (b.z - a.z) * t,
+        a.w + (b.w - a.w) * t
+    };
+
+    return CM_Quaternion_NormalizeF32(result);
+}
+
+/* Interpolation: Nlerp F64 */
+
+CM_QuaternionF64 CM_Quaternion_NlerpF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b,
+    CM_Float64 t
+)
+{
+    CM_Float64 dot = CM_Quaternion_DotF64(a, b);
+
+    if (dot < 0.0)
+        b = CM_Quaternion_NegateF64(b);
+
+    CM_QuaternionF64 result =
+    {
+        a.x + (b.x - a.x) * t,
+        a.y + (b.y - a.y) * t,
+        a.z + (b.z - a.z) * t,
+        a.w + (b.w - a.w) * t
+    };
+
+    return CM_Quaternion_NormalizeF64(result);
+}
+
+/* Interpolation: Slerp F32 */
+
+CM_QuaternionF32 CM_Quaternion_SlerpF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b,
+    CM_Float32 t
+)
+{
+    a = CM_Quaternion_NormalizeF32(a);
+    b = CM_Quaternion_NormalizeF32(b);
+
+    CM_Float32 dot = CM_Quaternion_DotF32(a, b);
+
+    if (dot < 0.0f)
+    {
+        b = CM_Quaternion_NegateF32(b);
+        dot = -dot;
+    }
+
+    if (dot > 0.9995f)
+        return CM_Quaternion_NlerpF32(a, b, t);
+
+    if (dot > 1.0f)
+        dot = 1.0f;
+
+    CM_Float32 theta = acosf(dot);
+    CM_Float32 sin_theta = sinf(theta);
+
+    CM_Float32 weight_a =
+        sinf((1.0f - t) * theta) / sin_theta;
+
+    CM_Float32 weight_b =
+        sinf(t * theta) / sin_theta;
+
+    return CM_Quaternion_AddF32(
+        CM_Quaternion_MultiplyScalarF32(a, weight_a),
+        CM_Quaternion_MultiplyScalarF32(b, weight_b)
+    );
+}
+
+/* Interpolation: Slerp F64 */
+
+CM_QuaternionF64 CM_Quaternion_SlerpF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b,
+    CM_Float64 t
+)
+{
+    a = CM_Quaternion_NormalizeF64(a);
+    b = CM_Quaternion_NormalizeF64(b);
+
+    CM_Float64 dot = CM_Quaternion_DotF64(a, b);
+
+    if (dot < 0.0)
+    {
+        b = CM_Quaternion_NegateF64(b);
+        dot = -dot;
+    }
+
+    if (dot > 0.9995)
+        return CM_Quaternion_NlerpF64(a, b, t);
+
+    if (dot > 1.0)
+        dot = 1.0;
+
+    CM_Float64 theta = acos(dot);
+    CM_Float64 sin_theta = sin(theta);
+
+    CM_Float64 weight_a =
+        sin((1.0 - t) * theta) / sin_theta;
+
+    CM_Float64 weight_b =
+        sin(t * theta) / sin_theta;
+
+    return CM_Quaternion_AddF64(
+        CM_Quaternion_MultiplyScalarF64(a, weight_a),
+        CM_Quaternion_MultiplyScalarF64(b, weight_b)
+    );
+}
+
+/* Division: F32 */
+
+CM_QuaternionF32 CM_Quaternion_DivideF32(
+    CM_QuaternionF32 a,
+    CM_QuaternionF32 b
+)
+{
+    CM_QuaternionF32 inverse =
+        CM_Quaternion_InverseF32(b);
+
+    return CM_Quaternion_MultiplyF32(a, inverse);
+}
+
+/* Division: F64 */
+
+CM_QuaternionF64 CM_Quaternion_DivideF64(
+    CM_QuaternionF64 a,
+    CM_QuaternionF64 b
+)
+{
+    CM_QuaternionF64 inverse =
+        CM_Quaternion_InverseF64(b);
+
+    return CM_Quaternion_MultiplyF64(a, inverse);
+}
+
