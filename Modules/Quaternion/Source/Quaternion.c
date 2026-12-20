@@ -510,23 +510,41 @@ bool CM_Quaternion_FromAxisAngleF32(
     if (result == NULL)
         return false;
 
-    CM_Float32 length = CM_Vector3_LengthF32(axis);
-
-    if (length == 0.0f)
+    if (!isfinite(axis.x) || !isfinite(axis.y) ||
+        !isfinite(axis.z) || !isfinite(angle))
         return false;
+
+    CM_Float32 max_component = fmaxf(
+        fmaxf(fabsf(axis.x), fabsf(axis.y)),
+        fabsf(axis.z)
+    );
+
+    if (max_component == 0.0f)
+        return false;
+
+    CM_Vector3F32 scaled =
+    {
+        axis.x / max_component,
+        axis.y / max_component,
+        axis.z / max_component
+    };
+
+    CM_Float32 scaled_length = sqrtf(
+        scaled.x * scaled.x +
+        scaled.y * scaled.y +
+        scaled.z * scaled.z
+    );
 
     CM_Float32 half_angle = angle * 0.5f;
 
     CM_Float32 sin_half = sinf(half_angle);
     CM_Float32 cos_half = cosf(half_angle);
 
-    CM_Float32 inverse_length = 1.0f / length;
-
     *result = (CM_QuaternionF32)
     {
-        axis.x * inverse_length * sin_half,
-        axis.y * inverse_length * sin_half,
-        axis.z * inverse_length * sin_half,
+        (scaled.x / scaled_length) * sin_half,
+        (scaled.y / scaled_length) * sin_half,
+        (scaled.z / scaled_length) * sin_half,
         cos_half
     };
 
@@ -544,23 +562,41 @@ bool CM_Quaternion_FromAxisAngleF64(
     if (result == NULL)
         return false;
 
-    CM_Float64 length = CM_Vector3_LengthF64(axis);
-
-    if (length == 0.0)
+    if (!isfinite(axis.x) || !isfinite(axis.y) ||
+        !isfinite(axis.z) || !isfinite(angle))
         return false;
+
+    CM_Float64 max_component = fmax(
+        fmax(fabs(axis.x), fabs(axis.y)),
+        fabs(axis.z)
+    );
+
+    if (max_component == 0.0)
+        return false;
+
+    CM_Vector3F64 scaled =
+    {
+        axis.x / max_component,
+        axis.y / max_component,
+        axis.z / max_component
+    };
+
+    CM_Float64 scaled_length = sqrt(
+        scaled.x * scaled.x +
+        scaled.y * scaled.y +
+        scaled.z * scaled.z
+    );
 
     CM_Float64 half_angle = angle * 0.5;
 
     CM_Float64 sin_half = sin(half_angle);
     CM_Float64 cos_half = cos(half_angle);
 
-    CM_Float64 inverse_length = 1.0 / length;
-
     *result = (CM_QuaternionF64)
     {
-        axis.x * inverse_length * sin_half,
-        axis.y * inverse_length * sin_half,
-        axis.z * inverse_length * sin_half,
+        (scaled.x / scaled_length) * sin_half,
+        (scaled.y / scaled_length) * sin_half,
+        (scaled.z / scaled_length) * sin_half,
         cos_half
     };
 
@@ -583,18 +619,15 @@ bool CM_Quaternion_ToAxisAngleF32(
     if (CM_Quaternion_LengthSquaredF32(q) == 0.0f)
         return false;
 
-    if (q.w > 1.0f)
-        q.w = 1.0f;
+    CM_Float32 vector_length = sqrtf(
+        q.x * q.x +
+        q.y * q.y +
+        q.z * q.z
+    );
 
-    if (q.w < -1.0f)
-        q.w = -1.0f;
+    *angle = 2.0f * atan2f(vector_length, q.w);
 
-    *angle = 2.0f * acosf(q.w);
-
-    CM_Float32 sin_half =
-        sqrtf(1.0f - q.w * q.w);
-
-    if (sin_half < 1e-6f)
+    if (vector_length < 1e-6f)
     {
         *axis = (CM_Vector3F32){ 1.0f, 0.0f, 0.0f };
     }
@@ -602,9 +635,9 @@ bool CM_Quaternion_ToAxisAngleF32(
     {
         *axis = (CM_Vector3F32)
         {
-            q.x / sin_half,
-            q.y / sin_half,
-            q.z / sin_half
+            q.x / vector_length,
+            q.y / vector_length,
+            q.z / vector_length
         };
     }
 
@@ -627,18 +660,15 @@ bool CM_Quaternion_ToAxisAngleF64(
     if (CM_Quaternion_LengthSquaredF64(q) == 0.0)
         return false;
 
-    if (q.w > 1.0)
-        q.w = 1.0;
+    CM_Float64 vector_length = sqrt(
+        q.x * q.x +
+        q.y * q.y +
+        q.z * q.z
+    );
 
-    if (q.w < -1.0)
-        q.w = -1.0;
+    *angle = 2.0 * atan2(vector_length, q.w);
 
-    *angle = 2.0 * acos(q.w);
-
-    CM_Float64 sin_half =
-        sqrt(1.0 - q.w * q.w);
-
-    if (sin_half < 1e-12)
+    if (vector_length < 1e-12)
     {
         *axis = (CM_Vector3F64){ 1.0, 0.0, 0.0 };
     }
@@ -646,9 +676,9 @@ bool CM_Quaternion_ToAxisAngleF64(
     {
         *axis = (CM_Vector3F64)
         {
-            q.x / sin_half,
-            q.y / sin_half,
-            q.z / sin_half
+            q.x / vector_length,
+            q.y / vector_length,
+            q.z / vector_length
         };
     }
 

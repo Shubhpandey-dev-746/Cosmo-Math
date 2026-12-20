@@ -453,6 +453,82 @@ int main(void)
             result_axis.y, 1.0f))
         return 1;
 
+    /* F32 Axis-Angle Extreme Axis Tests */
+
+    CM_Vector3F32 large_axis = { FLT_MAX, 0.0f, 0.0f };
+    CM_QuaternionF32 large_rotation;
+
+    if (!CM_Quaternion_FromAxisAngleF32(
+            large_axis, 1.0f, &large_rotation))
+        return 1;
+
+    CM_Vector3F32 large_result_axis;
+    CM_Float32 large_result_angle;
+
+    if (!CM_Quaternion_ToAxisAngleF32(
+            large_rotation,
+            &large_result_axis,
+            &large_result_angle))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            large_result_axis.x, 1.0f))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            large_result_angle, 1.0f))
+        return 1;
+
+
+    CM_Vector3F32 small_axis = { FLT_MIN, 0.0f, 0.0f };
+    CM_QuaternionF32 small_rotation;
+
+    if (!CM_Quaternion_FromAxisAngleF32(
+            small_axis, 1.0f, &small_rotation))
+        return 1;
+
+    CM_Vector3F32 small_result_axis;
+    CM_Float32 small_result_angle;
+
+    if (!CM_Quaternion_ToAxisAngleF32(
+            small_rotation,
+            &small_result_axis,
+            &small_result_angle))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            small_result_axis.x, 1.0f))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF32(
+            small_result_angle, 1.0f))
+        return 1;
+
+    /* F32 Axis-Angle Invalid Input Tests */
+
+    CM_QuaternionF32 invalid_rotation;
+
+    /* Zero axis */
+    CM_Vector3F32 zero_axis = { 0.0f, 0.0f, 0.0f };
+
+    if (CM_Quaternion_FromAxisAngleF32(
+            zero_axis, 1.0f, &invalid_rotation))
+        return 1;
+
+    /* Non-finite axis */
+    CM_Vector3F32 invalid_axis = { NAN, 0.0f, 0.0f };
+
+    if (CM_Quaternion_FromAxisAngleF32(
+            invalid_axis, 1.0f, &invalid_rotation))
+        return 1;
+
+    /* Non-finite angle */
+    CM_Vector3F32 valid_axis = { 1.0f, 0.0f, 0.0f };
+
+    if (CM_Quaternion_FromAxisAngleF32(
+            valid_axis, INFINITY, &invalid_rotation))
+        return 1;
+
     /* F64 Axis-Angle Conversion */
 
     CM_Vector3F64 axis64 = {0.0, 1.0, 0.0};
@@ -476,6 +552,82 @@ int main(void)
 
     if (!CM_Test_ApproximatelyEqualF64(
             result_axis64.y, 1.0))
+        return 1;
+
+    /* F64 Axis-Angle Extreme Axis Tests */
+
+    CM_Vector3F64 large_axis64 = { DBL_MAX, 0.0, 0.0 };
+    CM_QuaternionF64 large_rotation64;
+
+    if (!CM_Quaternion_FromAxisAngleF64(
+            large_axis64, 1.0, &large_rotation64))
+        return 1;
+
+    CM_Vector3F64 large_result_axis64;
+    CM_Float64 large_result_angle64;
+
+    if (!CM_Quaternion_ToAxisAngleF64(
+            large_rotation64,
+            &large_result_axis64,
+            &large_result_angle64))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            large_result_axis64.x, 1.0))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            large_result_angle64, 1.0))
+        return 1;
+
+
+    CM_Vector3F64 small_axis64 = { DBL_MIN, 0.0, 0.0 };
+    CM_QuaternionF64 small_rotation64;
+
+    if (!CM_Quaternion_FromAxisAngleF64(
+            small_axis64, 1.0, &small_rotation64))
+        return 1;
+
+    CM_Vector3F64 small_result_axis64;
+    CM_Float64 small_result_angle64;
+
+    if (!CM_Quaternion_ToAxisAngleF64(
+            small_rotation64,
+            &small_result_axis64,
+            &small_result_angle64))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            small_result_axis64.x, 1.0))
+        return 1;
+
+    if (!CM_Test_ApproximatelyEqualF64(
+            small_result_angle64, 1.0))
+        return 1;
+
+    /* F64 Axis-Angle Invalid Input Tests */
+
+    CM_QuaternionF64 invalid_rotation64;
+
+    /* Zero axis */
+    CM_Vector3F64 zero_axis64 = { 0.0, 0.0, 0.0 };
+
+    if (CM_Quaternion_FromAxisAngleF64(
+            zero_axis64, 1.0, &invalid_rotation64))
+        return 1;
+
+    /* Non-finite axis */
+    CM_Vector3F64 invalid_axis64 = { NAN, 0.0, 0.0 };
+
+    if (CM_Quaternion_FromAxisAngleF64(
+            invalid_axis64, 1.0, &invalid_rotation64))
+        return 1;
+
+    /* Non-finite angle */
+    CM_Vector3F64 valid_axis64 = { 1.0, 0.0, 0.0 };
+
+    if (CM_Quaternion_FromAxisAngleF64(
+            valid_axis64, INFINITY, &invalid_rotation64))
         return 1;
 
     /* Vector Rotation */
