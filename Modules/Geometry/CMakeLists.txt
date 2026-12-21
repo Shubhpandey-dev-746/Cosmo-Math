@@ -1,18 +1,22 @@
 
-add_library(CosmoMathGeometry INTERFACE)
+add_library(CosmoMathGeometry STATIC
+
+    Source/Point.c
+
+)
 
 target_include_directories(CosmoMathGeometry
-    INTERFACE
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/Include
 )
 
 target_link_libraries(CosmoMathGeometry
-    INTERFACE
+    PUBLIC
         CosmoMathVector
         CosmoMathQuaternion
 )
 
 target_compile_features(CosmoMathGeometry
-    INTERFACE
+    PUBLIC
         c_std_11
 )
