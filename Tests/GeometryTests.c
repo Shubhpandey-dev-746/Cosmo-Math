@@ -1,8 +1,1048 @@
 
 #include <assert.h>
 #include <float.h>
+#include <math.h>
 
 #include "CosmoMath/Geometry/Geometry.h"
+
+static int CM_Test_Line2_PointAtParameterF32(void)
+{
+    CM_Line2F32 line = {
+        .origin = { 2.0f, 3.0f },
+        .direction = { 4.0f, 2.0f }
+    };
+
+    CM_Point2F32 result = { 0.0f, 0.0f };
+
+    if (!CM_Line2_PointAtParameterF32(line, 2.0f, &result))
+        return 1;
+
+    if (result.x != 10.0f || result.y != 7.0f)
+        return 1;
+
+    /* Negative Parameter */
+    if (!CM_Line2_PointAtParameterF32(line, -1.0f, &result))
+        return 1;
+
+    if (result.x != -2.0f || result.y != 1.0f)
+            return 1;
+
+    /* Zero Parameter */
+
+    if (!CM_Line2_PointAtParameterF32(line, 0.0f, &result))
+        return 1;
+
+    if (result.x != 2.0f || result.y != 3.0f)
+        return 1;
+
+    /* Zero Direction */
+
+    CM_Line2F32 invalid_line = {
+        .origin = { 2.0f, 3.0f },
+        .direction = { 0.0f, 0.0f }
+    };
+
+    if (CM_Line2_PointAtParameterF32(invalid_line, 1.0f, &result))
+        return 1;
+
+    /* NULL Result */
+
+    if (CM_Line2_PointAtParameterF32(line, 1.0f, NULL))
+        return 1;
+
+    /* NaN Parameter */
+
+    if (CM_Line2_PointAtParameterF32(line, NAN, &result))
+        return 1;
+
+    /* Infinity Parameter */
+
+    if (CM_Line2_PointAtParameterF32(line, INFINITY, &result))
+        return 1;
+
+    /* NaN Origin */
+
+    CM_Line2F32 nan_line = line;
+    nan_line.origin.x = NAN;
+
+    if (CM_Line2_PointAtParameterF32(nan_line, 1.0f, &result))
+        return 1;
+
+    /* Infinite Direction */
+
+    CM_Line2F32 infinite_line = line;
+    infinite_line.direction.y = INFINITY;
+
+    if (CM_Line2_PointAtParameterF32(infinite_line, 1.0f, &result))
+        return 1;
+
+    /* Output Must Remain Unchanged On Failure */
+
+    result = (CM_Point2F32){ 123.0f, 456.0f };
+
+    if (CM_Line2_PointAtParameterF32(invalid_line, 1.0f, &result))
+        return 1;
+
+    if (result.x != 123.0f || result.y != 456.0f)
+        return 1;
+
+    /* Result Overflow */
+
+    CM_Line2F32 overflow_line = {
+        .origin = { FLT_MAX, 0.0f },
+        .direction = { FLT_MAX, 0.0f }
+    };
+
+    if (CM_Line2_PointAtParameterF32(overflow_line, 1.0f, &result))
+        return 1;
+
+    if (result.x != 123.0f || result.y != 456.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line2_PointAtParameterF64(void)
+{
+    CM_Line2F64 line = {
+        .origin = { 2.0, 3.0 },
+        .direction = { 4.0, 2.0 }
+    };
+
+    CM_Point2F64 result = { 0.0, 0.0 };
+
+    if (!CM_Line2_PointAtParameterF64(line, 2.0, &result))
+        return 1;
+
+    if (result.x != 10.0 || result.y != 7.0)
+        return 1;
+
+    /* Negative Parameter */
+
+    if (!CM_Line2_PointAtParameterF64(line, -1.0, &result))
+        return 1;
+
+    if (result.x != -2.0 || result.y != 1.0)
+        return 1;
+
+    /* Zero Parameter */
+
+    if (!CM_Line2_PointAtParameterF64(line, 0.0, &result))
+        return 1;
+
+    if (result.x != 2.0 || result.y != 3.0)
+        return 1;
+
+    /* Zero Direction */
+
+    CM_Line2F64 invalid_line = {
+        .origin = { 2.0, 3.0 },
+        .direction = { 0.0, 0.0 }
+    };
+
+    if (CM_Line2_PointAtParameterF64(invalid_line, 1.0, &result))
+        return 1;
+
+    /* NULL Result */
+
+    if (CM_Line2_PointAtParameterF64(line, 1.0, NULL))
+        return 1;
+
+    /* NaN Parameter */
+
+    if (CM_Line2_PointAtParameterF64(line, NAN, &result))
+        return 1;
+
+    /* Infinity Parameter */
+
+    if (CM_Line2_PointAtParameterF64(line, INFINITY, &result))
+        return 1;
+
+    /* NaN Origin */
+
+    CM_Line2F64 nan_line = line;
+    nan_line.origin.x = NAN;
+
+    if (CM_Line2_PointAtParameterF64(nan_line, 1.0, &result))
+        return 1;
+
+    /* Infinite Direction */
+
+    CM_Line2F64 infinite_line = line;
+    infinite_line.direction.y = INFINITY;
+
+    if (CM_Line2_PointAtParameterF64(infinite_line, 1.0, &result))
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line3_PointAtParameterF32(void)
+{
+    CM_Line3F32 line = {
+        .origin = { 2.0f, 3.0f, 4.0f },
+        .direction = { 4.0f, 2.0f, 3.0f }
+    };
+
+    CM_Point3F32 result = { 0.0f, 0.0f, 0.0f };
+
+    if (!CM_Line3_PointAtParameterF32(line, 2.0f, &result))
+        return 1;
+
+    if (result.x != 10.0f ||
+        result.y != 7.0f ||
+        result.z != 10.0f)
+        return 1;
+
+    /* Negative Parameter */
+
+    if (!CM_Line3_PointAtParameterF32(line, -1.0f, &result))
+        return 1;
+
+    if (result.x != -2.0f ||
+        result.y != 1.0f ||
+        result.z != 1.0f)
+        return 1;
+
+    /* Zero Parameter */
+
+    if (!CM_Line3_PointAtParameterF32(line, 0.0f, &result))
+        return 1;
+
+    if (result.x != 2.0f ||
+        result.y != 3.0f ||
+        result.z != 4.0f)
+        return 1;
+
+    /* Zero Direction */
+
+    CM_Line3F32 invalid_line = {
+        .origin = { 2.0f, 3.0f, 4.0f },
+        .direction = { 0.0f, 0.0f, 0.0f }
+    };
+
+    if (CM_Line3_PointAtParameterF32(invalid_line, 1.0f, &result))
+        return 1;
+
+    /* NULL Result */
+
+    if (CM_Line3_PointAtParameterF32(line, 1.0f, NULL))
+        return 1;
+
+    /* NaN Parameter */
+
+    if (CM_Line3_PointAtParameterF32(line, NAN, &result))
+        return 1;
+
+    /* Infinity Parameter */
+
+    if (CM_Line3_PointAtParameterF32(line, INFINITY, &result))
+        return 1;
+
+    /* NaN Origin */
+
+    CM_Line3F32 nan_line = line;
+    nan_line.origin.z = NAN;
+
+    if (CM_Line3_PointAtParameterF32(nan_line, 1.0f, &result))
+        return 1;
+
+    /* Infinite Direction */
+
+    CM_Line3F32 infinite_line = line;
+    infinite_line.direction.y = INFINITY;
+
+    if (CM_Line3_PointAtParameterF32(infinite_line, 1.0f, &result))
+        return 1;
+
+    /* Output Must Remain Unchanged On Failure */
+
+    result = (CM_Point3F32){ 123.0f, 456.0f, 789.0f };
+
+    if (CM_Line3_PointAtParameterF32(invalid_line, 1.0f, &result))
+        return 1;
+
+    if (result.x != 123.0f ||
+        result.y != 456.0f ||
+        result.z != 789.0f)
+        return 1;
+
+    /* Result Overflow */
+
+    CM_Line3F32 overflow_line = {
+        .origin = { FLT_MAX, 0.0f, 0.0f },
+        .direction = { FLT_MAX, 0.0f, 0.0f }
+    };
+
+    if (CM_Line3_PointAtParameterF32(overflow_line, 1.0f, &result))
+        return 1;
+
+    if (result.x != 123.0f ||
+        result.y != 456.0f ||
+        result.z != 789.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line3_PointAtParameterF64(void)
+{
+    CM_Line3F64 line = {
+        .origin = { 2.0, 3.0, 4.0 },
+        .direction = { 4.0, 2.0, 3.0 }
+    };
+
+    CM_Point3F64 result = { 0.0, 0.0, 0.0 };
+
+    if (!CM_Line3_PointAtParameterF64(line, 2.0, &result))
+        return 1;
+
+    if (result.x != 10.0 ||
+        result.y != 7.0 ||
+        result.z != 10.0)
+        return 1;
+
+    /* Negative Parameter */
+
+    if (!CM_Line3_PointAtParameterF64(line, -1.0, &result))
+        return 1;
+
+    if (result.x != -2.0 ||
+        result.y != 1.0 ||
+        result.z != 1.0)
+        return 1;
+
+    /* Zero Parameter */
+
+    if (!CM_Line3_PointAtParameterF64(line, 0.0, &result))
+        return 1;
+
+    if (result.x != 2.0 ||
+        result.y != 3.0 ||
+        result.z != 4.0)
+        return 1;
+
+    /* Zero Direction */
+
+    CM_Line3F64 invalid_line = {
+        .origin = { 2.0, 3.0, 4.0 },
+        .direction = { 0.0, 0.0, 0.0 }
+    };
+
+    if (CM_Line3_PointAtParameterF64(invalid_line, 1.0, &result))
+        return 1;
+
+    /* NULL Result */
+
+    if (CM_Line3_PointAtParameterF64(line, 1.0, NULL))
+        return 1;
+
+    /* NaN Parameter */
+
+    if (CM_Line3_PointAtParameterF64(line, NAN, &result))
+        return 1;
+
+    /* Infinity Parameter */
+
+    if (CM_Line3_PointAtParameterF64(line, INFINITY, &result))
+        return 1;
+
+    /* NaN Origin */
+
+    CM_Line3F64 nan_line = line;
+    nan_line.origin.z = NAN;
+
+    if (CM_Line3_PointAtParameterF64(nan_line, 1.0, &result))
+        return 1;
+
+    /* Infinite Direction */
+
+    CM_Line3F64 infinite_line = line;
+    infinite_line.direction.y = INFINITY;
+
+    if (CM_Line3_PointAtParameterF64(infinite_line, 1.0, &result))
+        return 1;
+
+    /* Output Must Remain Unchanged On Failure */
+
+    result = (CM_Point3F64){ 123.0, 456.0, 789.0 };
+
+    if (CM_Line3_PointAtParameterF64(invalid_line, 1.0, &result))
+        return 1;
+
+    if (result.x != 123.0 ||
+        result.y != 456.0 ||
+        result.z != 789.0)
+        return 1;
+
+    /* Result Overflow */
+
+    CM_Line3F64 overflow_line = {
+        .origin = { DBL_MAX, 0.0, 0.0 },
+        .direction = { DBL_MAX, 0.0, 0.0 }
+    };
+
+    if (CM_Line3_PointAtParameterF64(overflow_line, 1.0, &result))
+        return 1;
+
+    if (result.x != 123.0 ||
+        result.y != 456.0 ||
+        result.z != 789.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line2_ClosestPointF32(void)
+{
+    CM_Line2F32 line =
+    {
+        .origin = { 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f }
+    };
+
+    CM_Point2F32 point = { 3.0f, 4.0f };
+    CM_Point2F32 result = { -1.0f, -1.0f };
+
+    if (!CM_Line2_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 3.0f) > 0.0001f ||
+        fabsf(result.y - 0.0f) > 0.0001f)
+        return 1;
+
+    /* Negative projection */
+
+    point = (CM_Point2F32){ -3.0f, 4.0f };
+
+    if (!CM_Line2_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - (-3.0f)) > 0.0001f ||
+        fabsf(result.y) > 0.0001f)
+        return 1;
+
+    /* Zero direction */
+
+    CM_Line2F32 invalid_line = line;
+    invalid_line.direction = (CM_Vector2F32){ 0.0f, 0.0f };
+
+    result = (CM_Point2F32){ 10.0f, 20.0f };
+
+    if (CM_Line2_ClosestPointF32(invalid_line, point, &result))
+        return 1;
+
+    if (result.x != 10.0f || result.y != 20.0f)
+        return 1;
+
+    /* Null result */
+
+    if (CM_Line2_ClosestPointF32(line, point, NULL))
+        return 1;
+
+    /* NaN input */
+
+    point.x = NAN;
+
+    if (CM_Line2_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (result.x != 10.0f || result.y != 20.0f)
+        return 1;
+
+    /* Infinite direction */
+
+    point = (CM_Point2F32){ -3.0f, 4.0f };
+
+    invalid_line = line;
+    invalid_line.direction.x = INFINITY;
+
+    if (CM_Line2_ClosestPointF32(invalid_line, point, &result))
+        return 1;
+
+    /* Large direction components */
+
+    line.direction = (CM_Vector2F32){ FLT_MAX, FLT_MAX };
+    point = (CM_Point2F32){ 10.0f, 0.0f };
+
+    if (!CM_Line2_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 5.0f) > 0.001f ||
+        fabsf(result.y - 5.0f) > 0.001f)
+        return 1;
+
+    /* Very small direction components */
+
+    line.direction = (CM_Vector2F32){ FLT_TRUE_MIN, 0.0f };
+    point = (CM_Point2F32){ 3.0f, 4.0f };
+
+    if (!CM_Line2_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 3.0f) > 0.001f ||
+        fabsf(result.y) > 0.001f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line2_ClosestPointF64(void)
+{
+    CM_Line2F64 line =
+    {
+        .origin = { 0.0, 0.0 },
+        .direction = { 1.0, 0.0 }
+    };
+
+    CM_Point2F64 point = { 3.0, 4.0 };
+    CM_Point2F64 result = { -1.0, -1.0 };
+
+    if (!CM_Line2_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - 3.0) > 0.0000000001 ||
+        fabs(result.y) > 0.0000000001)
+        return 1;
+
+    /* Negative projection */
+
+    point = (CM_Point2F64){ -3.0, 4.0 };
+
+    if (!CM_Line2_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - (-3.0)) > 0.0000000001 ||
+        fabs(result.y) > 0.0000000001)
+        return 1;
+
+    /* Zero direction */
+
+    CM_Line2F64 invalid_line = line;
+    invalid_line.direction = (CM_Vector2F64){ 0.0, 0.0 };
+
+    result = (CM_Point2F64){ 10.0, 20.0 };
+
+    if (CM_Line2_ClosestPointF64(invalid_line, point, &result))
+        return 1;
+
+    if (result.x != 10.0 || result.y != 20.0)
+        return 1;
+
+    /* Null output */
+
+    if (CM_Line2_ClosestPointF64(line, point, NULL))
+        return 1;
+
+    /* NaN input */
+
+    point.x = NAN;
+
+    if (CM_Line2_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (result.x != 10.0 || result.y != 20.0)
+        return 1;
+
+    /* Infinite direction */
+
+    point = (CM_Point2F64){ -3.0, 4.0 };
+    invalid_line = line;
+    invalid_line.direction.x = INFINITY;
+
+    if (CM_Line2_ClosestPointF64(invalid_line, point, &result))
+        return 1;
+
+    /* Large direction */
+
+    line.direction = (CM_Vector2F64){ DBL_MAX, DBL_MAX };
+    point = (CM_Point2F64){ 10.0, 0.0 };
+
+    if (!CM_Line2_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - 5.0) > 0.0000000001 ||
+        fabs(result.y - 5.0) > 0.0000000001)
+        return 1;
+
+    /* Very small direction */
+
+    line.direction = (CM_Vector2F64){ DBL_TRUE_MIN, 0.0 };
+    point = (CM_Point2F64){ 3.0, 4.0 };
+
+    if (!CM_Line2_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - 3.0) > 0.0000000001 ||
+        fabs(result.y) > 0.0000000001)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line3_ClosestPointF32(void)
+{
+    CM_Line3F32 line =
+    {
+        .origin = { 0.0f, 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f, 0.0f }
+    };
+
+    CM_Point3F32 point = { 3.0f, 4.0f, 5.0f };
+    CM_Point3F32 result = { -1.0f, -1.0f, -1.0f };
+
+    if (!CM_Line3_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 3.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z) > 0.0001f)
+        return 1;
+
+    /* Negative projection */
+
+    point = (CM_Point3F32){ -3.0f, 4.0f, 5.0f };
+
+    if (!CM_Line3_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - (-3.0f)) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z) > 0.0001f)
+        return 1;
+
+    /* Zero direction */
+
+    CM_Line3F32 invalid_line = line;
+    invalid_line.direction = (CM_Vector3F32){ 0.0f, 0.0f, 0.0f };
+
+    result = (CM_Point3F32){ 10.0f, 20.0f, 30.0f };
+
+    if (CM_Line3_ClosestPointF32(invalid_line, point, &result))
+        return 1;
+
+    if (result.x != 10.0f ||
+        result.y != 20.0f ||
+        result.z != 30.0f)
+        return 1;
+
+    /* Null output */
+
+    if (CM_Line3_ClosestPointF32(line, point, NULL))
+        return 1;
+
+    /* NaN input */
+
+    point.x = NAN;
+
+    if (CM_Line3_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (result.x != 10.0f ||
+        result.y != 20.0f ||
+        result.z != 30.0f)
+        return 1;
+
+    /* Infinite direction */
+
+    point = (CM_Point3F32){ -3.0f, 4.0f, 5.0f };
+    invalid_line = line;
+    invalid_line.direction.z = INFINITY;
+
+    if (CM_Line3_ClosestPointF32(invalid_line, point, &result))
+        return 1;
+
+    /* Large direction */
+
+    line.direction = (CM_Vector3F32){ FLT_MAX, FLT_MAX, FLT_MAX };
+    point = (CM_Point3F32){ 9.0f, 0.0f, 0.0f };
+
+    if (!CM_Line3_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 3.0f) > 0.001f ||
+        fabsf(result.y - 3.0f) > 0.001f ||
+        fabsf(result.z - 3.0f) > 0.001f)
+        return 1;
+
+    /* Very small direction */
+
+    line.direction = (CM_Vector3F32){ FLT_TRUE_MIN, 0.0f, 0.0f };
+    point = (CM_Point3F32){ 3.0f, 4.0f, 5.0f };
+
+    if (!CM_Line3_ClosestPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 3.0f) > 0.001f ||
+        fabsf(result.y) > 0.001f ||
+        fabsf(result.z) > 0.001f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line2_DistanceToPointF32(void)
+{
+    CM_Line2F32 line =
+    {
+        .origin = { 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f }
+    };
+
+    CM_Point2F32 point = { 3.0f, 4.0f };
+    CM_Float32 result = -1.0f;
+
+    /* Basic Distance */
+
+    if (!CM_Line2_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result - 4.0f) > 0.0001f)
+        return 1;
+
+    /* Negative Projection */
+
+    point = (CM_Point2F32){ -3.0f, 4.0f };
+
+    if (!CM_Line2_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result - 4.0f) > 0.0001f)
+        return 1;
+
+    /* Zero Direction */
+
+    CM_Line2F32 invalid_line = line;
+    invalid_line.direction = (CM_Vector2F32){ 0.0f, 0.0f };
+
+    result = -1.0f;
+
+    if (CM_Line2_DistanceToPointF32(invalid_line, point, &result))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    /* Null Output */
+
+    if (CM_Line2_DistanceToPointF32(line, point, NULL))
+        return 1;
+
+    /* NaN Input */
+
+    point.x = NAN;
+
+    if (CM_Line2_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    /* Infinite Input */
+
+    point = (CM_Point2F32){ INFINITY, 4.0f };
+
+    if (CM_Line2_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line3_ClosestPointF64(void)
+{
+    CM_Line3F64 line =
+    {
+        .origin = { 0.0, 0.0, 0.0 },
+        .direction = { 1.0, 0.0, 0.0 }
+    };
+
+    CM_Point3F64 point = { 3.0, 4.0, 5.0 };
+    CM_Point3F64 result = { -1.0, -1.0, -1.0 };
+
+    if (!CM_Line3_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - 3.0) > 0.0000000001 ||
+        fabs(result.y) > 0.0000000001 ||
+        fabs(result.z) > 0.0000000001)
+        return 1;
+
+    /* Negative projection */
+
+    point = (CM_Point3F64){ -3.0, 4.0, 5.0 };
+
+    if (!CM_Line3_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - (-3.0)) > 0.0000000001 ||
+        fabs(result.y) > 0.0000000001 ||
+        fabs(result.z) > 0.0000000001)
+        return 1;
+
+    /* Zero direction */
+
+    CM_Line3F64 invalid_line = line;
+    invalid_line.direction = (CM_Vector3F64){ 0.0, 0.0, 0.0 };
+
+    result = (CM_Point3F64){ 10.0, 20.0, 30.0 };
+
+    if (CM_Line3_ClosestPointF64(invalid_line, point, &result))
+        return 1;
+
+    if (result.x != 10.0 ||
+        result.y != 20.0 ||
+        result.z != 30.0)
+        return 1;
+
+    /* Null output */
+
+    if (CM_Line3_ClosestPointF64(line, point, NULL))
+        return 1;
+
+    /* NaN input */
+
+    point.x = NAN;
+
+    if (CM_Line3_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (result.x != 10.0 ||
+        result.y != 20.0 ||
+        result.z != 30.0)
+        return 1;
+
+    /* Infinite direction */
+
+    point = (CM_Point3F64){ -3.0, 4.0, 5.0 };
+    invalid_line = line;
+    invalid_line.direction.z = INFINITY;
+
+    if (CM_Line3_ClosestPointF64(invalid_line, point, &result))
+        return 1;
+
+    /* Large direction */
+
+    line.direction = (CM_Vector3F64){ DBL_MAX, DBL_MAX, DBL_MAX };
+    point = (CM_Point3F64){ 9.0, 0.0, 0.0 };
+
+    if (!CM_Line3_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - 3.0) > 0.0000000001 ||
+        fabs(result.y - 3.0) > 0.0000000001 ||
+        fabs(result.z - 3.0) > 0.0000000001)
+        return 1;
+
+    /* Very small direction */
+
+    line.direction = (CM_Vector3F64){ DBL_TRUE_MIN, 0.0, 0.0 };
+    point = (CM_Point3F64){ 3.0, 4.0, 5.0 };
+
+    if (!CM_Line3_ClosestPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result.x - 3.0) > 0.0000000001 ||
+        fabs(result.y) > 0.0000000001 ||
+        fabs(result.z) > 0.0000000001)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line2_DistanceToPointF64(void)
+{
+    CM_Line2F64 line =
+    {
+        .origin = { 0.0, 0.0 },
+        .direction = { 1.0, 0.0 }
+    };
+
+    CM_Point2F64 point = { 3.0, 4.0 };
+    CM_Float64 result = -1.0;
+
+    /* Basic Distance */
+    if (!CM_Line2_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result - 4.0) > 0.0000000001)
+        return 1;
+
+    /* Negative Projection */
+    point = (CM_Point2F64){ -3.0, 4.0 };
+
+    if (!CM_Line2_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result - 4.0) > 0.0000000001)
+        return 1;
+
+    /* Zero Direction */
+    CM_Line2F64 invalid_line = line;
+    invalid_line.direction = (CM_Vector2F64){ 0.0, 0.0 };
+
+    result = -1.0;
+
+    if (CM_Line2_DistanceToPointF64(invalid_line, point, &result))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    /* Null Output */
+    if (CM_Line2_DistanceToPointF64(line, point, NULL))
+        return 1;
+
+    /* NaN Input */
+    point.x = NAN;
+
+    if (CM_Line2_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    /* Infinite Input */
+    point = (CM_Point2F64){ INFINITY, 4.0 };
+
+    if (CM_Line2_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line3_DistanceToPointF32(void)
+{
+    CM_Line3F32 line =
+    {
+        .origin = { 0.0f, 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f, 0.0f }
+    };
+
+    CM_Point3F32 point = { 3.0f, 4.0f, 5.0f };
+    CM_Float32 result = -1.0f;
+
+    /* Basic Distance */
+    if (!CM_Line3_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result - sqrtf(41.0f)) > 0.0001f)
+        return 1;
+
+    /* Negative Projection */
+    point = (CM_Point3F32){ -3.0f, 4.0f, 5.0f };
+
+    if (!CM_Line3_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (fabsf(result - sqrtf(41.0f)) > 0.0001f)
+        return 1;
+
+    /* Zero Direction */
+    CM_Line3F32 invalid_line = line;
+    invalid_line.direction = (CM_Vector3F32){ 0.0f, 0.0f, 0.0f };
+
+    result = -1.0f;
+
+    if (CM_Line3_DistanceToPointF32(invalid_line, point, &result))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    /* Null Output */
+    if (CM_Line3_DistanceToPointF32(line, point, NULL))
+        return 1;
+
+    /* NaN Input */
+    point.x = NAN;
+
+    if (CM_Line3_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    /* Infinite Input */
+    point = (CM_Point3F32){ INFINITY, 4.0f, 5.0f };
+
+    if (CM_Line3_DistanceToPointF32(line, point, &result))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Line3_DistanceToPointF64(void)
+{
+    CM_Line3F64 line =
+    {
+        .origin = { 0.0, 0.0, 0.0 },
+        .direction = { 1.0, 0.0, 0.0 }
+    };
+
+    CM_Point3F64 point = { 3.0, 4.0, 5.0 };
+    CM_Float64 result = -1.0;
+
+    /* Basic Distance */
+    if (!CM_Line3_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result - sqrt(41.0)) > 0.0000000001)
+        return 1;
+
+    /* Negative Projection */
+    point = (CM_Point3F64){ -3.0, 4.0, 5.0 };
+
+    if (!CM_Line3_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (fabs(result - sqrt(41.0)) > 0.0000000001)
+        return 1;
+
+    /* Zero Direction */
+    CM_Line3F64 invalid_line = line;
+    invalid_line.direction = (CM_Vector3F64){ 0.0, 0.0, 0.0 };
+
+    result = -1.0;
+
+    if (CM_Line3_DistanceToPointF64(invalid_line, point, &result))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    /* Null Output */
+    if (CM_Line3_DistanceToPointF64(line, point, NULL))
+        return 1;
+
+    /* NaN Input */
+    point.x = NAN;
+
+    if (CM_Line3_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    /* Infinite Input */
+    point = (CM_Point3F64){ INFINITY, 4.0, 5.0 };
+
+    if (CM_Line3_DistanceToPointF64(line, point, &result))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    return 0;
+}
 
 int main(void)
 {
@@ -136,6 +1176,21 @@ int main(void)
     };
 
     assert(obb.orientation.w == 1.0f);
+
+    assert(CM_Test_Line2_PointAtParameterF32() == 0);
+    assert(CM_Test_Line2_PointAtParameterF64() == 0);
+    assert(CM_Test_Line3_PointAtParameterF32() == 0);
+    assert(CM_Test_Line3_PointAtParameterF64() == 0);
+
+    assert(CM_Test_Line2_ClosestPointF32() == 0);
+    assert(CM_Test_Line2_ClosestPointF64() == 0);
+    assert(CM_Test_Line3_ClosestPointF32() == 0);
+    assert(CM_Test_Line3_ClosestPointF64() == 0);
+
+    assert(CM_Test_Line2_DistanceToPointF32() == 0);
+    assert(CM_Test_Line2_DistanceToPointF64() == 0);
+    assert(CM_Test_Line3_DistanceToPointF32() == 0);
+    assert(CM_Test_Line3_DistanceToPointF64() == 0);
 
     return 0;
 }
