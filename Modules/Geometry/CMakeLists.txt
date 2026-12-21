@@ -2,6 +2,7 @@
 add_library(CosmoMathGeometry STATIC
 
     Source/Point.c
+    Source/Line.c
 
 )
 
