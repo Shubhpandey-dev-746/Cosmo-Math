@@ -1044,6 +1044,630 @@ static int CM_Test_Line3_DistanceToPointF64(void)
     return 0;
 }
 
+static int CM_Test_Ray2_PointAtParameterF32(void)
+{
+    CM_Ray2F32 ray = {
+        .origin = { 2.0f, 3.0f },
+        .direction = { 4.0f, 2.0f }
+    };
+
+    CM_Point2F32 result = { 0.0f, 0.0f };
+
+    /* Normal positive parameter */
+
+    assert(CM_Ray2_PointAtParameterF32(ray, 2.0f, &result));
+    assert(fabsf(result.x - 10.0f) < 0.0001f);
+    assert(fabsf(result.y - 7.0f) < 0.0001f);
+
+    /* Zero parameter */
+
+    assert(CM_Ray2_PointAtParameterF32(ray, 0.0f, &result));
+    assert(fabsf(result.x - 2.0f) < 0.0001f);
+    assert(fabsf(result.y - 3.0f) < 0.0001f);
+
+    /* Negative parameter */
+
+    result = (CM_Point2F32){ 99.0f, 99.0f };
+
+    assert(!CM_Ray2_PointAtParameterF32(ray, -1.0f, &result));
+    assert(result.x == 99.0f);
+    assert(result.y == 99.0f);
+
+    /* Zero direction */
+
+    CM_Ray2F32 zero_ray = {
+        .origin = { 1.0f, 2.0f },
+        .direction = { 0.0f, 0.0f }
+    };
+
+    assert(!CM_Ray2_PointAtParameterF32(zero_ray, 1.0f, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray2_PointAtParameterF32(ray, 1.0f, NULL));
+
+    /* NaN parameter */
+
+    assert(!CM_Ray2_PointAtParameterF32(ray, NAN, &result));
+
+    /* Infinite parameter */
+
+    assert(!CM_Ray2_PointAtParameterF32(ray, INFINITY, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray2_PointAtParameterF64(void)
+{
+    CM_Ray2F64 ray = {
+        .origin = { 2.0, 3.0 },
+        .direction = { 4.0, 2.0 }
+    };
+
+    CM_Point2F64 result = { 0.0, 0.0 };
+
+    /* Normal positive parameter */
+
+    assert(CM_Ray2_PointAtParameterF64(ray, 2.0, &result));
+    assert(fabs(result.x - 10.0) < 0.0000001);
+    assert(fabs(result.y - 7.0) < 0.0000001);
+
+    /* Zero parameter */
+
+    assert(CM_Ray2_PointAtParameterF64(ray, 0.0, &result));
+    assert(fabs(result.x - 2.0) < 0.0000001);
+    assert(fabs(result.y - 3.0) < 0.0000001);
+
+    /* Negative parameter */
+
+    result = (CM_Point2F64){ 99.0, 99.0 };
+
+    assert(!CM_Ray2_PointAtParameterF64(ray, -1.0, &result));
+    assert(result.x == 99.0);
+    assert(result.y == 99.0);
+
+    /* Zero direction */
+
+    CM_Ray2F64 zero_ray = {
+        .origin = { 1.0, 2.0 },
+        .direction = { 0.0, 0.0 }
+    };
+
+    assert(!CM_Ray2_PointAtParameterF64(zero_ray, 1.0, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray2_PointAtParameterF64(ray, 1.0, NULL));
+
+    /* NaN parameter */
+
+    assert(!CM_Ray2_PointAtParameterF64(ray, NAN, &result));
+
+    /* Infinite parameter */
+
+    assert(!CM_Ray2_PointAtParameterF64(ray, INFINITY, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray3_PointAtParameterF32(void)
+{
+    CM_Ray3F32 ray = {
+        .origin = { 2.0f, 3.0f, 4.0f },
+        .direction = { 4.0f, 2.0f, 3.0f }
+    };
+
+    CM_Point3F32 result = { 0.0f, 0.0f, 0.0f };
+
+    /* Normal positive parameter */
+
+    assert(CM_Ray3_PointAtParameterF32(ray, 2.0f, &result));
+    assert(fabsf(result.x - 10.0f) < 0.0001f);
+    assert(fabsf(result.y - 7.0f) < 0.0001f);
+    assert(fabsf(result.z - 10.0f) < 0.0001f);
+
+    /* Zero parameter */
+
+    assert(CM_Ray3_PointAtParameterF32(ray, 0.0f, &result));
+    assert(result.x == 2.0f);
+    assert(result.y == 3.0f);
+    assert(result.z == 4.0f);
+
+    /* Negative parameter */
+
+    result = (CM_Point3F32){ 99.0f, 99.0f, 99.0f };
+
+    assert(!CM_Ray3_PointAtParameterF32(ray, -1.0f, &result));
+    assert(result.x == 99.0f);
+    assert(result.y == 99.0f);
+    assert(result.z == 99.0f);
+
+    /* Zero direction */
+
+    CM_Ray3F32 zero_ray = {
+        .origin = { 1.0f, 2.0f, 3.0f },
+        .direction = { 0.0f, 0.0f, 0.0f }
+    };
+
+    assert(!CM_Ray3_PointAtParameterF32(zero_ray, 1.0f, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray3_PointAtParameterF32(ray, 1.0f, NULL));
+
+    /* NaN parameter */
+
+    assert(!CM_Ray3_PointAtParameterF32(ray, NAN, &result));
+
+    /* Infinite parameter */
+
+    assert(!CM_Ray3_PointAtParameterF32(ray, INFINITY, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray3_PointAtParameterF64(void)
+{
+    CM_Ray3F64 ray = {
+        .origin = { 2.0, 3.0, 4.0 },
+        .direction = { 4.0, 2.0, 3.0 }
+    };
+
+    CM_Point3F64 result = { 0.0, 0.0, 0.0 };
+
+    /* Normal positive parameter */
+
+    assert(CM_Ray3_PointAtParameterF64(ray, 2.0, &result));
+    assert(fabs(result.x - 10.0) < 0.0000001);
+    assert(fabs(result.y - 7.0) < 0.0000001);
+    assert(fabs(result.z - 10.0) < 0.0000001);
+
+    /* Zero parameter */
+
+    assert(CM_Ray3_PointAtParameterF64(ray, 0.0, &result));
+    assert(result.x == 2.0);
+    assert(result.y == 3.0);
+    assert(result.z == 4.0);
+
+    /* Negative parameter */
+
+    result = (CM_Point3F64){ 99.0, 99.0, 99.0 };
+
+    assert(!CM_Ray3_PointAtParameterF64(ray, -1.0, &result));
+    assert(result.x == 99.0);
+    assert(result.y == 99.0);
+    assert(result.z == 99.0);
+
+    /* Zero direction */
+
+    CM_Ray3F64 zero_ray = {
+        .origin = { 1.0, 2.0, 3.0 },
+        .direction = { 0.0, 0.0, 0.0 }
+    };
+
+    assert(!CM_Ray3_PointAtParameterF64(zero_ray, 1.0, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray3_PointAtParameterF64(ray, 1.0, NULL));
+
+    /* NaN parameter */
+
+    assert(!CM_Ray3_PointAtParameterF64(ray, NAN, &result));
+
+    /* Infinite parameter */
+
+    assert(!CM_Ray3_PointAtParameterF64(ray, INFINITY, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray2_ClosestPointF32(void)
+{
+    CM_Ray2F32 ray = {
+        .origin = { 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f }
+    };
+
+    CM_Point2F32 result = { 0.0f, 0.0f };
+
+    /* Point above ray */
+
+    CM_Point2F32 point = { 3.0f, 4.0f };
+
+    assert(CM_Ray2_ClosestPointF32(ray, point, &result));
+    assert(fabsf(result.x - 3.0f) < 0.0001f);
+    assert(fabsf(result.y - 0.0f) < 0.0001f);
+
+    /* Negative projection: closest point is origin */
+
+    point = (CM_Point2F32){ -3.0f, 4.0f };
+
+    assert(CM_Ray2_ClosestPointF32(ray, point, &result));
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+
+    /* Point at origin */
+
+    point = (CM_Point2F32){ 0.0f, 0.0f };
+
+    assert(CM_Ray2_ClosestPointF32(ray, point, &result));
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+
+    /* Zero direction */
+
+    CM_Ray2F32 zero_ray = {
+        .origin = { 1.0f, 2.0f },
+        .direction = { 0.0f, 0.0f }
+    };
+
+    assert(!CM_Ray2_ClosestPointF32(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray2_ClosestPointF32(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray2_ClosestPointF32(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray2_ClosestPointF32(ray, point, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray2_ClosestPointF64(void)
+{
+    CM_Ray2F64 ray = {
+        .origin = { 0.0, 0.0 },
+        .direction = { 1.0, 0.0 }
+    };
+
+    CM_Point2F64 result = { 0.0, 0.0 };
+    CM_Point2F64 point = { 3.0, 4.0 };
+
+    /* Point above ray */
+
+    assert(CM_Ray2_ClosestPointF64(ray, point, &result));
+    assert(fabs(result.x - 3.0) < 0.0000001);
+    assert(fabs(result.y - 0.0) < 0.0000001);
+
+    /* Negative projection */
+
+    point = (CM_Point2F64){ -3.0, 4.0 };
+
+    assert(CM_Ray2_ClosestPointF64(ray, point, &result));
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+
+    /* Zero direction */
+
+    CM_Ray2F64 zero_ray = {
+        .origin = { 0.0, 0.0 },
+        .direction = { 0.0, 0.0 }
+    };
+
+    assert(!CM_Ray2_ClosestPointF64(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray2_ClosestPointF64(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray2_ClosestPointF64(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray2_ClosestPointF64(ray, point, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray3_ClosestPointF32(void)
+{
+    CM_Ray3F32 ray = {
+        .origin = { 0.0f, 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f, 0.0f }
+    };
+
+    CM_Point3F32 result = { 0.0f, 0.0f, 0.0f };
+    CM_Point3F32 point = { 3.0f, 4.0f, 5.0f };
+
+    /* Point above ray */
+
+    assert(CM_Ray3_ClosestPointF32(ray, point, &result));
+    assert(fabsf(result.x - 3.0f) < 0.0001f);
+    assert(fabsf(result.y) < 0.0001f);
+    assert(fabsf(result.z) < 0.0001f);
+
+    /* Negative projection */
+
+    point = (CM_Point3F32){ -3.0f, 4.0f, 5.0f };
+
+    assert(CM_Ray3_ClosestPointF32(ray, point, &result));
+    assert(result.x == 0.0f);
+    assert(result.y == 0.0f);
+    assert(result.z == 0.0f);
+
+    /* Zero direction */
+
+    CM_Ray3F32 zero_ray = {
+        .origin = { 0.0f, 0.0f, 0.0f },
+        .direction = { 0.0f, 0.0f, 0.0f }
+    };
+
+    assert(!CM_Ray3_ClosestPointF32(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray3_ClosestPointF32(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray3_ClosestPointF32(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray3_ClosestPointF32(ray, point, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray3_ClosestPointF64(void)
+{
+    CM_Ray3F64 ray = {
+        .origin = { 0.0, 0.0, 0.0 },
+        .direction = { 1.0, 0.0, 0.0 }
+    };
+
+    CM_Point3F64 result = { 0.0, 0.0, 0.0 };
+    CM_Point3F64 point = { 3.0, 4.0, 5.0 };
+
+    /* Point above ray */
+
+    assert(CM_Ray3_ClosestPointF64(ray, point, &result));
+    assert(fabs(result.x - 3.0) < 0.0000001);
+    assert(fabs(result.y) < 0.0000001);
+    assert(fabs(result.z) < 0.0000001);
+
+    /* Negative projection */
+
+    point = (CM_Point3F64){ -3.0, 4.0, 5.0 };
+
+    assert(CM_Ray3_ClosestPointF64(ray, point, &result));
+    assert(result.x == 0.0);
+    assert(result.y == 0.0);
+    assert(result.z == 0.0);
+
+    /* Zero direction */
+
+    CM_Ray3F64 zero_ray = {
+        .origin = { 0.0, 0.0, 0.0 },
+        .direction = { 0.0, 0.0, 0.0 }
+    };
+
+    assert(!CM_Ray3_ClosestPointF64(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray3_ClosestPointF64(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray3_ClosestPointF64(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray3_ClosestPointF64(ray, point, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray2_DistanceToPointF32(void)
+{
+    CM_Ray2F32 ray = {
+        .origin = { 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f }
+    };
+
+    CM_Float32 result = 0.0f;
+
+    /* Point above ray: distance = 4 */
+
+    CM_Point2F32 point = { 3.0f, 4.0f };
+
+    assert(CM_Ray2_DistanceToPointF32(ray, point, &result));
+    assert(fabsf(result - 4.0f) < 0.0001f);
+
+    /* Negative projection: closest point is origin */
+
+    point = (CM_Point2F32){ -3.0f, 4.0f };
+
+    assert(CM_Ray2_DistanceToPointF32(ray, point, &result));
+    assert(fabsf(result - 5.0f) < 0.0001f);
+
+    /* Zero direction */
+
+    CM_Ray2F32 zero_ray = {
+        .origin = { 0.0f, 0.0f },
+        .direction = { 0.0f, 0.0f }
+    };
+
+    assert(!CM_Ray2_DistanceToPointF32(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray2_DistanceToPointF32(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray2_DistanceToPointF32(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray2_DistanceToPointF32(ray, point, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray2_DistanceToPointF64(void)
+{
+    CM_Ray2F64 ray = {
+        .origin = { 0.0, 0.0 },
+        .direction = { 1.0, 0.0 }
+    };
+
+    CM_Float64 result = 0.0;
+    CM_Point2F64 point = { 3.0, 4.0 };
+
+    /* Point above ray: distance = 4 */
+
+    assert(CM_Ray2_DistanceToPointF64(ray, point, &result));
+    assert(fabs(result - 4.0) < 0.0000001);
+
+    /* Negative projection: closest point is origin */
+
+    point = (CM_Point2F64){ -3.0, 4.0 };
+
+    assert(CM_Ray2_DistanceToPointF64(ray, point, &result));
+    assert(fabs(result - 5.0) < 0.0000001);
+
+    /* Zero direction */
+
+    CM_Ray2F64 zero_ray = {
+        .origin = { 0.0, 0.0 },
+        .direction = { 0.0, 0.0 }
+    };
+
+    assert(!CM_Ray2_DistanceToPointF64(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray2_DistanceToPointF64(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray2_DistanceToPointF64(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray2_DistanceToPointF64(ray, point, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray3_DistanceToPointF32(void)
+{
+    CM_Ray3F32 ray = {
+        .origin = { 0.0f, 0.0f, 0.0f },
+        .direction = { 1.0f, 0.0f, 0.0f }
+    };
+
+    CM_Float32 result = 0.0f;
+    CM_Point3F32 point = { 3.0f, 4.0f, 5.0f };
+
+    /* Distance = sqrt(4^2 + 5^2) = sqrt(41) */
+
+    assert(CM_Ray3_DistanceToPointF32(ray, point, &result));
+    assert(fabsf(result - sqrtf(41.0f)) < 0.0001f);
+
+    /* Negative projection: closest point is origin */
+
+    point = (CM_Point3F32){ -3.0f, 4.0f, 5.0f };
+
+    assert(CM_Ray3_DistanceToPointF32(ray, point, &result));
+    assert(fabsf(result - sqrtf(50.0f)) < 0.0001f);
+
+    /* Zero direction */
+
+    CM_Ray3F32 zero_ray = {
+        .origin = { 0.0f, 0.0f, 0.0f },
+        .direction = { 0.0f, 0.0f, 0.0f }
+    };
+
+    assert(!CM_Ray3_DistanceToPointF32(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray3_DistanceToPointF32(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray3_DistanceToPointF32(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray3_DistanceToPointF32(ray, point, &result));
+
+    return 0;
+}
+
+static int CM_Test_Ray3_DistanceToPointF64(void)
+{
+    CM_Ray3F64 ray = {
+        .origin = { 0.0, 0.0, 0.0 },
+        .direction = { 1.0, 0.0, 0.0 }
+    };
+
+    CM_Float64 result = 0.0;
+    CM_Point3F64 point = { 3.0, 4.0, 5.0 };
+
+    /* Distance = sqrt(41) */
+
+    assert(CM_Ray3_DistanceToPointF64(ray, point, &result));
+    assert(fabs(result - sqrt(41.0)) < 0.0000001);
+
+    /* Negative projection: closest point is origin */
+
+    point = (CM_Point3F64){ -3.0, 4.0, 5.0 };
+
+    assert(CM_Ray3_DistanceToPointF64(ray, point, &result));
+    assert(fabs(result - sqrt(50.0)) < 0.0000001);
+
+    /* Zero direction */
+
+    CM_Ray3F64 zero_ray = {
+        .origin = { 0.0, 0.0, 0.0 },
+        .direction = { 0.0, 0.0, 0.0 }
+    };
+
+    assert(!CM_Ray3_DistanceToPointF64(zero_ray, point, &result));
+
+    /* NULL result */
+
+    assert(!CM_Ray3_DistanceToPointF64(ray, point, NULL));
+
+    /* NaN input */
+
+    point.x = NAN;
+    assert(!CM_Ray3_DistanceToPointF64(ray, point, &result));
+
+    /* Infinite input */
+
+    point.x = INFINITY;
+    assert(!CM_Ray3_DistanceToPointF64(ray, point, &result));
+
+    return 0;
+}
+
 int main(void)
 {
     /* Point */
@@ -1191,6 +1815,21 @@ int main(void)
     assert(CM_Test_Line2_DistanceToPointF64() == 0);
     assert(CM_Test_Line3_DistanceToPointF32() == 0);
     assert(CM_Test_Line3_DistanceToPointF64() == 0);
+
+    assert(CM_Test_Ray2_PointAtParameterF32() == 0);
+    assert(CM_Test_Ray2_PointAtParameterF64() == 0);
+    assert(CM_Test_Ray3_PointAtParameterF32() == 0);
+    assert(CM_Test_Ray3_PointAtParameterF64() == 0);
+
+    assert(CM_Test_Ray2_ClosestPointF32() == 0);
+    assert(CM_Test_Ray2_ClosestPointF64() == 0);
+    assert(CM_Test_Ray3_ClosestPointF32() == 0);
+    assert(CM_Test_Ray3_ClosestPointF64() == 0);
+
+    assert(CM_Test_Ray2_DistanceToPointF32() == 0);
+    assert(CM_Test_Ray2_DistanceToPointF64() == 0);
+    assert(CM_Test_Ray3_DistanceToPointF32() == 0);
+    assert(CM_Test_Ray3_DistanceToPointF64() == 0);
 
     return 0;
 }
