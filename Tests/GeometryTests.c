@@ -1668,6 +1668,1485 @@ static int CM_Test_Ray3_DistanceToPointF64(void)
     return 0;
 }
 
+static int CM_Test_Sphere_VolumeF32(void)
+{
+    CM_SphereF32 sphere = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .radius = 3.0f
+    };
+
+    CM_Float32 result = -1.0f;
+
+    /* Normal Volume */
+
+    if (!CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    if (fabsf(result - 113.0973355f) > 0.001f)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0f;
+
+    if (!CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    if (result != 0.0f)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0f;
+    result = 123.0f;
+
+    if (CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    if (result != 123.0f)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0f;
+
+    if (CM_Sphere_VolumeF32(sphere, NULL))
+        return 1;
+
+    /* NaN Radius */
+
+    sphere.radius = NAN;
+
+    if (CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    /* Infinite Radius */
+
+    sphere.radius = INFINITY;
+
+    if (CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    /* NaN Center */
+
+    sphere.radius = 3.0f;
+    sphere.center.x = NAN;
+
+    if (CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    /* Infinite Center */
+
+    sphere.center.x = INFINITY;
+
+    if (CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    /* Near Maximum Valid Radius */
+
+    sphere.center.x = 0.0f;
+    sphere.center.y = 0.0f;
+    sphere.center.z = 0.0f;
+
+    sphere.radius = (CM_Float32)(
+        cbrt(
+            (CM_Float64)FLT_MAX /
+            ((4.0 / 3.0) * 3.14159265358979323846)
+        ) * 0.99
+    );
+
+    if (!CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    if (!isfinite(result) || result <= 0.0f)
+        return 1;
+
+    /* Very Small Radius */
+
+    sphere.radius = FLT_MIN;
+
+    if (!CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    if (result < 0.0f)
+        return 1;
+
+    /* Output Must Remain Unchanged On Failure */
+
+    sphere.center.x = 0.0f;
+    sphere.radius = -1.0f;
+    result = 456.0f;
+
+    if (CM_Sphere_VolumeF32(sphere, &result))
+        return 1;
+
+    if (result != 456.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_VolumeF64(void)
+{
+    CM_SphereF64 sphere = {
+        .center = { 0.0, 0.0, 0.0 },
+        .radius = 3.0
+    };
+
+    CM_Float64 result = -1.0;
+
+    /* Normal Volume */
+
+    if (!CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    if (fabs(result - 113.09733552923255) > 0.000001)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0;
+
+    if (!CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    if (result != 0.0)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0;
+    result = 123.0;
+
+    if (CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    if (result != 123.0)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0;
+
+    if (CM_Sphere_VolumeF64(sphere, NULL))
+        return 1;
+
+    /* NaN Radius */
+
+    sphere.radius = NAN;
+
+    if (CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    /* Infinite Radius */
+
+    sphere.radius = INFINITY;
+
+    if (CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    /* NaN Center */
+
+    sphere.radius = 3.0;
+    sphere.center.x = NAN;
+
+    if (CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    /* Infinite Center */
+
+    sphere.center.x = INFINITY;
+
+    if (CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    /* Near Maximum Valid Radius */
+
+    sphere.center.x = 0.0;
+    sphere.center.y = 0.0;
+    sphere.center.z = 0.0;
+
+    sphere.radius = cbrt(
+        DBL_MAX /
+        ((4.0 / 3.0) * 3.14159265358979323846)
+    ) * 0.99;
+
+    if (!CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    if (!isfinite(result) || result <= 0.0)
+        return 1;
+
+    /* Very Small Radius */
+
+    sphere.radius = DBL_MIN;
+
+    if (!CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    if (result < 0.0)
+        return 1;
+
+    /* Overflow */
+
+    sphere.center.x = 0.0;
+    sphere.radius = DBL_MAX;
+    result = 456.0;
+
+    if (CM_Sphere_VolumeF64(sphere, &result))
+        return 1;
+
+    if (result != 456.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_SurfaceAreaF32(void)
+{
+    CM_SphereF32 sphere = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .radius = 3.0f
+    };
+
+    CM_Float32 result = -1.0f;
+
+    /* Normal Surface Area */
+
+    if (!CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    if (fabsf(result - 113.0973355f) > 0.001f)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0f;
+
+    if (!CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    if (result != 0.0f)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0f;
+    result = 123.0f;
+
+    if (CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    if (result != 123.0f)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0f;
+
+    if (CM_Sphere_SurfaceAreaF32(sphere, NULL))
+        return 1;
+
+    /* NaN Radius */
+
+    sphere.radius = NAN;
+
+    if (CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    /* Infinite Radius */
+
+    sphere.radius = INFINITY;
+
+    if (CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    /* NaN Center */
+
+    sphere.radius = 3.0f;
+    sphere.center.x = NAN;
+
+    if (CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    /* Infinite Center */
+
+    sphere.center.x = INFINITY;
+
+    if (CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    /* Near Maximum Valid Radius */
+
+    sphere.center.x = 0.0f;
+    sphere.center.y = 0.0f;
+    sphere.center.z = 0.0f;
+
+    sphere.radius = (CM_Float32)(
+        sqrt(
+            (CM_Float64)FLT_MAX /
+            (4.0 * 3.14159265358979323846)
+        ) * 0.99
+    );
+
+    if (!CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    if (!isfinite(result) || result <= 0.0f)
+        return 1;
+
+    /* Very Small Radius */
+
+    sphere.radius = FLT_MIN;
+
+    if (!CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    if (result < 0.0f)
+        return 1;
+
+    /* Overflow */
+
+    sphere.center.x = 0.0f;
+    sphere.radius = FLT_MAX;
+    result = 456.0f;
+
+    if (CM_Sphere_SurfaceAreaF32(sphere, &result))
+        return 1;
+
+    if (result != 456.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_SurfaceAreaF64(void)
+{
+    CM_SphereF64 sphere = {
+        .center = { 0.0, 0.0, 0.0 },
+        .radius = 3.0
+    };
+
+    CM_Float64 result = -1.0;
+
+    /* Normal Surface Area */
+
+    if (!CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    if (fabs(result - 113.09733552923255) > 0.000001)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0;
+
+    if (!CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    if (result != 0.0)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0;
+    result = 123.0;
+
+    if (CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    if (result != 123.0)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0;
+
+    if (CM_Sphere_SurfaceAreaF64(sphere, NULL))
+        return 1;
+
+    /* NaN Radius */
+
+    sphere.radius = NAN;
+
+    if (CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    /* Infinite Radius */
+
+    sphere.radius = INFINITY;
+
+    if (CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    /* NaN Center */
+
+    sphere.radius = 3.0;
+    sphere.center.x = NAN;
+
+    if (CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    /* Infinite Center */
+
+    sphere.center.x = INFINITY;
+
+    if (CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    /* Near Maximum Valid Radius */
+
+    sphere.center.x = 0.0;
+    sphere.center.y = 0.0;
+    sphere.center.z = 0.0;
+
+    sphere.radius = sqrt(
+        DBL_MAX /
+        (4.0 * 3.14159265358979323846)
+    ) * 0.99;
+
+    if (!CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    if (!isfinite(result) || result <= 0.0)
+        return 1;
+
+    /* Very Small Radius */
+
+    sphere.radius = DBL_MIN;
+
+    if (!CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    if (result < 0.0)
+        return 1;
+
+    /* Overflow */
+
+    sphere.center.x = 0.0;
+    sphere.radius = DBL_MAX;
+    result = 456.0;
+
+    if (CM_Sphere_SurfaceAreaF64(sphere, &result))
+        return 1;
+
+    if (result != 456.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_ContainsPointF32(void)
+{
+    CM_SphereF32 sphere = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .radius = 3.0f
+    };
+
+    CM_Point3F32 point = { 0.0f, 0.0f, 0.0f };
+
+    /* Point At Center */
+
+    if (!CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* Point Inside */
+
+    point.x = 1.0f;
+
+    if (!CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* Point On Surface */
+
+    point.x = 3.0f;
+
+    if (!CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* Point Outside */
+
+    point.x = 4.0f;
+
+    if (CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0f;
+
+    if (CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* NaN Radius */
+
+    sphere.radius = NAN;
+
+    if (CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* Infinite Radius */
+
+    sphere.radius = INFINITY;
+
+    if (CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* NaN Point */
+
+    sphere.radius = 3.0f;
+    point.x = NAN;
+
+    if (CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* Infinite Point */
+
+    point.x = INFINITY;
+
+    if (CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    /* NaN Center */
+
+    point.x = 0.0f;
+    sphere.center.x = NAN;
+
+    if (CM_Sphere_ContainsPointF32(sphere, point))
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_ContainsPointF64(void)
+{
+    CM_SphereF64 sphere = {
+        .center = { 0.0, 0.0, 0.0 },
+        .radius = 3.0
+    };
+
+    CM_Point3F64 point = { 0.0, 0.0, 0.0 };
+
+    /* Point At Center */
+
+    if (!CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* Point Inside */
+
+    point.x = 1.0;
+
+    if (!CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* Point On Surface */
+
+    point.x = 3.0;
+
+    if (!CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* Point Outside */
+
+    point.x = 4.0;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* NaN Radius */
+
+    sphere.radius = NAN;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* Infinite Radius */
+
+    sphere.radius = INFINITY;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* NaN Point */
+
+    sphere.radius = 3.0;
+    point.x = NAN;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* Infinite Point */
+
+    point.x = INFINITY;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* NaN Center */
+
+    point.x = 0.0;
+    sphere.center.x = NAN;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    /* Extreme Coordinate Difference */
+
+    sphere.center.x = -DBL_MAX;
+    sphere.center.y = 0.0;
+    sphere.center.z = 0.0;
+    sphere.radius = DBL_MAX;
+
+    point.x = DBL_MAX;
+    point.y = 0.0;
+    point.z = 0.0;
+
+    if (CM_Sphere_ContainsPointF64(sphere, point))
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_ClosestPointF32(void)
+{
+    CM_SphereF32 sphere = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .radius = 3.0f
+    };
+
+    CM_Point3F32 point = { 6.0f, 0.0f, 0.0f };
+    CM_Point3F32 result = { -1.0f, -1.0f, -1.0f };
+
+    /* Point Along Positive X */
+
+    if (!CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 3.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z) > 0.0001f)
+        return 1;
+
+    /* Point Along Positive Y */
+
+    point = (CM_Point3F32){ 0.0f, 4.0f, 0.0f };
+
+    if (!CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    if (fabsf(result.x) > 0.0001f ||
+        fabsf(result.y - 3.0f) > 0.0001f ||
+        fabsf(result.z) > 0.0001f)
+        return 1;
+
+    /* Point At Center: Deterministic Positive X */
+
+    point = (CM_Point3F32){ 0.0f, 0.0f, 0.0f };
+
+    if (!CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    if (fabsf(result.x - 3.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z) > 0.0001f)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0f;
+
+    if (!CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    if (result.x != 0.0f || result.y != 0.0f || result.z != 0.0f)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0f;
+    result = (CM_Point3F32){ 123.0f, 123.0f, 123.0f };
+
+    if (CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    if (result.x != 123.0f || result.y != 123.0f || result.z != 123.0f)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0f;
+
+    if (CM_Sphere_ClosestPointF32(sphere, point, NULL))
+        return 1;
+
+    /* NaN Point */
+
+    point.x = NAN;
+
+    if (CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    /* Infinite Point */
+
+    point.x = INFINITY;
+
+    if (CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    /* Extreme Coordinate Overflow */
+
+    sphere.center.x = FLT_MAX;
+    sphere.center.y = 0.0f;
+    sphere.center.z = 0.0f;
+    sphere.radius = FLT_MAX;
+
+    point = sphere.center;
+
+    result.x = 123.0f;
+    result.y = 456.0f;
+    result.z = 789.0f;
+
+    if (CM_Sphere_ClosestPointF32(sphere, point, &result))
+        return 1;
+
+    if (result.x != 123.0f ||
+        result.y != 456.0f ||
+        result.z != 789.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_ClosestPointF64(void)
+{
+    CM_SphereF64 sphere = {
+        .center = { 0.0, 0.0, 0.0 },
+        .radius = 3.0
+    };
+
+    CM_Point3F64 point = { 6.0, 0.0, 0.0 };
+    CM_Point3F64 result = { -1.0, -1.0, -1.0 };
+
+    /* Point Along Positive X */
+
+    if (!CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    if (fabs(result.x - 3.0) > 0.000001 ||
+        fabs(result.y) > 0.000001 ||
+        fabs(result.z) > 0.000001)
+        return 1;
+
+    /* Point Along Positive Y */
+
+    point = (CM_Point3F64){ 0.0, 4.0, 0.0 };
+
+    if (!CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    if (fabs(result.x) > 0.000001 ||
+        fabs(result.y - 3.0) > 0.000001 ||
+        fabs(result.z) > 0.000001)
+        return 1;
+
+    /* Point At Center: Deterministic Positive X */
+
+    point = (CM_Point3F64){ 0.0, 0.0, 0.0 };
+
+    if (!CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    if (fabs(result.x - 3.0) > 0.000001 ||
+        fabs(result.y) > 0.000001 ||
+        fabs(result.z) > 0.000001)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0;
+
+    if (!CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    if (result.x != 0.0 || result.y != 0.0 || result.z != 0.0)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0;
+    result = (CM_Point3F64){ 123.0, 123.0, 123.0 };
+
+    if (CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    if (result.x != 123.0 || result.y != 123.0 || result.z != 123.0)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0;
+
+    if (CM_Sphere_ClosestPointF64(sphere, point, NULL))
+        return 1;
+
+    /* NaN Point */
+
+    point.x = NAN;
+
+    if (CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    /* Infinite Point */
+
+    point.x = INFINITY;
+
+    if (CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    /* Extreme Coordinate Overflow */
+
+    sphere.center.x = DBL_MAX;
+    sphere.center.y = 0.0;
+    sphere.center.z = 0.0;
+    sphere.radius = DBL_MAX;
+
+    point = sphere.center;
+
+    result.x = 123.0;
+    result.y = 456.0;
+    result.z = 789.0;
+
+    if (CM_Sphere_ClosestPointF64(sphere, point, &result))
+        return 1;
+
+    if (result.x != 123.0 ||
+        result.y != 456.0 ||
+        result.z != 789.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_DistanceToPointF32(void)
+{
+    CM_SphereF32 sphere = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .radius = 3.0f
+    };
+
+    CM_Point3F32 point = { 6.0f, 0.0f, 0.0f };
+    CM_Float32 result = -1.0f;
+
+    /* Point Outside: Distance = 3 */
+
+    if (!CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    if (fabsf(result - 3.0f) > 0.0001f)
+        return 1;
+
+    /* Point On Surface: Distance = 0 */
+
+    point.x = 3.0f;
+
+    if (!CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    if (result != 0.0f)
+        return 1;
+
+    /* Point Inside: Distance = 0 */
+
+    point.x = 1.0f;
+
+    if (!CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    if (result != 0.0f)
+        return 1;
+
+    /* Point At Center: Distance = 0 */
+
+    point.x = 0.0f;
+
+    if (!CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    if (result != 0.0f)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0f;
+    point.x = 4.0f;
+
+    if (!CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    if (fabsf(result - 4.0f) > 0.0001f)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0f;
+    result = 123.0f;
+
+    if (CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    if (result != 123.0f)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0f;
+
+    if (CM_Sphere_DistanceToPointF32(sphere, point, NULL))
+        return 1;
+
+    /* NaN Point */
+
+    point.x = NAN;
+
+    if (CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    /* Infinite Point */
+
+    point.x = INFINITY;
+
+    if (CM_Sphere_DistanceToPointF32(sphere, point, &result))
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_DistanceToPointF64(void)
+{
+    CM_SphereF64 sphere = {
+        .center = { 0.0, 0.0, 0.0 },
+        .radius = 3.0
+    };
+
+    CM_Point3F64 point = { 6.0, 0.0, 0.0 };
+    CM_Float64 result = -1.0;
+
+    /* Point Outside: Distance = 3 */
+
+    if (!CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    if (fabs(result - 3.0) > 0.000001)
+        return 1;
+
+    /* Point On Surface: Distance = 0 */
+
+    point.x = 3.0;
+
+    if (!CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    if (result != 0.0)
+        return 1;
+
+    /* Point Inside: Distance = 0 */
+
+    point.x = 1.0;
+
+    if (!CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    if (result != 0.0)
+        return 1;
+
+    /* Point At Center: Distance = 0 */
+
+    point.x = 0.0;
+
+    if (!CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    if (result != 0.0)
+        return 1;
+
+    /* Zero Radius */
+
+    sphere.radius = 0.0;
+    point.x = 4.0;
+
+    if (!CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    if (fabs(result - 4.0) > 0.000001)
+        return 1;
+
+    /* Negative Radius */
+
+    sphere.radius = -1.0;
+    result = 123.0;
+
+    if (CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    if (result != 123.0)
+        return 1;
+
+    /* NULL Result */
+
+    sphere.radius = 3.0;
+
+    if (CM_Sphere_DistanceToPointF64(sphere, point, NULL))
+        return 1;
+
+    /* NaN Point */
+
+    point.x = NAN;
+
+    if (CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    /* Infinite Point */
+
+    point.x = INFINITY;
+
+    if (CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    /* Extreme Coordinate Difference */
+
+    sphere.center.x = -DBL_MAX;
+    sphere.center.y = 0.0;
+    sphere.center.z = 0.0;
+    sphere.radius = 1.0;
+
+    point.x = DBL_MAX;
+    point.y = 0.0;
+    point.z = 0.0;
+
+    result = 789.0;
+
+    if (CM_Sphere_DistanceToPointF64(sphere, point, &result))
+        return 1;
+
+    if (result != 789.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_ContainsSphereF32(void)
+{
+    CM_SphereF32 sphere = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .radius = 5.0f
+    };
+
+    CM_SphereF32 other = {
+        .center = { 1.0f, 0.0f, 0.0f },
+        .radius = 2.0f
+    };
+
+    /* Fully Inside */
+
+    if (!CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* Exactly Touching Internally */
+
+    other.center.x = 3.0f;
+    other.radius = 2.0f;
+
+    if (!CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* Outside */
+
+    other.center.x = 4.0f;
+    other.radius = 2.0f;
+
+    if (CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* Equal Spheres */
+
+    other.center.x = 0.0f;
+    other.radius = 5.0f;
+
+    if (!CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* Larger Other Sphere */
+
+    other.radius = 6.0f;
+
+    if (CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* Negative Radius */
+
+    other.radius = -1.0f;
+
+    if (CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* NaN Radius */
+
+    other.radius = NAN;
+
+    if (CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* Infinite Radius */
+
+    other.radius = INFINITY;
+
+    if (CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* NaN Center */
+
+    other.radius = 1.0f;
+    other.center.x = NAN;
+
+    if (CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    /* Infinite Center */
+
+    other.center.x = INFINITY;
+
+    if (CM_Sphere_ContainsSphereF32(sphere, other))
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Sphere_ContainsSphereF64(void)
+{
+    CM_SphereF64 sphere = {
+        .center = { 0.0, 0.0, 0.0 },
+        .radius = 5.0
+    };
+
+    CM_SphereF64 other = {
+        .center = { 1.0, 0.0, 0.0 },
+        .radius = 2.0
+    };
+
+    /* Fully Inside */
+
+    if (!CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Exactly Touching Internally */
+
+    other.center.x = 3.0;
+
+    if (!CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Outside */
+
+    other.center.x = 4.0;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Equal Spheres */
+
+    other.center.x = 0.0;
+    other.radius = 5.0;
+
+    if (!CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Larger Other Sphere */
+
+    other.radius = 6.0;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Negative Radius */
+
+    other.radius = -1.0;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* NaN Radius */
+
+    other.radius = NAN;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Infinite Radius */
+
+    other.radius = INFINITY;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* NaN Center */
+
+    other.radius = 1.0;
+    other.center.x = NAN;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Infinite Center */
+
+    other.center.x = INFINITY;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    /* Extreme Coordinate Difference */
+
+    sphere.center.x = -DBL_MAX;
+    sphere.center.y = 0.0;
+    sphere.center.z = 0.0;
+    sphere.radius = DBL_MAX;
+
+    other.center.x = DBL_MAX;
+    other.center.y = 0.0;
+    other.center.z = 0.0;
+    other.radius = 0.0;
+
+    if (CM_Sphere_ContainsSphereF64(sphere, other))
+        return 1;
+
+    return 0;
+}
+
+
+static int CM_Test_Sphere_IntersectsSphereF32(void)
+{
+    CM_SphereF32 sphere = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .radius = 5.0f
+    };
+
+    CM_SphereF32 other = {
+        .center = { 8.0f, 0.0f, 0.0f },
+        .radius = 5.0f
+    };
+
+    /* Overlapping Spheres */
+
+    other.center.x = 8.0f;
+
+    if (!CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Exactly Touching Externally */
+
+    other.center.x = 10.0f;
+
+    if (!CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Separated Spheres */
+
+    other.center.x = 10.1f;
+
+    if (CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* One Sphere Inside Another */
+
+    other.center.x = 1.0f;
+    other.radius = 1.0f;
+
+    if (!CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Concentric Spheres */
+
+    other.center.x = 0.0f;
+
+    if (!CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Zero Radius, Same Center */
+
+    sphere.radius = 0.0f;
+    other.radius = 0.0f;
+
+    if (!CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Zero Radius, Different Centers */
+
+    other.center.x = 1.0f;
+
+    if (CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Negative Radius */
+
+    other.radius = -1.0f;
+
+    if (CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* NaN Radius */
+
+    other.radius = NAN;
+
+    if (CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Infinite Radius */
+
+    other.radius = INFINITY;
+
+    if (CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* NaN Center */
+
+    other.radius = 1.0f;
+    other.center.x = NAN;
+
+    if (CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    /* Infinite Center */
+
+    other.center.x = INFINITY;
+
+    if (CM_Sphere_IntersectsSphereF32(sphere, other))
+        return 1;
+
+    return 0;
+}
+
+
+static int CM_Test_Sphere_IntersectsSphereF64(void)
+{
+    CM_SphereF64 sphere = {
+        .center = { 0.0, 0.0, 0.0 },
+        .radius = 5.0
+    };
+
+    CM_SphereF64 other = {
+        .center = { 8.0, 0.0, 0.0 },
+        .radius = 5.0
+    };
+
+    /* Overlapping Spheres */
+
+    if (!CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Exactly Touching Externally */
+
+    other.center.x = 10.0;
+
+    if (!CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Separated Spheres */
+
+    other.center.x = 10.1;
+
+    if (CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* One Sphere Inside Another */
+
+    other.center.x = 1.0;
+    other.radius = 1.0;
+
+    if (!CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Concentric Spheres */
+
+    other.center.x = 0.0;
+
+    if (!CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Zero Radius, Same Center */
+
+    sphere.radius = 0.0;
+    other.radius = 0.0;
+
+    if (!CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Zero Radius, Different Centers */
+
+    other.center.x = 1.0;
+
+    if (CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Negative Radius */
+
+    other.radius = -1.0;
+
+    if (CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* NaN Radius */
+
+    other.radius = NAN;
+
+    if (CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Infinite Radius */
+
+    other.radius = INFINITY;
+
+    if (CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* NaN Center */
+
+    other.radius = 1.0;
+    other.center.x = NAN;
+
+    if (CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Infinite Center */
+
+    other.center.x = INFINITY;
+
+    if (CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    /* Radius Sum Overflow — Tangent Spheres */
+
+    sphere.center.x = 0.0;
+    sphere.center.y = 0.0;
+    sphere.center.z = 0.0;
+    sphere.radius = DBL_MAX / 2.0;
+
+    other.center.x = DBL_MAX;
+    other.center.y = 0.0;
+    other.center.z = 0.0;
+    other.radius = DBL_MAX / 2.0;
+
+    if (!CM_Sphere_IntersectsSphereF64(sphere, other))
+        return 1;
+
+    return 0;
+}
+
 int main(void)
 {
     /* Point */
@@ -1830,6 +3309,27 @@ int main(void)
     assert(CM_Test_Ray2_DistanceToPointF64() == 0);
     assert(CM_Test_Ray3_DistanceToPointF32() == 0);
     assert(CM_Test_Ray3_DistanceToPointF64() == 0);
+
+    assert(CM_Test_Sphere_VolumeF32() == 0);
+    assert(CM_Test_Sphere_VolumeF64() == 0);
+
+    assert(CM_Test_Sphere_SurfaceAreaF32() == 0);
+    assert(CM_Test_Sphere_SurfaceAreaF64() == 0);
+
+    assert(CM_Test_Sphere_ContainsPointF32() == 0);
+    assert(CM_Test_Sphere_ContainsPointF64() == 0);
+
+    assert(CM_Test_Sphere_ClosestPointF32() == 0);
+    assert(CM_Test_Sphere_ClosestPointF64() == 0);
+
+    assert(CM_Test_Sphere_DistanceToPointF32() == 0);
+    assert(CM_Test_Sphere_DistanceToPointF64() == 0);
+
+    assert(CM_Test_Sphere_ContainsSphereF32() == 0);
+    assert(CM_Test_Sphere_ContainsSphereF64() == 0);
+
+    assert(CM_Test_Sphere_IntersectsSphereF32() == 0);
+    assert(CM_Test_Sphere_IntersectsSphereF64() == 0);
 
     return 0;
 }
