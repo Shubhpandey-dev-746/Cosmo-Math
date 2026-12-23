@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <float.h>
 #include <math.h>
+#include <stdbool.h>
 
 #include "CosmoMath/Geometry/Geometry.h"
 
@@ -4128,6 +4129,378 @@ static int CM_Test_Plane_ProjectPointF64(void)
     return 0;
 }
 
+static int CM_Test_Circle_F32(void)
+{
+    CM_CircleF32 circle = {
+        .center = { 2.0f, 3.0f },
+        .radius = 5.0f
+    };
+
+    CM_Float32 result = -1.0f;
+    CM_Point2F32 point;
+    CM_Point2F32 output = { -99.0f, -99.0f };
+
+    /* Circumference */
+
+    if (!CM_Circle_CircumferenceF32(circle, &result))
+        return 1;
+
+    if (fabsf(result - 10.0f * (float)acos(-1.0)) > 0.0001f)
+        return 2;
+
+    /* Area */
+
+    if (!CM_Circle_AreaF32(circle, &result))
+        return 3;
+
+    if (fabsf(result - 25.0f * (float)acos(-1.0)) > 0.0001f)
+        return 4;
+
+    /* Contains Point */
+
+    point = (CM_Point2F32){ 2.0f, 3.0f };
+
+    if (!CM_Circle_ContainsPointF32(circle, point))
+        return 5;
+
+    point = (CM_Point2F32){ 7.0f, 3.0f };
+
+    if (!CM_Circle_ContainsPointF32(circle, point))
+        return 6;
+
+    point = (CM_Point2F32){ 8.0f, 3.0f };
+
+    if (CM_Circle_ContainsPointF32(circle, point))
+        return 7;
+
+    /* Closest Point */
+
+    point = (CM_Point2F32){ 12.0f, 3.0f };
+
+    if (!CM_Circle_ClosestPointF32(circle, point, &output))
+        return 8;
+
+    if (fabsf(output.x - 7.0f) > 0.0001f ||
+        fabsf(output.y - 3.0f) > 0.0001f)
+        return 9;
+
+    /* Point At Center */
+
+    point = circle.center;
+
+    if (!CM_Circle_ClosestPointF32(circle, point, &output))
+        return 10;
+
+    if (fabsf(output.x - 7.0f) > 0.0001f ||
+        fabsf(output.y - 3.0f) > 0.0001f)
+        return 11;
+
+    /* Distance To Point */
+
+    point = (CM_Point2F32){ 10.0f, 3.0f };
+
+    if (!CM_Circle_DistanceToPointF32(circle, point, &result))
+        return 12;
+
+    if (fabsf(result - 3.0f) > 0.0001f)
+        return 13;
+
+    /* Zero Radius */
+
+    circle.radius = 0.0f;
+
+    if (!CM_Circle_AreaF32(circle, &result) || result != 0.0f)
+        return 14;
+
+    /* Negative Radius */
+
+    circle.radius = -1.0f;
+    result = 123.0f;
+
+    if (CM_Circle_AreaF32(circle, &result))
+        return 15;
+
+    if (result != 123.0f)
+        return 16;
+
+    /* NULL Output */
+
+    circle.radius = 5.0f;
+
+    if (CM_Circle_AreaF32(circle, NULL))
+        return 17;
+
+    /* Invalid Radius */
+
+    circle.radius = INFINITY;
+
+    if (CM_Circle_CircumferenceF32(circle, &result))
+        return 18;
+
+    circle.radius = 5.0f;
+
+    /* Invalid Center */
+
+    circle.center.x = NAN;
+
+    if (CM_Circle_ContainsPointF32(circle, point))
+        return 19;
+
+    output = (CM_Point2F32){ -99.0f, -99.0f };
+
+    if (CM_Circle_ClosestPointF32(circle, point, &output))
+        return 20;
+
+    if (output.x != -99.0f || output.y != -99.0f)
+        return 21;
+
+    circle.center.x = 2.0f;
+
+    /* Invalid Point */
+
+    point.x = INFINITY;
+
+    if (CM_Circle_ContainsPointF32(circle, point))
+        return 22;
+
+    if (CM_Circle_ClosestPointF32(circle, point, &output))
+        return 23;
+
+    /* NULL Output Pointers */
+
+    point = (CM_Point2F32){ 10.0f, 3.0f };
+
+    if (CM_Circle_ClosestPointF32(circle, point, NULL))
+        return 24;
+
+    if (CM_Circle_DistanceToPointF32(circle, point, NULL))
+        return 25;
+
+    /* Zero Radius */
+
+    circle.radius = 0.0f;
+    point = circle.center;
+
+    if (!CM_Circle_ContainsPointF32(circle, point))
+        return 26;
+
+    if (!CM_Circle_ClosestPointF32(circle, point, &output))
+        return 27;
+
+    if (output.x != circle.center.x || output.y != circle.center.y)
+        return 28;
+
+    if (!CM_Circle_DistanceToPointF32(circle, point, &result))
+        return 29;
+
+    if (result != 0.0f)
+        return 30;
+
+    /* Closest Point Overflow */
+
+    circle.center = (CM_Point2F32){ FLT_MAX, 0.0f };
+    circle.radius = FLT_MAX;
+
+    point = (CM_Point2F32){ FLT_MAX, 0.0f };
+    output = (CM_Point2F32){ -99.0f, -99.0f };
+
+    if (CM_Circle_ClosestPointF32(circle, point, &output))
+        return 31;
+
+    if (output.x != -99.0f || output.y != -99.0f)
+        return 32;
+
+    return 0;
+}
+
+static int CM_Test_Circle_F64(void)
+{
+    CM_CircleF64 circle = {
+        .center = { 2.0, 3.0 },
+        .radius = 5.0
+    };
+
+    CM_Float64 result = -1.0;
+    CM_Point2F64 point;
+    CM_Point2F64 output = { -99.0, -99.0 };
+
+    /* Circumference */
+
+    if (!CM_Circle_CircumferenceF64(circle, &result))
+        return 1;
+
+    if (fabs(result - 10.0 * acos(-1.0)) > 1e-12)
+        return 2;
+
+    /* Area */
+
+    if (!CM_Circle_AreaF64(circle, &result))
+        return 3;
+
+    if (fabs(result - 25.0 * acos(-1.0)) > 1e-12)
+        return 4;
+
+    /* Contains Point */
+
+    point = (CM_Point2F64){ 2.0, 3.0 };
+
+    if (!CM_Circle_ContainsPointF64(circle, point))
+        return 5;
+
+    point = (CM_Point2F64){ 7.0, 3.0 };
+
+    if (!CM_Circle_ContainsPointF64(circle, point))
+        return 6;
+
+    point = (CM_Point2F64){ 8.0, 3.0 };
+
+    if (CM_Circle_ContainsPointF64(circle, point))
+        return 7;
+
+    /* Closest Point */
+
+    point = (CM_Point2F64){ 12.0, 3.0 };
+
+    if (!CM_Circle_ClosestPointF64(circle, point, &output))
+        return 8;
+
+    if (fabs(output.x - 7.0) > 1e-12 ||
+        fabs(output.y - 3.0) > 1e-12)
+        return 9;
+
+    /* Point At Center */
+
+    point = circle.center;
+
+    if (!CM_Circle_ClosestPointF64(circle, point, &output))
+        return 10;
+
+    if (fabs(output.x - 7.0) > 1e-12 ||
+        fabs(output.y - 3.0) > 1e-12)
+        return 11;
+
+    /* Distance To Point */
+
+    point = (CM_Point2F64){ 10.0, 3.0 };
+
+    if (!CM_Circle_DistanceToPointF64(circle, point, &result))
+        return 12;
+
+    if (fabs(result - 3.0) > 1e-12)
+        return 13;
+
+    /* Zero Radius */
+
+    circle.radius = 0.0;
+
+    if (!CM_Circle_AreaF64(circle, &result) || result != 0.0)
+        return 14;
+
+    /* Negative Radius */
+
+    circle.radius = -1.0;
+    result = 123.0;
+
+    if (CM_Circle_AreaF64(circle, &result))
+        return 15;
+
+    if (result != 123.0)
+        return 16;
+
+    /* NULL Output */
+
+    circle.radius = 5.0;
+
+    if (CM_Circle_AreaF64(circle, NULL))
+        return 17;
+
+    /* Invalid Radius */
+
+    circle.radius = INFINITY;
+
+    if (CM_Circle_CircumferenceF64(circle, &result))
+        return 18;
+
+    circle.radius = 5.0;
+
+    /* Invalid Center */
+
+    circle.center.x = NAN;
+
+    if (CM_Circle_ContainsPointF64(circle, point))
+        return 19;
+
+    output = (CM_Point2F64){ -99.0, -99.0 };
+
+    if (CM_Circle_ClosestPointF64(circle, point, &output))
+        return 20;
+
+    if (output.x != -99.0 || output.y != -99.0)
+        return 21;
+
+    circle.center.x = 2.0;
+
+    /* Invalid Point */
+
+    point.x = INFINITY;
+
+    if (CM_Circle_ContainsPointF64(circle, point))
+        return 22;
+
+    if (CM_Circle_ClosestPointF64(circle, point, &output))
+        return 23;
+
+    /* NULL Output Pointers */
+
+    point = (CM_Point2F64){ 10.0, 3.0 };
+
+    if (CM_Circle_ClosestPointF64(circle, point, NULL))
+        return 24;
+
+    if (CM_Circle_DistanceToPointF64(circle, point, NULL))
+        return 25;
+
+    /* Zero Radius */
+
+    circle.radius = 0.0;
+    point = circle.center;
+
+    if (!CM_Circle_ContainsPointF64(circle, point))
+        return 26;
+
+    if (!CM_Circle_ClosestPointF64(circle, point, &output))
+        return 27;
+
+    if (output.x != circle.center.x || output.y != circle.center.y)
+        return 28;
+
+    if (!CM_Circle_DistanceToPointF64(circle, point, &result))
+        return 29;
+
+    if (result != 0.0)
+        return 30;
+
+    /* Large Finite Coordinates */
+
+    circle.center = (CM_Point2F64){ 0.0, 0.0 };
+    circle.radius = 1.0;
+
+    point = (CM_Point2F64){ DBL_MAX, DBL_MAX };
+
+    output = (CM_Point2F64){ -99.0, -99.0 };
+
+    if (!CM_Circle_ClosestPointF64(circle, point, &output))
+        return 31;
+
+    if (!isfinite(output.x) || !isfinite(output.y))
+        return 32;
+
+    if (fabs(hypot(output.x, output.y) - 1.0) > 1e-12)
+        return 33;
+
+    return 0;
+}
+
 int main(void)
 {
     /* Point */
@@ -4328,6 +4701,9 @@ int main(void)
 
     assert(CM_Test_Plane_ProjectPointF32() == 0);
     assert(CM_Test_Plane_ProjectPointF64() == 0);
+
+    assert(CM_Test_Circle_F32() == 0);
+    assert(CM_Test_Circle_F64() == 0);
 
     return 0;
 }
