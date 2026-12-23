@@ -5,7 +5,7 @@ add_library(CosmoMathGeometry STATIC
     Source/Line.c
     Source/Ray.c
     Source/Sphere.c
-
+    Source/Plane.c
 )
 
 target_include_directories(CosmoMathGeometry

@@ -3147,6 +3147,987 @@ static int CM_Test_Sphere_IntersectsSphereF64(void)
     return 0;
 }
 
+static int CM_Test_Plane_SignedDistanceToPointF32(void)
+{
+    CM_PlaneF32 plane = {
+        .point = {0.0f, 0.0f, 0.0f},
+        .normal = {0.0f, 1.0f, 0.0f}
+    };
+
+    CM_Float32 result = -1.0f;
+
+    /* Point Above Plane */
+
+    if (!CM_Plane_SignedDistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 5.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result - 5.0f) > 0.0001f)
+        return 1;
+
+    /* Point Below Plane */
+
+    if (!CM_Plane_SignedDistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, -3.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result + 3.0f) > 0.0001f)
+        return 1;
+
+    /* Point On Plane */
+
+    if (!CM_Plane_SignedDistanceToPointF32(
+        plane,
+        (CM_Point3F32){2.0f, 0.0f, 4.0f},
+        &result
+    ))
+        return 1;
+
+    if (result != 0.0f)
+        return 1;
+
+    /* Non-Unit Normal */
+
+    plane.normal.y = 5.0f;
+
+    if (!CM_Plane_SignedDistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 4.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result - 4.0f) > 0.0001f)
+        return 1;
+
+    /* Large Normal */
+
+    plane.normal = (CM_Vector3F32){0.0f, FLT_MAX, 0.0f};
+
+    if (!CM_Plane_SignedDistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 4.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result - 4.0f) > 0.0001f)
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F32){0.0f, 0.0f, 0.0f};
+    result = -1.0f;
+
+    if (CM_Plane_SignedDistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 2.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    /* Signed Distance Overflow */
+
+    plane.point = (CM_Point3F32){-FLT_MAX, 0.0f, 0.0f};
+    plane.normal = (CM_Vector3F32){1.0f, 0.0f, 0.0f};
+
+    result = -1.0f;
+
+    if (CM_Plane_SignedDistanceToPointF32(
+        plane,
+        (CM_Point3F32){FLT_MAX, 0.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+
+    if (result != -1.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_SignedDistanceToPointF64(void)
+{
+    CM_PlaneF64 plane = {
+        .point = {0.0, 0.0, 0.0},
+        .normal = {0.0, 1.0, 0.0}
+    };
+
+    CM_Float64 result = -1.0;
+
+    /* Point Above Plane */
+
+    if (!CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, 5.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result - 5.0) > 1e-10)
+        return 1;
+
+    /* Point Below Plane */
+
+    if (!CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, -3.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result + 3.0) > 1e-10)
+        return 1;
+
+    /* Point On Plane */
+
+    if (!CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){2.0, 0.0, 4.0},
+        &result
+    ))
+        return 1;
+
+    if (result != 0.0)
+        return 1;
+
+    /* Non-Unit Normal */
+
+    plane.normal.y = 5.0;
+
+    if (!CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, 4.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result - 4.0) > 1e-10)
+        return 1;
+
+    /* Large Normal */
+
+    plane.normal = (CM_Vector3F64){0.0, DBL_MAX, 0.0};
+
+    if (!CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, 4.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result - 4.0) > 1e-10)
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F64){0.0, 0.0, 0.0};
+    result = -1.0;
+
+    if (CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, 2.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    /* Coordinate Subtraction Overflow */
+
+    plane.point = (CM_Point3F64){-DBL_MAX, 0.0, 0.0};
+    plane.normal = (CM_Vector3F64){1.0, 0.0, 0.0};
+
+    result = -123.0;
+
+    if (CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){DBL_MAX, 0.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+
+    if (result != -123.0)
+        return 1;
+
+    /* Signed Distance Overflow */
+
+    plane.point = (CM_Point3F64){0.0, 0.0, 0.0};
+    plane.normal = (CM_Vector3F64){1.0, 1.0, 1.0};
+
+    result = -1.0;
+
+    if (CM_Plane_SignedDistanceToPointF64(
+        plane,
+        (CM_Point3F64){DBL_MAX, DBL_MAX, DBL_MAX},
+        &result
+    ))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+
+    if (result != -1.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_DistanceToPointF32(void)
+{
+    CM_PlaneF32 plane = {
+        .point = {0.0f, 0.0f, 0.0f},
+        .normal = {0.0f, 1.0f, 0.0f}
+    };
+
+    CM_Float32 result = -1.0f;
+
+    /* Point Above Plane */
+
+    if (!CM_Plane_DistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 5.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result - 5.0f) > 0.0001f)
+        return 1;
+
+    /* Point Below Plane */
+
+    if (!CM_Plane_DistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, -3.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result - 3.0f) > 0.0001f)
+        return 1;
+
+    /* Point On Plane */
+
+    if (!CM_Plane_DistanceToPointF32(
+        plane,
+        (CM_Point3F32){2.0f, 0.0f, 4.0f},
+        &result
+    ))
+        return 1;
+
+    if (result != 0.0f)
+        return 1;
+
+    /* Non-Unit Normal */
+
+    plane.normal = (CM_Vector3F32){0.0f, 5.0f, 0.0f};
+
+    if (!CM_Plane_DistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, -4.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result - 4.0f) > 0.0001f)
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F32){0.0f, 0.0f, 0.0f};
+    result = -1.0f;
+
+    if (CM_Plane_DistanceToPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 2.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (result != -1.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_DistanceToPointF64(void)
+{
+    CM_PlaneF64 plane = {
+        .point = {0.0, 0.0, 0.0},
+        .normal = {0.0, 1.0, 0.0}
+    };
+
+    CM_Float64 result = -1.0;
+
+    /* Point Above Plane */
+
+    if (!CM_Plane_DistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, 5.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result - 5.0) > 1e-10)
+        return 1;
+
+    /* Point Below Plane */
+
+    if (!CM_Plane_DistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, -3.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result - 3.0) > 1e-10)
+        return 1;
+
+    /* Point On Plane */
+
+    if (!CM_Plane_DistanceToPointF64(
+        plane,
+        (CM_Point3F64){2.0, 0.0, 4.0},
+        &result
+    ))
+        return 1;
+
+    if (result != 0.0)
+        return 1;
+
+    /* Non-Unit Normal */
+
+    plane.normal = (CM_Vector3F64){0.0, 5.0, 0.0};
+
+    if (!CM_Plane_DistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, -4.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result - 4.0) > 1e-10)
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F64){0.0, 0.0, 0.0};
+    result = -1.0;
+
+    if (CM_Plane_DistanceToPointF64(
+        plane,
+        (CM_Point3F64){0.0, 2.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    if (result != -1.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_ClosestPointF32(void)
+{
+    CM_PlaneF32 plane = {
+        .point = {0.0f, 0.0f, 0.0f},
+        .normal = {0.0f, 1.0f, 0.0f}
+    };
+
+    CM_Point3F32 result = {-1.0f, -1.0f, -1.0f};
+
+    /* Point Above Plane */
+
+    if (!CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){2.0f, 5.0f, 3.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result.x - 2.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z - 3.0f) > 0.0001f)
+        return 1;
+
+    /* Point Below Plane */
+
+    if (!CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){4.0f, -3.0f, 6.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result.x - 4.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z - 6.0f) > 0.0001f)
+        return 1;
+
+    /* Non-Unit Normal */
+
+    plane.normal.y = 5.0f;
+
+    if (!CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){1.0f, 4.0f, 2.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result.x - 1.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z - 2.0f) > 0.0001f)
+        return 1;
+
+    /* Large Coordinates With Finite Projection */
+
+    plane.point = (CM_Point3F32){0.0f, 0.0f, 0.0f};
+    plane.normal = (CM_Vector3F32){1.0f, 1.0f, 0.0f};
+
+    result = (CM_Point3F32){-1.0f, -1.0f, -1.0f};
+
+    if (!CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){FLT_MAX, FLT_MAX, 0.0f},
+        &result
+    ))
+        return 1;
+
+    if (result.x != 0.0f ||
+        result.y != 0.0f ||
+        result.z != 0.0f)
+        return 1;
+
+    /* Large Point With Small Plane Offset */
+    plane.point = (CM_Point3F32){1.0f, 0.0f, 0.0f};
+    plane.normal = (CM_Vector3F32){1.0f, 0.0f, 0.0f};
+
+    if (!CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){FLT_MAX, 0.0f, 0.0f},
+        &result))
+        return 1;
+
+    if (result.x != 1.0f ||
+        result.y != 0.0f ||
+        result.z != 0.0f)
+        return 1;
+
+    /* Oblique Plane With Translated Origin */
+
+    plane.point = (CM_Point3F32){1.0f, 2.0f, 3.0f};
+    plane.normal = (CM_Vector3F32){1.0f, 2.0f, 2.0f};
+
+    if (!CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){4.0f, 6.0f, 3.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result.x - 25.0f / 9.0f) > 1e-5f ||
+        fabsf(result.y - 32.0f / 9.0f) > 1e-5f ||
+        fabsf(result.z - 5.0f / 9.0f) > 1e-5f)
+        return 1;
+
+    /* Point Already On Plane */
+
+    if (!CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){1.0f, 2.0f, 3.0f},
+        &result
+    ))
+        return 1;
+
+    if (fabsf(result.x - 1.0f) > 0.0001f ||
+        fabsf(result.y - 2.0f) > 0.0001f ||
+        fabsf(result.z - 3.0f) > 0.0001f)
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F32){0.0f, 0.0f, 0.0f};
+    result = (CM_Point3F32){-1.0f, -1.0f, -1.0f};
+
+    if (CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 2.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+
+    if (result.x != -1.0f ||
+        result.y != -1.0f ||
+        result.z != -1.0f)
+        return 1;
+
+    /* NULL Result Pointer */
+
+    if (CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 2.0f, 0.0f},
+        NULL
+    ))
+        return 1;
+
+    /* NaN Input */
+
+    plane.normal = (CM_Vector3F32){0.0f, 1.0f, 0.0f};
+    result = (CM_Point3F32){-1.0f, -1.0f, -1.0f};
+
+    if (CM_Plane_ClosestPointF32(
+        plane,
+        (CM_Point3F32){NAN, 2.0f, 0.0f},
+        &result
+    ))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+
+    if (result.x != -1.0f ||
+        result.y != -1.0f ||
+        result.z != -1.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_ClosestPointF64(void)
+{
+    CM_PlaneF64 plane = {
+        .point = {0.0, 0.0, 0.0},
+        .normal = {0.0, 1.0, 0.0}
+    };
+
+    CM_Point3F64 result = {-1.0, -1.0, -1.0};
+
+    /* Point Above Plane */
+
+    if (!CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){2.0, 5.0, 3.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result.x - 2.0) > 1e-10 ||
+        fabs(result.y) > 1e-10 ||
+        fabs(result.z - 3.0) > 1e-10)
+        return 1;
+
+    /* Point Below Plane */
+
+    if (!CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){4.0, -3.0, 6.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result.x - 4.0) > 1e-10 ||
+        fabs(result.y) > 1e-10 ||
+        fabs(result.z - 6.0) > 1e-10)
+        return 1;
+
+    /* Non-Unit Normal */
+
+    plane.normal.y = 5.0;
+
+    if (!CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){1.0, 4.0, 2.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result.x - 1.0) > 1e-10 ||
+        fabs(result.y) > 1e-10 ||
+        fabs(result.z - 2.0) > 1e-10)
+        return 1;
+
+    /* Oblique Plane With Translated Origin */
+
+    plane.point = (CM_Point3F64){1.0, 2.0, 3.0};
+    plane.normal = (CM_Vector3F64){1.0, 2.0, 2.0};
+
+    if (!CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){4.0, 6.0, 3.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result.x - 25.0 / 9.0) > 1e-10 ||
+        fabs(result.y - 32.0 / 9.0) > 1e-10 ||
+        fabs(result.z - 5.0 / 9.0) > 1e-10)
+        return 1;
+
+    /* Point Already On Plane */
+
+    if (!CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){1.0, 2.0, 3.0},
+        &result
+    ))
+        return 1;
+
+    if (fabs(result.x - 1.0) > 1e-10 ||
+        fabs(result.y - 2.0) > 1e-10 ||
+        fabs(result.z - 3.0) > 1e-10)
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F64){0.0, 0.0, 0.0};
+    result = (CM_Point3F64){-1.0, -1.0, -1.0};
+
+    if (CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){0.0, 2.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+
+    if (result.x != -1.0 ||
+        result.y != -1.0 ||
+        result.z != -1.0)
+        return 1;
+
+    /* Large Coordinates With Finite Projection */
+
+    plane.point = (CM_Point3F64){0.0, 0.0, 0.0};
+    plane.normal = (CM_Vector3F64){1.0, 1.0, 0.0};
+
+    result = (CM_Point3F64){-1.0, -1.0, -1.0};
+
+    if (!CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){DBL_MAX, DBL_MAX, 0.0},
+        &result
+    ))
+        return 1;
+
+    /* Expected Projection: Origin */
+
+    if (result.x != 0.0 ||
+        result.y != 0.0 ||
+        result.z != 0.0)
+        return 1;
+
+    /* Large Point With Small Plane Offset */
+    plane.point = (CM_Point3F64){1.0, 0.0, 0.0};
+    plane.normal = (CM_Vector3F64){1.0, 0.0, 0.0};
+
+    if (!CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){DBL_MAX, 0.0, 0.0},
+        &result))
+        return 1;
+
+    if (result.x != 1.0 ||
+        result.y != 0.0 ||
+        result.z != 0.0)
+        return 1;
+
+    /* NULL Result Pointer */
+
+    if (CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){0.0, 2.0, 0.0},
+        NULL
+    ))
+        return 1;
+
+    /* NaN Input */
+
+    plane.normal = (CM_Vector3F64){0.0, 1.0, 0.0};
+    result = (CM_Point3F64){-1.0, -1.0, -1.0};
+
+    if (CM_Plane_ClosestPointF64(
+        plane,
+        (CM_Point3F64){NAN, 2.0, 0.0},
+        &result
+    ))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+
+    if (result.x != -1.0 ||
+        result.y != -1.0 ||
+        result.z != -1.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_ContainsPointF32(void)
+{
+    CM_PlaneF32 plane = {
+        .point = {0.0f, 0.0f, 0.0f},
+        .normal = {0.0f, 1.0f, 0.0f}
+    };
+
+    /* Point Exactly On Plane */
+
+    if (!CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){2.0f, 0.0f, 3.0f},
+        0.0f
+    ))
+        return 1;
+
+    /* Point Within Tolerance */
+
+    if (!CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 0.05f, 0.0f},
+        0.1f
+    ))
+        return 1;
+
+    /* Point Exactly At Tolerance Boundary */
+
+    if (!CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 0.1f, 0.0f},
+        0.1f
+    ))
+        return 1;
+
+    /* Point Outside Tolerance */
+
+    if (CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 0.2f, 0.0f},
+        0.1f
+    ))
+        return 1;
+
+    /* Negative Tolerance */
+
+    if (CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 0.0f, 0.0f},
+        -1.0f
+    ))
+        return 1;
+
+    /* NaN Tolerance */
+
+    if (CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 0.0f, 0.0f},
+        NAN
+    ))
+        return 1;
+
+    /* Infinite Tolerance */
+
+    if (CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 0.0f, 0.0f},
+        INFINITY
+    ))
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F32){0.0f, 0.0f, 0.0f};
+
+    if (CM_Plane_ContainsPointF32(
+        plane,
+        (CM_Point3F32){0.0f, 0.0f, 0.0f},
+        0.1f
+    ))
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_ContainsPointF64(void)
+{
+    CM_PlaneF64 plane = {
+        .point = {0.0, 0.0, 0.0},
+        .normal = {0.0, 1.0, 0.0}
+    };
+
+    /* Point Exactly On Plane */
+
+    if (!CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){2.0, 0.0, 3.0},
+        0.0
+    ))
+        return 1;
+
+    /* Point Within Tolerance */
+
+    if (!CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){0.0, 0.05, 0.0},
+        0.1
+    ))
+        return 1;
+
+    /* Point Exactly At Tolerance Boundary */
+
+    if (!CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){0.0, 0.1, 0.0},
+        0.1
+    ))
+        return 1;
+
+    /* Point Outside Tolerance */
+
+    if (CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){0.0, 0.2, 0.0},
+        0.1
+    ))
+        return 1;
+
+    /* Negative Tolerance */
+
+    if (CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){0.0, 0.0, 0.0},
+        -1.0
+    ))
+        return 1;
+
+    /* NaN Tolerance */
+
+    if (CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){0.0, 0.0, 0.0},
+        NAN
+    ))
+        return 1;
+
+    /* Infinite Tolerance */
+
+    if (CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){0.0, 0.0, 0.0},
+        INFINITY
+    ))
+        return 1;
+
+    /* Zero Normal */
+
+    plane.normal = (CM_Vector3F64){0.0, 0.0, 0.0};
+
+    if (CM_Plane_ContainsPointF64(
+        plane,
+        (CM_Point3F64){0.0, 0.0, 0.0},
+        0.1
+    ))
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_ProjectPointF32(void)
+{
+    CM_PlaneF32 plane = {
+        .point = {0.0f, 0.0f, 0.0f},
+        .normal = {0.0f, 2.0f, 0.0f}
+    };
+
+    CM_Point3F32 result = {-1.0f, -1.0f, -1.0f};
+
+    /* Project Point Above Plane */
+    if (!CM_Plane_ProjectPointF32(
+        plane, (CM_Point3F32){2.0f, 5.0f, 3.0f}, &result))
+        return 1;
+
+    if (fabsf(result.x - 2.0f) > 1e-5f ||
+        fabsf(result.y) > 1e-5f ||
+        fabsf(result.z - 3.0f) > 1e-5f)
+        return 1;
+
+    /* Zero Normal */
+    plane.normal = (CM_Vector3F32){0.0f, 0.0f, 0.0f};
+    result = (CM_Point3F32){-1.0f, -1.0f, -1.0f};
+
+    if (CM_Plane_ProjectPointF32(
+        plane, (CM_Point3F32){2.0f, 5.0f, 3.0f}, &result))
+        return 1;
+
+    /* Null Result Pointer */
+    plane.normal = (CM_Vector3F32){0.0f, 2.0f, 0.0f};
+
+    if (CM_Plane_ProjectPointF32(
+        plane, (CM_Point3F32){2.0f, 5.0f, 3.0f}, NULL))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+    if (result.x != -1.0f || result.y != -1.0f || result.z != -1.0f)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_Plane_ProjectPointF64(void)
+{
+    CM_PlaneF64 plane = {
+        .point = {0.0, 0.0, 0.0},
+        .normal = {0.0, 2.0, 0.0}
+    };
+
+    CM_Point3F64 result = {-1.0, -1.0, -1.0};
+
+    /* Project Point Above Plane */
+    if (!CM_Plane_ProjectPointF64(
+        plane, (CM_Point3F64){2.0, 5.0, 3.0}, &result))
+        return 1;
+
+    if (fabs(result.x - 2.0) > 1e-12 ||
+        fabs(result.y) > 1e-12 ||
+        fabs(result.z - 3.0) > 1e-12)
+        return 1;
+
+    /* Zero Normal */
+    plane.normal = (CM_Vector3F64){0.0, 0.0, 0.0};
+    result = (CM_Point3F64){-1.0, -1.0, -1.0};
+
+    if (CM_Plane_ProjectPointF64(
+        plane, (CM_Point3F64){2.0, 5.0, 3.0}, &result))
+        return 1;
+
+    /* Null Result Pointer */
+    plane.normal = (CM_Vector3F64){0.0, 2.0, 0.0};
+
+    if (CM_Plane_ProjectPointF64(
+        plane, (CM_Point3F64){2.0, 5.0, 3.0}, NULL))
+        return 1;
+
+    /* Output Must Remain Unchanged */
+    if (result.x != -1.0 || result.y != -1.0 || result.z != -1.0)
+        return 1;
+
+    return 0;
+}
+
 int main(void)
 {
     /* Point */
@@ -3330,6 +4311,23 @@ int main(void)
 
     assert(CM_Test_Sphere_IntersectsSphereF32() == 0);
     assert(CM_Test_Sphere_IntersectsSphereF64() == 0);
+
+    /* Plane */
+
+    assert(CM_Test_Plane_SignedDistanceToPointF32() == 0);
+    assert(CM_Test_Plane_SignedDistanceToPointF64() == 0);
+
+    assert(CM_Test_Plane_DistanceToPointF32() == 0);
+    assert(CM_Test_Plane_DistanceToPointF64() == 0);
+
+    assert(CM_Test_Plane_ClosestPointF32() == 0);
+    assert(CM_Test_Plane_ClosestPointF64() == 0);
+
+    assert(CM_Test_Plane_ContainsPointF32() == 0);
+    assert(CM_Test_Plane_ContainsPointF64() == 0);
+
+    assert(CM_Test_Plane_ProjectPointF32() == 0);
+    assert(CM_Test_Plane_ProjectPointF64() == 0);
 
     return 0;
 }
