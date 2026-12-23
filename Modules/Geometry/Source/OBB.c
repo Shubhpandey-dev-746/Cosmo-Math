@@ -1649,7 +1649,7 @@ bool CM_OBB3_IntersectsOBB_F64(CM_OBB3F64 a, CM_OBB3F64 b)
             fmax(
                 fmax(fabs(a.center.y), fabs(b.center.y)),
                 fmax(fabs(a.center.z), fabs(b.center.z))));
-    
+
         coordinateScale = fmax(
             coordinateScale,
             fmax(
