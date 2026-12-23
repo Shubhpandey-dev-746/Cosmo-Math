@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <float.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdbool.h>
 
 #include "CosmoMath/Geometry/Geometry.h"
@@ -5218,6 +5219,1533 @@ static int CM_Test_AABB3_F64(void)
     return 0;
 }
 
+
+static int CM_Test_OBB2_F32(void)
+{
+    CM_OBB2F32 box = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 2.0f, 1.0f },
+        .rotation = 0.0f
+    };
+
+    CM_Point2F32 result = { 0.0f, 0.0f };
+    CM_Float32 distance = -1.0f;
+
+    /* Validation */
+
+    if (!CM_OBB2_IsValidF32(box))
+        return 1;
+
+    /* Point Containment */
+
+    if (!CM_OBB2_ContainsPointF32(box, (CM_Point2F32){ 0.0f, 0.0f }))
+        return 1;
+
+    if (!CM_OBB2_ContainsPointF32(box, (CM_Point2F32){ 2.0f, 1.0f }))
+        return 1;
+
+    if (CM_OBB2_ContainsPointF32(box, (CM_Point2F32){ 3.0f, 0.0f }))
+        return 1;
+
+    /* Closest Point */
+
+    if (!CM_OBB2_ClosestPointF32(
+            box, (CM_Point2F32){ 4.0f, 0.0f }, &result))
+        return 1;
+
+    if (fabsf(result.x - 2.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f)
+        return 1;
+
+    /* Distance To Point */
+
+    if (!CM_OBB2_DistanceToPointF32(
+            box, (CM_Point2F32){ 5.0f, 0.0f }, &distance))
+        return 1;
+
+    if (fabsf(distance - 3.0f) > 0.0001f)
+        return 1;
+
+    /* Point Inside Distance */
+
+    if (!CM_OBB2_DistanceToPointF32(
+            box, (CM_Point2F32){ 0.0f, 0.0f }, &distance))
+        return 1;
+
+    if (distance != 0.0f)
+        return 1;
+
+    /* Contains OBB */
+
+    CM_OBB2F32 inner = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 0.5f, 0.5f },
+        .rotation = 0.0f
+    };
+
+    if (!CM_OBB2_ContainsOBB_F32(box, inner))
+        return 1;
+
+    /* Intersects OBB */
+
+    CM_OBB2F32 touching = {
+        .center = { 4.0f, 0.0f },
+        .half_extents = { 2.0f, 1.0f },
+        .rotation = 0.0f
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F32(box, touching))
+        return 1;
+
+    CM_OBB2F32 separated = {
+        .center = { 4.1f, 0.0f },
+        .half_extents = { 2.0f, 1.0f },
+        .rotation = 0.0f
+    };
+
+    if (CM_OBB2_IntersectsOBB_F32(box, separated))
+        return 1;
+
+    /* Rotated OBB */
+
+    CM_OBB2F32 rotated = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 2.0f, 1.0f },
+        .rotation = 1.57079632679f
+    };
+
+    if (!CM_OBB2_ContainsPointF32(
+            rotated, (CM_Point2F32){ 0.0f, 1.5f }))
+        return 1;
+
+    if (CM_OBB2_ContainsPointF32(
+            rotated, (CM_Point2F32){ 1.5f, 0.0f }))
+        return 1;
+
+    /* Invalid Negative Extent */
+
+    CM_OBB2F32 invalid = box;
+    invalid.half_extents.x = -1.0f;
+
+    if (CM_OBB2_IsValidF32(invalid))
+        return 1;
+
+    /* Invalid NaN Rotation */
+
+    invalid = box;
+    invalid.rotation = NAN;
+
+    if (CM_OBB2_IsValidF32(invalid))
+        return 1;
+
+    /* NULL Output */
+
+    if (CM_OBB2_ClosestPointF32(
+            box, (CM_Point2F32){ 0.0f, 0.0f }, NULL))
+        return 1;
+
+    if (CM_OBB2_DistanceToPointF32(
+            box, (CM_Point2F32){ 0.0f, 0.0f }, NULL))
+        return 1;
+
+    /* Output Preservation On Failure */
+
+    result = (CM_Point2F32){ 123.0f, 456.0f };
+
+    if (CM_OBB2_ClosestPointF32(
+            invalid, (CM_Point2F32){ 0.0f, 0.0f }, &result))
+        return 1;
+
+    if (result.x != 123.0f || result.y != 456.0f)
+        return 1;
+
+    return 0;
+}
+
+
+static int CM_Test_OBB2_F64(void)
+{
+    CM_OBB2F64 box = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 2.0, 1.0 },
+        .rotation = 0.0
+    };
+
+    CM_Point2F64 result = { 0.0, 0.0 };
+    CM_Float64 distance = -1.0;
+
+    /* Validation */
+
+    if (!CM_OBB2_IsValidF64(box))
+        return 1;
+
+    /* Point Containment */
+
+    if (!CM_OBB2_ContainsPointF64(box, (CM_Point2F64){ 0.0, 0.0 }))
+        return 1;
+
+    if (!CM_OBB2_ContainsPointF64(box, (CM_Point2F64){ 2.0, 1.0 }))
+        return 1;
+
+    if (CM_OBB2_ContainsPointF64(box, (CM_Point2F64){ 3.0, 0.0 }))
+        return 1;
+
+    /* Closest Point */
+
+    if (!CM_OBB2_ClosestPointF64(
+            box, (CM_Point2F64){ 4.0, 0.0 }, &result))
+        return 1;
+
+    if (fabs(result.x - 2.0) > 1.0e-12 ||
+        fabs(result.y) > 1.0e-12)
+        return 1;
+
+    /* Distance To Point */
+
+    if (!CM_OBB2_DistanceToPointF64(
+            box, (CM_Point2F64){ 5.0, 0.0 }, &distance))
+        return 1;
+
+    if (fabs(distance - 3.0) > 1.0e-12)
+        return 1;
+
+    /* Point Inside Distance */
+
+    if (!CM_OBB2_DistanceToPointF64(
+            box, (CM_Point2F64){ 0.0, 0.0 }, &distance))
+        return 1;
+
+    if (distance != 0.0)
+        return 1;
+
+    /* Contains OBB */
+
+    CM_OBB2F64 inner = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 0.5, 0.5 },
+        .rotation = 0.0
+    };
+
+    if (!CM_OBB2_ContainsOBB_F64(box, inner))
+        return 1;
+
+    /* Intersects OBB: Touching */
+
+    CM_OBB2F64 touching = {
+        .center = { 4.0, 0.0 },
+        .half_extents = { 2.0, 1.0 },
+        .rotation = 0.0
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F64(box, touching))
+        return 1;
+
+    /* Intersects OBB: Separated */
+
+    CM_OBB2F64 separated = {
+        .center = { 4.1, 0.0 },
+        .half_extents = { 2.0, 1.0 },
+        .rotation = 0.0
+    };
+
+    if (CM_OBB2_IntersectsOBB_F64(box, separated))
+        return 1;
+
+    /* Rotated OBB */
+
+    CM_OBB2F64 rotated = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 2.0, 1.0 },
+        .rotation = 1.5707963267948966
+    };
+
+    if (!CM_OBB2_ContainsPointF64(
+            rotated, (CM_Point2F64){ 0.0, 1.5 }))
+        return 1;
+
+    if (CM_OBB2_ContainsPointF64(
+            rotated, (CM_Point2F64){ 1.5, 0.0 }))
+        return 1;
+
+    /* Invalid Negative Extent */
+
+    CM_OBB2F64 invalid = box;
+    invalid.half_extents.x = -1.0;
+
+    if (CM_OBB2_IsValidF64(invalid))
+        return 1;
+
+    /* Invalid NaN Rotation */
+
+    invalid = box;
+    invalid.rotation = NAN;
+
+    if (CM_OBB2_IsValidF64(invalid))
+        return 1;
+
+    /* NULL Output */
+
+    if (CM_OBB2_ClosestPointF64(
+            box, (CM_Point2F64){ 0.0, 0.0 }, NULL))
+        return 1;
+
+    if (CM_OBB2_DistanceToPointF64(
+            box, (CM_Point2F64){ 0.0, 0.0 }, NULL))
+        return 1;
+
+    /* Output Preservation On Failure */
+
+    result = (CM_Point2F64){ 123.0, 456.0 };
+
+    if (CM_OBB2_ClosestPointF64(
+            invalid, (CM_Point2F64){ 0.0, 0.0 }, &result))
+        return 1;
+
+    if (result.x != 123.0 || result.y != 456.0)
+        return 1;
+
+    return 0;
+}
+
+
+static int CM_Test_OBB3_F32(void)
+{
+    CM_OBB3F32 box = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 2.0f, 1.0f, 1.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_Point3F32 result = { 0.0f, 0.0f, 0.0f };
+    CM_Float32 distance = -1.0f;
+
+    /* Validation */
+
+    if (!CM_OBB3_IsValidF32(box))
+        return 1;
+
+    /* Point Containment */
+
+    if (!CM_OBB3_ContainsPointF32(box, (CM_Point3F32){ 0.0f, 0.0f, 0.0f }))
+        return 1;
+
+    if (!CM_OBB3_ContainsPointF32(box, (CM_Point3F32){ 2.0f, 1.0f, 1.0f }))
+        return 1;
+
+    if (CM_OBB3_ContainsPointF32(box, (CM_Point3F32){ 3.0f, 0.0f, 0.0f }))
+        return 1;
+
+    /* Closest Point */
+
+    if (!CM_OBB3_ClosestPointF32(
+            box, (CM_Point3F32){ 4.0f, 0.0f, 0.0f }, &result))
+        return 1;
+
+    if (fabsf(result.x - 2.0f) > 0.0001f ||
+        fabsf(result.y) > 0.0001f ||
+        fabsf(result.z) > 0.0001f)
+        return 1;
+
+    /* Distance To Point */
+
+    if (!CM_OBB3_DistanceToPointF32(
+            box, (CM_Point3F32){ 5.0f, 0.0f, 0.0f }, &distance))
+        return 1;
+
+    if (fabsf(distance - 3.0f) > 0.0001f)
+        return 1;
+
+    /* Contains OBB */
+
+    CM_OBB3F32 inner = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 0.5f, 0.5f, 0.5f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    if (!CM_OBB3_ContainsOBB_F32(box, inner))
+        return 1;
+
+    /* Intersects OBB: Touching */
+
+    CM_OBB3F32 touching = {
+        .center = { 4.0f, 0.0f, 0.0f },
+        .half_extents = { 2.0f, 1.0f, 1.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    if (!CM_OBB3_IntersectsOBB_F32(box, touching))
+        return 1;
+
+    /* Intersects OBB: Separated */
+
+    CM_OBB3F32 separated = touching;
+    separated.center.x = 4.1f;
+
+    if (CM_OBB3_IntersectsOBB_F32(box, separated))
+        return 1;
+
+    /* Quaternion Rotation: 90 Degrees Around Z */
+
+    CM_OBB3F32 rotated = box;
+
+    rotated.orientation = (CM_QuaternionF32){
+        0.0f, 0.0f, 0.70710678118f, 0.70710678118f
+    };
+
+    if (!CM_OBB3_ContainsPointF32(
+            rotated, (CM_Point3F32){ 0.0f, 1.5f, 0.0f }))
+        return 1;
+
+    if (CM_OBB3_ContainsPointF32(
+            rotated, (CM_Point3F32){ 1.5f, 0.0f, 0.0f }))
+        return 1;
+
+    /* Non-unit Quaternion */
+
+    rotated.orientation = (CM_QuaternionF32){0.0f, 0.0f, 2.0f, 2.0f};
+
+    if (!CM_OBB3_ContainsPointF32(
+            rotated, (CM_Point3F32){ 0.0f, 1.5f, 0.0f }))
+        return 1;
+
+    /* Invalid Negative Extent */
+
+    CM_OBB3F32 invalid = box;
+    invalid.half_extents.x = -1.0f;
+
+    if (CM_OBB3_IsValidF32(invalid))
+        return 1;
+
+    /* Invalid Zero Quaternion */
+
+    invalid = box;
+    invalid.orientation = (CM_QuaternionF32){0.0f, 0.0f, 0.0f, 0.0f};
+
+    if (CM_OBB3_IsValidF32(invalid))
+        return 1;
+
+    /* NULL Output */
+
+    if (CM_OBB3_ClosestPointF32(
+            box, (CM_Point3F32){ 0.0f, 0.0f, 0.0f }, NULL))
+        return 1;
+
+    if (CM_OBB3_DistanceToPointF32(
+            box, (CM_Point3F32){ 0.0f, 0.0f, 0.0f }, NULL))
+        return 1;
+
+    /* Output Preservation On Failure */
+
+    result = (CM_Point3F32){ 123.0f, 456.0f, 789.0f };
+
+    if (CM_OBB3_ClosestPointF32(
+            invalid, (CM_Point3F32){ 0.0f, 0.0f, 0.0f }, &result))
+        return 1;
+
+    if (result.x != 123.0f ||
+        result.y != 456.0f ||
+        result.z != 789.0f)
+        return 1;
+
+    return 0;
+}
+
+
+static int CM_Test_OBB3_F64(void)
+{
+    CM_OBB3F64 box = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 2.0, 1.0, 1.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_Point3F64 result = { 0.0, 0.0, 0.0 };
+    CM_Float64 distance = -1.0;
+
+    /* Validation */
+
+    if (!CM_OBB3_IsValidF64(box))
+        return 1;
+
+    /* Point Containment */
+
+    if (!CM_OBB3_ContainsPointF64(
+            box, (CM_Point3F64){ 0.0, 0.0, 0.0 }))
+        return 1;
+
+    if (!CM_OBB3_ContainsPointF64(
+            box, (CM_Point3F64){ 2.0, 1.0, 1.0 }))
+        return 1;
+
+    if (CM_OBB3_ContainsPointF64(
+            box, (CM_Point3F64){ 3.0, 0.0, 0.0 }))
+        return 1;
+
+    /* Closest Point */
+
+    if (!CM_OBB3_ClosestPointF64(
+            box, (CM_Point3F64){ 4.0, 0.0, 0.0 }, &result))
+        return 1;
+
+    if (fabs(result.x - 2.0) > 1.0e-12 ||
+        fabs(result.y) > 1.0e-12 ||
+        fabs(result.z) > 1.0e-12)
+        return 1;
+
+    /* Distance To Point */
+
+    if (!CM_OBB3_DistanceToPointF64(
+            box, (CM_Point3F64){ 5.0, 0.0, 0.0 }, &distance))
+        return 1;
+
+    if (fabs(distance - 3.0) > 1.0e-12)
+        return 1;
+
+    /* Contains OBB */
+
+    CM_OBB3F64 inner = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 0.5, 0.5, 0.5 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    if (!CM_OBB3_ContainsOBB_F64(box, inner))
+        return 1;
+
+    /* Intersects OBB: Touching */
+
+    CM_OBB3F64 touching = {
+        .center = { 4.0, 0.0, 0.0 },
+        .half_extents = { 2.0, 1.0, 1.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    if (!CM_OBB3_IntersectsOBB_F64(box, touching))
+        return 1;
+
+    /* Intersects OBB: Separated */
+
+    CM_OBB3F64 separated = touching;
+    separated.center.x = 4.1;
+
+    if (CM_OBB3_IntersectsOBB_F64(box, separated))
+        return 1;
+
+    /* Quaternion Rotation: 90 Degrees Around Z */
+
+    CM_OBB3F64 rotated = box;
+
+    rotated.orientation = (CM_QuaternionF64){
+        0.0, 0.0, 0.7071067811865476, 0.7071067811865476
+    };
+
+    if (!CM_OBB3_ContainsPointF64(
+            rotated, (CM_Point3F64){ 0.0, 1.5, 0.0 }))
+        return 1;
+
+    if (CM_OBB3_ContainsPointF64(
+            rotated, (CM_Point3F64){ 1.5, 0.0, 0.0 }))
+        return 1;
+
+    /* Non-unit Quaternion */
+
+    rotated.orientation = (CM_QuaternionF64){
+        0.0, 0.0, 2.0, 2.0
+    };
+
+    if (!CM_OBB3_ContainsPointF64(
+            rotated, (CM_Point3F64){ 0.0, 1.5, 0.0 }))
+        return 1;
+
+    /* Invalid Negative Extent */
+
+    CM_OBB3F64 invalid = box;
+    invalid.half_extents.x = -1.0;
+
+    if (CM_OBB3_IsValidF64(invalid))
+        return 1;
+
+    /* Invalid Zero Quaternion */
+
+    invalid = box;
+    invalid.orientation = (CM_QuaternionF64){
+        0.0, 0.0, 0.0, 0.0
+    };
+
+    if (CM_OBB3_IsValidF64(invalid))
+        return 1;
+
+    /* NULL Output */
+
+    if (CM_OBB3_ClosestPointF64(
+            box, (CM_Point3F64){ 0.0, 0.0, 0.0 }, NULL))
+        return 1;
+
+    if (CM_OBB3_DistanceToPointF64(
+            box, (CM_Point3F64){ 0.0, 0.0, 0.0 }, NULL))
+        return 1;
+
+    /* Output Preservation On Failure */
+
+    result = (CM_Point3F64){ 123.0, 456.0, 789.0 };
+
+    if (CM_OBB3_ClosestPointF64(
+            invalid, (CM_Point3F64){ 0.0, 0.0, 0.0 }, &result))
+        return 1;
+
+    if (result.x != 123.0 ||
+        result.y != 456.0 ||
+        result.z != 789.0)
+        return 1;
+
+    return 0;
+}
+
+static int CM_Test_OBB_Containment_EdgeCases(void)
+{
+    /* 2D F32: Rotated inner box */
+
+    CM_OBB2F32 outer2F32 = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 5.0f, 5.0f },
+        .rotation = 0.0f
+    };
+
+    CM_OBB2F32 inner2F32 = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 2.0f, 1.0f },
+        .rotation = 0.78539816339f
+    };
+
+    if (!CM_OBB2_ContainsOBB_F32(outer2F32, inner2F32))
+        return 1;
+
+    inner2F32.center.x = 4.0f;
+
+    if (CM_OBB2_ContainsOBB_F32(outer2F32, inner2F32))
+        return 2;
+
+    /* 2D F64: Extreme coordinates */
+
+    CM_OBB2F64 outer2F64 = {
+        .center = { -1.7e308, 0.0 },
+        .half_extents = { 1.7e308, 1.0 },
+        .rotation = 0.0
+    };
+
+    CM_OBB2F64 inner2F64 = {
+        .center = { -1.7e308, 0.0 },
+        .half_extents = { 1.0, 0.5 },
+        .rotation = 0.0
+    };
+
+    if (!CM_OBB2_ContainsOBB_F64(outer2F64, inner2F64))
+        return 3;
+
+    /* 2D F64: Opposite-sign centers with rotated containment */
+    outer2F64 = (CM_OBB2F64) {
+        .center = { -1.7e308, 0.0 },
+        .half_extents = { 1.7e308, 1.7e308 },
+        .rotation = 0.7853981633974483
+    };
+
+    inner2F64 = (CM_OBB2F64) {
+        .center = { 1.0e307, 0.0 },
+        .half_extents = { 1.0e300, 1.0e300 },
+        .rotation = 0.0
+    };
+
+    if (!CM_OBB2_ContainsOBB_F64(outer2F64, inner2F64))
+        return 7;
+
+    /* 3D F32: Rotated inner box */
+
+    CM_OBB3F32 outer3F32 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 5.0f, 5.0f, 5.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 inner3F32 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 2.0f, 1.0f, 1.0f },
+        .orientation = {
+            0.0f, 0.0f, 0.38268343236f, 0.92387953251f
+        }
+    };
+
+    if (!CM_OBB3_ContainsOBB_F32(outer3F32, inner3F32))
+        return 4;
+
+    inner3F32.center.x = 5.0f;
+
+    if (CM_OBB3_ContainsOBB_F32(outer3F32, inner3F32))
+        return 5;
+
+    /* 3D F64: Extreme coordinates */
+
+    CM_OBB3F64 outer3F64 = {
+        .center = { -1.7e308, 0.0, 0.0 },
+        .half_extents = { 1.7e308, 1.0, 1.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 inner3F64 = {
+        .center = { -1.7e308, 0.0, 0.0 },
+        .half_extents = { 1.0, 0.5, 0.5 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    if (!CM_OBB3_ContainsOBB_F64(outer3F64, inner3F64))
+        return 6;
+
+    /* 3D F64: Opposite-sign extreme coordinates */
+    outer3F64 = (CM_OBB3F64) {
+        .center = { -1.7e308, 0.0, 0.0 },
+        .half_extents = { 1.7e308, 1.7e308, 1.7e308 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    inner3F64 = (CM_OBB3F64) {
+        .center = { -1.0e307, 0.0, 0.0 },
+        .half_extents = { 1.0e300, 1.0e300, 1.0e300 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    if (!CM_OBB3_ContainsOBB_F64(outer3F64, inner3F64))
+        return 8;
+
+    /* 3D F64: Rotated inner box */
+    outer3F64 = (CM_OBB3F64) {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 5.0, 5.0, 5.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    inner3F64 = (CM_OBB3F64) {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 2.0, 1.0, 1.0 },
+        .orientation = {
+            0.0, 0.0, 0.3826834323650898, 0.9238795325112867
+        }
+    };
+
+    if (!CM_OBB3_ContainsOBB_F64(outer3F64, inner3F64))
+        return 9;
+
+    inner3F64.center.x = 4.0;
+
+    if (CM_OBB3_ContainsOBB_F64(outer3F64, inner3F64))
+        return 10;
+
+    return 0;
+}
+
+static int CM_Test_OBB3_CrossAxisSeparation(void)
+{
+    /*
+     * This configuration overlaps on all six face axes,
+     * but separates on one edge-edge cross-product axis.
+     */
+
+    CM_OBB3F32 a32 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = {
+            0.24934788f, 1.5359669f, 0.25431014f
+        },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 b32 = {
+        .center = { 1.02456351f, 1.3941033f, -0.02755975f },
+        .half_extents = {
+            0.88226821f, 0.46071364f, 0.37944129f
+        },
+        .orientation = {
+            0.44694572f, 0.06207623f,
+            0.85797107f, 0.24550298f
+        }
+    };
+
+    if (!CM_OBB3_IsValidF32(a32) ||
+        !CM_OBB3_IsValidF32(b32))
+        return 1;
+
+    if (CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 1;
+
+    CM_OBB3F64 a64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = {
+            0.24934788, 1.5359669, 0.25431014
+        },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 b64 = {
+        .center = { 1.02456351, 1.3941033, -0.02755975 },
+        .half_extents = {
+            0.88226821, 0.46071364, 0.37944129
+        },
+        .orientation = {
+            0.44694572, 0.06207623,
+            0.85797107, 0.24550298
+        }
+    };
+
+    if (!CM_OBB3_IsValidF64(a64) ||
+        !CM_OBB3_IsValidF64(b64))
+        return 1;
+
+    if (CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 1;
+
+    return 0;
+}
+
+
+static int CM_Test_OBB3_NearParallelCrossAxis(void)
+{
+    /* F32: nearly parallel long edges. */
+
+    CM_OBB3F32 a32 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 1000.0f, 0.1f, 0.1f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 b32 = {
+        .center = { 0.0f, 0.0f, 0.15f },
+        .half_extents = { 1000.0f, 0.1f, 0.1f },
+        .orientation = { 0.0f, 0.0f, 0.0001f, 1.0f }
+    };
+
+    /* Overlapping configuration. */
+    if (!CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 1;
+
+    /* Face axes overlap, but the edge cross axis separates. */
+    b32.center.z = 0.3f;
+
+    if (CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 2;
+
+    /* F64: much smaller angular difference. */
+
+    CM_OBB3F64 a64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 1.0e13, 0.1, 0.1 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 b64 = {
+        .center = { 0.0, 0.0, 0.15 },
+        .half_extents = { 1.0e13, 0.1, 0.1 },
+        .orientation = { 0.0, 0.0, 1.0e-14, 1.0 }
+    };
+
+    if (!CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 3;
+
+    b64.center.z = 0.3;
+
+    if (CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 4;
+
+    return 0;
+}
+
+static int CM_Test_OBB3_DegenerateExtents(void)
+{
+    CM_OBB3F32 pointA = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 0.0f, 0.0f, 0.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 pointB = pointA;
+
+    /* Two identical point boxes must intersect. */
+
+    if (!CM_OBB3_IsValidF32(pointA))
+        return 1;
+
+    if (!CM_OBB3_IntersectsOBB_F32(pointA, pointB))
+        return 2;
+
+    /* A point box separated from the origin must not intersect. */
+
+    pointB.center.x = 1.0f;
+
+    if (CM_OBB3_IntersectsOBB_F32(pointA, pointB))
+        return 3;
+
+    /* A flat box must contain points on its surface. */
+
+    CM_OBB3F32 flatBox = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 1.0f, 1.0f, 0.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    if (!CM_OBB3_IsValidF32(flatBox))
+        return 4;
+
+    if (!CM_OBB3_ContainsPointF32(
+            flatBox, (CM_Point3F32){ 0.5f, 0.5f, 0.0f }))
+        return 5;
+
+    if (CM_OBB3_ContainsPointF32(
+            flatBox, (CM_Point3F32){ 0.5f, 0.5f, 0.01f }))
+        return 6;
+
+    /* A line box must contain points along its length. */
+
+    CM_OBB3F32 lineBox = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 2.0f, 0.0f, 0.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    if (!CM_OBB3_ContainsPointF32(
+            lineBox, (CM_Point3F32){ 1.5f, 0.0f, 0.0f }))
+        return 7;
+
+    if (CM_OBB3_ContainsPointF32(
+            lineBox, (CM_Point3F32){ 1.5f, 0.01f, 0.0f }))
+        return 8;
+
+    /* F64 degenerate cases */
+
+    CM_OBB3F64 pointA64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 0.0, 0.0, 0.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 pointB64 = pointA64;
+
+    if (!CM_OBB3_IsValidF64(pointA64))
+        return 9;
+
+    if (!CM_OBB3_IntersectsOBB_F64(pointA64, pointB64))
+        return 10;
+
+    pointB64.center.x = 1.0;
+
+    if (CM_OBB3_IntersectsOBB_F64(pointA64, pointB64))
+        return 11;
+
+    CM_OBB3F64 flatBox64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 1.0, 1.0, 0.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    if (!CM_OBB3_ContainsPointF64(
+            flatBox64, (CM_Point3F64){ 0.5, 0.5, 0.0 }))
+        return 12;
+
+    if (CM_OBB3_ContainsPointF64(
+            flatBox64, (CM_Point3F64){ 0.5, 0.5, 0.01 }))
+        return 13;
+
+    CM_OBB3F64 lineBox64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 2.0, 0.0, 0.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    if (!CM_OBB3_ContainsPointF64(
+            lineBox64, (CM_Point3F64){ 1.5, 0.0, 0.0 }))
+        return 14;
+
+    if (CM_OBB3_ContainsPointF64(
+            lineBox64, (CM_Point3F64){ 1.5, 0.01, 0.0 }))
+        return 15;
+
+    return 0;
+}
+
+static int CM_Test_OBB3_SAT_BoundaryCases(void)
+{
+    CM_OBB3F32 a32 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 1.0f, 1.0f, 1.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 b32 = a32;
+
+    /* Face-to-face touching. */
+    b32.center.x = 2.0f;
+
+    if (!CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 1;
+
+    /* Edge-to-edge touching. */
+    b32.center = (CM_Point3F32){ 2.0f, 2.0f, 0.0f };
+
+    if (!CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 2;
+
+    /* Corner-to-corner touching. */
+    b32.center = (CM_Point3F32){ 2.0f, 2.0f, 2.0f };
+
+    if (!CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 3;
+
+    /* A clearly separated box must not intersect. */
+    b32.center = (CM_Point3F32){ 2.001f, 0.0f, 0.0f };
+
+    if (CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 4;
+
+    /* Nearly parallel orientation with a small rotation. */
+    b32.center = (CM_Point3F32){ 1.9f, 0.0f, 0.0f };
+    b32.orientation = (CM_QuaternionF32){0.0f, 0.0f, 0.0000005f, 1.0f};
+
+    if (!CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 5;
+
+    /* Repeat boundary checks using F64. */
+    CM_OBB3F64 a64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 1.0, 1.0, 1.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 b64 = a64;
+
+    b64.center.x = 2.0;
+
+    if (!CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 6;
+
+    b64.center = (CM_Point3F64){ 2.0, 2.0, 0.0 };
+
+    if (!CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 7;
+
+    b64.center = (CM_Point3F64){ 2.0, 2.0, 2.0 };
+
+    if (!CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 8;
+
+    b64.center = (CM_Point3F64){ 2.000000001, 0.0, 0.0 };
+
+    if (CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 9;
+
+    b64.center = (CM_Point3F64){ 1.9, 0.0, 0.0 };
+    b64.orientation = (CM_QuaternionF64){0.0, 0.0, 0.0000000000005, 1.0};
+
+    if (!CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 10;
+
+    return 0;
+}
+
+static int CM_Test_OBB3_NearParallel(void)
+{
+    CM_OBB3F32 a32 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 2.0f, 0.5f, 0.5f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 b32 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 2.0f, 0.5f, 0.5f },
+        .orientation = {
+            0.0f, 0.0f, 0.00000005f, 1.0f
+        }
+    };
+
+    /* Almost parallel boxes at the same center. */
+    if (!CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 1;
+
+    /* Small displacement: still overlapping. */
+    b32.center = (CM_Point3F32){ 0.0f, 0.9f, 0.0f };
+
+    if (!CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 2;
+
+    /* Clearly separated along Y. */
+    b32.center = (CM_Point3F32){ 0.0f, 1.1f, 0.0f };
+
+    if (CM_OBB3_IntersectsOBB_F32(a32, b32))
+        return 3;
+
+    CM_OBB3F64 a64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 2.0, 0.5, 0.5 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 b64 = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 2.0, 0.5, 0.5 },
+        .orientation = {
+            0.0, 0.0, 0.000000000000005, 1.0
+        }
+    };
+
+    if (!CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 4;
+
+    b64.center = (CM_Point3F64){ 0.0, 0.9, 0.0 };
+
+    if (!CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 5;
+
+    b64.center = (CM_Point3F64){ 0.0, 1.1, 0.0 };
+
+    if (CM_OBB3_IntersectsOBB_F64(a64, b64))
+        return 6;
+
+    return 0;
+}
+
+static int CM_Test_OBB2_SAT_EdgeCases(void)
+{
+    CM_OBB2F32 a32 = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 1.0f, 1.0f },
+        .rotation = 0.0f
+    };
+
+    CM_OBB2F32 b32 = {
+        .center = { 2.0f, 0.0f },
+        .half_extents = { 1.0f, 1.0f },
+        .rotation = 0.0f
+    };
+
+    /* Boundary touching must count as intersection. */
+
+    if (!CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 1;
+
+    /* A small separation must not count as intersection. */
+
+    b32.center.x = 2.001f;
+
+    if (CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 2;
+
+    /* Rotated boxes with overlapping projections. */
+
+    b32.center = (CM_Point2F32){ 1.0f, 0.0f };
+    b32.rotation = 0.785398163f;
+
+    if (!CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 3;
+
+    /* Separated rotated boxes. */
+
+    b32.center = (CM_Point2F32){ 4.0f, 4.0f };
+
+    if (CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 4;
+
+    /* Repeat boundary and separation checks with F64. */
+
+    CM_OBB2F64 a64 = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 1.0, 1.0 },
+        .rotation = 0.0
+    };
+
+    CM_OBB2F64 b64 = {
+        .center = { 2.0, 0.0 },
+        .half_extents = { 1.0, 1.0 },
+        .rotation = 0.0
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 5;
+
+    b64.center.x = 2.0000001;
+
+    if (CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 6;
+
+    b64.center = (CM_Point2F64){ 1.0, 0.0 };
+    b64.rotation = 0.7853981633974483;
+
+    if (!CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 7;
+
+    b64.center = (CM_Point2F64){ 4.0, 4.0 };
+
+    if (CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 8;
+
+    return 0;
+}
+
+static int CM_Test_OBB2_OutputSafety(void)
+{
+    CM_OBB2F32 box32 = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 1.0f, 1.0f },
+        .rotation = 0.0f
+    };
+
+    CM_Point2F32 point32 = { 2.0f, 0.0f };
+    CM_Point2F32 output32 = { 123.0f, 456.0f };
+
+    if (CM_OBB2_ClosestPointF32(box32, point32, NULL))
+        return 1;
+
+    CM_OBB2F32 invalid32 = box32;
+    invalid32.half_extents.x = -1.0f;
+
+    if (CM_OBB2_ClosestPointF32(invalid32, point32, &output32))
+        return 2;
+
+    if (output32.x != 123.0f || output32.y != 456.0f)
+        return 3;
+
+    CM_Float32 distance32 = 789.0f;
+
+    if (CM_OBB2_DistanceToPointF32(box32, point32, NULL))
+        return 4;
+
+    if (CM_OBB2_DistanceToPointF32(invalid32, point32, &distance32))
+        return 5;
+
+    if (distance32 != 789.0f)
+        return 6;
+
+    CM_OBB2F64 box64 = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 1.0, 1.0 },
+        .rotation = 0.0
+    };
+
+    CM_Point2F64 point64 = { 2.0, 0.0 };
+    CM_Point2F64 output64 = { 123.0, 456.0 };
+
+    if (CM_OBB2_ClosestPointF64(box64, point64, NULL))
+        return 7;
+
+    CM_OBB2F64 invalid64 = box64;
+    invalid64.half_extents.x = -1.0;
+
+    if (CM_OBB2_ClosestPointF64(invalid64, point64, &output64))
+        return 8;
+
+    if (output64.x != 123.0 || output64.y != 456.0)
+        return 9;
+
+    CM_Float64 distance64 = 789.0;
+
+    if (CM_OBB2_DistanceToPointF64(box64, point64, NULL))
+        return 10;
+
+    if (CM_OBB2_DistanceToPointF64(invalid64, point64, &distance64))
+        return 11;
+
+    if (distance64 != 789.0)
+        return 12;
+
+    return 0;
+}
+
+
+static int CM_Test_OBB_NonFiniteInputs(void)
+{
+    CM_OBB2F32 box2 = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 1.0f, 1.0f },
+        .rotation = 0.0f
+    };
+
+    CM_OBB2F32 invalid2 = box2;
+    invalid2.center.x = NAN;
+
+    if (CM_OBB2_IsValidF32(invalid2))
+        return 1;
+
+    invalid2 = box2;
+    invalid2.rotation = INFINITY;
+
+    if (CM_OBB2_IsValidF32(invalid2))
+        return 2;
+
+    CM_OBB3F32 box3 = {
+        .center = { 0.0f, 0.0f, 0.0f },
+        .half_extents = { 1.0f, 1.0f, 1.0f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 invalid3 = box3;
+    invalid3.center.z = NAN;
+
+    if (CM_OBB3_IsValidF32(invalid3))
+        return 3;
+
+    invalid3 = box3;
+    invalid3.orientation.w = INFINITY;
+
+    if (CM_OBB3_IsValidF32(invalid3))
+        return 4;
+
+    CM_OBB2F64 box2d = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 1.0, 1.0 },
+        .rotation = 0.0
+    };
+
+    CM_OBB2F64 invalid2d = box2d;
+    invalid2d.half_extents.y = NAN;
+
+    if (CM_OBB2_IsValidF64(invalid2d))
+        return 5;
+
+    invalid2d = box2d;
+    invalid2d.rotation = -INFINITY;
+
+    if (CM_OBB2_IsValidF64(invalid2d))
+        return 6;
+
+    CM_OBB3F64 box3d = {
+        .center = { 0.0, 0.0, 0.0 },
+        .half_extents = { 1.0, 1.0, 1.0 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 invalid3d = box3d;
+    invalid3d.half_extents.z = INFINITY;
+
+    if (CM_OBB3_IsValidF64(invalid3d))
+        return 7;
+
+    invalid3d = box3d;
+    invalid3d.orientation.x = NAN;
+
+    if (CM_OBB3_IsValidF64(invalid3d))
+        return 8;
+
+    return 0;
+}
+
+static int CM_Test_OBB2_NearParallel(void)
+{
+    CM_OBB2F32 a32 = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 2.0f, 0.5f },
+        .rotation = 0.0f
+    };
+
+    CM_OBB2F32 b32 = {
+        .center = { 0.0f, 0.0f },
+        .half_extents = { 2.0f, 0.5f },
+        .rotation = 1.0e-7f
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 1;
+
+    b32.center = (CM_Point2F32){ 0.0f, 0.9f };
+
+    if (!CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 2;
+
+    b32.center = (CM_Point2F32){ 0.0f, 1.1f };
+
+    if (CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 3;
+
+    CM_OBB2F64 a64 = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 2.0, 0.5 },
+        .rotation = 0.0
+    };
+
+    CM_OBB2F64 b64 = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 2.0, 0.5 },
+        .rotation = 1.0e-14
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 4;
+
+    b64.center = (CM_Point2F64){ 0.0, 0.9 };
+
+    if (!CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 5;
+
+    b64.center = (CM_Point2F64){ 0.0, 1.1 };
+
+    if (CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 6;
+
+    return 0;
+}
+
+static int CM_Test_OBB2_LargeCoordinates(void)
+{
+    CM_OBB2F32 a32 = {
+        .center = { 100000000.0f, 100000000.0f },
+        .half_extents = { 16.0f, 16.0f },
+        .rotation = 0.0f
+    };
+
+    CM_OBB2F32 b32 = {
+        .center = { 100000000.0f, 100000000.0f },
+        .half_extents = { 16.0f, 16.0f },
+        .rotation = 0.5f
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 1;
+
+    b32.center.x = 100000128.0f;
+
+    if (CM_OBB2_IntersectsOBB_F32(a32, b32))
+        return 2;
+
+    CM_OBB2F64 a64 = {
+        .center = { 1.0e150, 1.0e150 },
+        .half_extents = { 1.0e140, 1.0e140 },
+        .rotation = 0.0
+    };
+
+    CM_OBB2F64 b64 = {
+        .center = { 1.0e150, 1.0e150 },
+        .half_extents = { 1.0e140, 1.0e140 },
+        .rotation = 0.5
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 3;
+
+    b64.center.x = 1.0e150 + 1.0e141;
+
+    if (CM_OBB2_IntersectsOBB_F64(a64, b64))
+        return 4;
+
+    CM_OBB2F64 extremeA = {
+        .center = { 0.0, 0.0 },
+        .half_extents = { 1.0e308, 1.0e308 },
+        .rotation = 0.0
+    };
+
+    CM_OBB2F64 extremeB = {
+        .center = { 1.0e308, 0.0 },
+        .half_extents = { 1.0e308, 1.0e308 },
+        .rotation = 0.0
+    };
+
+    if (!CM_OBB2_IntersectsOBB_F64(extremeA, extremeB))
+        return 5;
+
+    return 0;
+}
+
+
+static int CM_Test_OBB2_F64_ExtremeCoordinates(void)
+{
+    CM_OBB2F64 a = {
+        .center = { -1.7e308, 0.0 },
+        .half_extents = { 1.7e308, 1.7e308 },
+        .rotation = 0.0
+    };
+
+    CM_OBB2F64 b = {
+        .center = { 1.7e308, 0.0 },
+        .half_extents = { 1.7e308, 1.7e308 },
+        .rotation = 0.0
+    };
+
+    /* Extreme boxes should intersect at their boundary. */
+
+    if (!CM_OBB2_IntersectsOBB_F64(a, b))
+        return 1;
+
+    /*
+     * Smaller X extents should produce separation,
+     * despite center subtraction overflow.
+     */
+
+    a.half_extents.x = 1.0e308;
+    b.half_extents.x = 1.0e308;
+
+    if (CM_OBB2_IntersectsOBB_F64(a, b))
+        return 2;
+
+    return 0;
+}
+
+static int CM_Test_OBB3_F64_ExtremeCoordinates(void)
+{
+    CM_OBB3F64 a = {
+        .center = { -1.7e308, 0.0, 0.0 },
+        .half_extents = { 1.7e308, 1.7e308, 1.7e308 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    CM_OBB3F64 b = {
+        .center = { 1.7e308, 0.0, 0.0 },
+        .half_extents = { 1.7e308, 1.7e308, 1.7e308 },
+        .orientation = { 0.0, 0.0, 0.0, 1.0 }
+    };
+
+    /* Extreme boxes should intersect at their boundary. */
+
+    if (!CM_OBB3_IntersectsOBB_F64(a, b))
+        return 1;
+
+    /*
+     * Smaller extents should produce a separation,
+     * even though center subtraction overflows.
+     */
+
+    a.half_extents.x = 1.0e308;
+    b.half_extents.x = 1.0e308;
+
+    if (CM_OBB3_IntersectsOBB_F64(a, b))
+        return 2;
+
+    return 0;
+}
+
+
+static int CM_Test_OBB3_F32_ExtremeCoordinates(void)
+{
+    CM_OBB3F32 a = {
+        .center = { -3.0e38f, 0.0f, 0.0f },
+        .half_extents = { 3.0e38f, 3.0e38f, 3.0e38f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    CM_OBB3F32 b = {
+        .center = { 3.0e38f, 0.0f, 0.0f },
+        .half_extents = { 3.0e38f, 3.0e38f, 3.0e38f },
+        .orientation = { 0.0f, 0.0f, 0.0f, 1.0f }
+    };
+
+    /* Boundary contact. */
+
+    if (!CM_OBB3_IntersectsOBB_F32(a, b))
+        return 1;
+
+    /* Separated boxes. */
+
+    a.half_extents.x = 1.0e38f;
+    b.half_extents.x = 1.0e38f;
+
+    if (CM_OBB3_IntersectsOBB_F32(a, b))
+        return 2;
+
+    return 0;
+}
+
 int main(void)
 {
     /* Point */
@@ -5429,6 +6957,48 @@ int main(void)
 
     assert(CM_Test_AABB3_F32() == 0);
     assert(CM_Test_AABB3_F64() == 0);
+
+    /* OBB Tests */
+
+    assert(CM_Test_OBB2_F32() == 0);
+    assert(CM_Test_OBB2_F64() == 0);
+
+    assert(CM_Test_OBB3_F32() == 0);
+    assert(CM_Test_OBB3_F64() == 0);
+
+    assert(CM_Test_OBB3_CrossAxisSeparation() == 0);
+
+    assert(CM_Test_OBB3_DegenerateExtents() == 0);
+
+    assert(CM_Test_OBB2_SAT_EdgeCases() == 0);
+
+    assert(CM_Test_OBB2_OutputSafety() == 0);
+
+    assert(CM_Test_OBB2_NearParallel() == 0);
+
+    assert(CM_Test_OBB2_LargeCoordinates() == 0);
+
+    assert(CM_Test_OBB3_F32_ExtremeCoordinates() == 0);
+
+    assert(CM_Test_OBB3_F64_ExtremeCoordinates() == 0);
+
+    assert(CM_Test_OBB2_F64_ExtremeCoordinates() == 0);
+
+    int containmentResult = CM_Test_OBB_Containment_EdgeCases();
+
+    if (containmentResult != 0)
+    {
+        fprintf(stderr, "OBB containment edge cases failed: %d\n",
+                containmentResult);
+        return 1;
+    }
+
+    assert(CM_Test_OBB3_SAT_BoundaryCases() == 0);
+
+    assert(CM_Test_OBB3_NearParallel() == 0);
+    assert(CM_Test_OBB3_NearParallelCrossAxis() == 0);
+
+    assert(CM_Test_OBB_NonFiniteInputs() == 0);
 
     return 0;
 }
