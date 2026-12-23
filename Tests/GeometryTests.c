@@ -4501,6 +4501,723 @@ static int CM_Test_Circle_F64(void)
     return 0;
 }
 
+
+static int CM_Test_AABB2_F32(void)
+{
+    CM_AABB2F32 box = {
+        .min = { 0.0f, 0.0f },
+        .max = { 10.0f, 20.0f }
+    };
+
+    CM_Point2F32 point;
+    CM_Point2F32 output = { -99.0f, -99.0f };
+    CM_Float32 result = -1.0f;
+
+    /* Validation */
+
+    if (!CM_AABB2_IsValidF32(box))
+        return 1;
+
+    /* Size */
+
+    if (!CM_AABB2_SizeF32(box, &point))
+        return 2;
+
+    if (point.x != 10.0f || point.y != 20.0f)
+        return 3;
+
+    /* Center */
+
+    if (!CM_AABB2_CenterF32(box, &point))
+        return 4;
+
+    if (point.x != 5.0f || point.y != 10.0f)
+        return 5;
+
+    /* Area */
+
+    if (!CM_AABB2_AreaF32(box, &result))
+        return 6;
+
+    if (result != 200.0f)
+        return 7;
+
+    /* Contains Point */
+
+    if (!CM_AABB2_ContainsPointF32(box, (CM_Point2F32){5.0f, 10.0f}))
+        return 8;
+
+    if (!CM_AABB2_ContainsPointF32(box, (CM_Point2F32){0.0f, 0.0f}))
+        return 9;
+
+    if (CM_AABB2_ContainsPointF32(box, (CM_Point2F32){11.0f, 10.0f}))
+        return 10;
+
+    /* Closest Point */
+
+    if (!CM_AABB2_ClosestPointF32(
+            box,
+            (CM_Point2F32){15.0f, 25.0f},
+            &output))
+        return 11;
+
+    if (output.x != 10.0f || output.y != 20.0f)
+        return 12;
+
+    /* Distance To Point */
+
+    if (!CM_AABB2_DistanceToPointF32(
+            box,
+            (CM_Point2F32){13.0f, 24.0f},
+            &result))
+        return 13;
+
+    if (fabsf(result - 5.0f) > 0.0001f)
+        return 14;
+
+    /* Contains AABB */
+
+    CM_AABB2F32 inner = {
+        .min = {2.0f, 3.0f},
+        .max = {8.0f, 15.0f}
+    };
+
+    if (!CM_AABB2_ContainsAABB_F32(box, inner))
+        return 15;
+
+    if (CM_AABB2_ContainsAABB_F32(inner, box))
+        return 16;
+
+    /* Intersects AABB */
+
+    CM_AABB2F32 touching = {
+        .min = {10.0f, 5.0f},
+        .max = {15.0f, 15.0f}
+    };
+
+    if (!CM_AABB2_IntersectsAABB_F32(box, touching))
+        return 17;
+
+    CM_AABB2F32 separate = {
+        .min = {11.0f, 21.0f},
+        .max = {15.0f, 25.0f}
+    };
+
+    if (CM_AABB2_IntersectsAABB_F32(box, separate))
+        return 18;
+
+    /* Merge */
+
+    CM_AABB2F32 merged;
+
+    if (!CM_AABB2_MergeF32(box, separate, &merged))
+        return 19;
+
+    if (merged.min.x != 0.0f || merged.min.y != 0.0f ||
+        merged.max.x != 15.0f || merged.max.y != 25.0f)
+        return 20;
+
+    /* Invalid AABB */
+
+    CM_AABB2F32 invalid = {
+        .min = {10.0f, 0.0f},
+        .max = {0.0f, 20.0f}
+    };
+
+    if (CM_AABB2_IsValidF32(invalid))
+        return 23;
+
+    result = 123.0f;
+
+    if (CM_AABB2_AreaF32(invalid, &result))
+        return 24;
+
+    if (result != 123.0f)
+        return 25;
+
+    /* NULL Outputs */
+
+    if (CM_AABB2_SizeF32(box, NULL))
+        return 26;
+
+    if (CM_AABB2_CenterF32(box, NULL))
+        return 27;
+
+    if (CM_AABB2_AreaF32(box, NULL))
+        return 28;
+
+    if (CM_AABB2_ClosestPointF32(
+            box, (CM_Point2F32){1.0f, 1.0f}, NULL))
+        return 29;
+
+    if (CM_AABB2_DistanceToPointF32(
+            box, (CM_Point2F32){1.0f, 1.0f}, NULL))
+        return 30;
+
+    if (CM_AABB2_MergeF32(box, inner, NULL))
+        return 31;
+
+    /* Invalid Point */
+
+    if (CM_AABB2_ContainsPointF32(
+            box, (CM_Point2F32){NAN, 1.0f}))
+        return 32;
+
+    if (CM_AABB2_ClosestPointF32(
+            box, (CM_Point2F32){INFINITY, 1.0f}, &output))
+        return 33;
+
+    return 0;
+}
+
+
+static int CM_Test_AABB2_F64(void)
+{
+    CM_AABB2F64 box = {
+        .min = { 0.0, 0.0 },
+        .max = { 10.0, 20.0 }
+    };
+
+    CM_Point2F64 point;
+    CM_Point2F64 output = { -99.0, -99.0 };
+    CM_Float64 result = -1.0;
+
+    /* Validation */
+
+    if (!CM_AABB2_IsValidF64(box))
+        return 1;
+
+    /* Size */
+
+    if (!CM_AABB2_SizeF64(box, &point))
+        return 2;
+
+    if (point.x != 10.0 || point.y != 20.0)
+        return 3;
+
+    /* Center */
+
+    if (!CM_AABB2_CenterF64(box, &point))
+        return 4;
+
+    if (point.x != 5.0 || point.y != 10.0)
+        return 5;
+
+    /* Area */
+
+    if (!CM_AABB2_AreaF64(box, &result))
+        return 6;
+
+    if (result != 200.0)
+        return 7;
+
+    /* Contains Point */
+
+    if (!CM_AABB2_ContainsPointF64(box, (CM_Point2F64){5.0, 10.0}))
+        return 8;
+
+    if (!CM_AABB2_ContainsPointF64(box, (CM_Point2F64){0.0, 0.0}))
+        return 9;
+
+    if (CM_AABB2_ContainsPointF64(box, (CM_Point2F64){11.0, 10.0}))
+        return 10;
+
+    /* Closest Point */
+
+    if (!CM_AABB2_ClosestPointF64(
+            box,
+            (CM_Point2F64){15.0, 25.0},
+            &output))
+        return 11;
+
+    if (output.x != 10.0 || output.y != 20.0)
+        return 12;
+
+    /* Distance To Point */
+
+    if (!CM_AABB2_DistanceToPointF64(
+            box,
+            (CM_Point2F64){13.0, 24.0},
+            &result))
+        return 13;
+
+    if (fabs(result - 5.0) > 1e-12)
+        return 14;
+
+    /* Contains AABB */
+
+    CM_AABB2F64 inner = {
+        .min = {2.0, 3.0},
+        .max = {8.0, 15.0}
+    };
+
+    if (!CM_AABB2_ContainsAABB_F64(box, inner))
+        return 15;
+
+    if (CM_AABB2_ContainsAABB_F64(inner, box))
+        return 16;
+
+    /* Intersects AABB */
+
+    CM_AABB2F64 touching = {
+        .min = {10.0, 5.0},
+        .max = {15.0, 15.0}
+    };
+
+    if (!CM_AABB2_IntersectsAABB_F64(box, touching))
+        return 17;
+
+    CM_AABB2F64 separate = {
+        .min = {11.0, 21.0},
+        .max = {15.0, 25.0}
+    };
+
+    if (CM_AABB2_IntersectsAABB_F64(box, separate))
+        return 18;
+
+    /* Merge */
+
+    CM_AABB2F64 merged;
+
+    if (!CM_AABB2_MergeF64(box, separate, &merged))
+        return 19;
+
+    if (merged.min.x != 0.0 || merged.min.y != 0.0 ||
+        merged.max.x != 15.0 || merged.max.y != 25.0)
+        return 20;
+
+    /* Invalid AABB */
+
+    CM_AABB2F64 invalid = {
+        .min = {10.0, 0.0},
+        .max = {0.0, 20.0}
+    };
+
+    if (CM_AABB2_IsValidF64(invalid))
+        return 21;
+
+    result = 123.0;
+
+    if (CM_AABB2_AreaF64(invalid, &result))
+        return 22;
+
+    if (result != 123.0)
+        return 23;
+
+    /* NULL Outputs */
+
+    if (CM_AABB2_SizeF64(box, NULL))
+        return 24;
+
+    if (CM_AABB2_CenterF64(box, NULL))
+        return 25;
+
+    if (CM_AABB2_AreaF64(box, NULL))
+        return 26;
+
+    if (CM_AABB2_ClosestPointF64(
+            box, (CM_Point2F64){1.0, 1.0}, NULL))
+        return 27;
+
+    if (CM_AABB2_DistanceToPointF64(
+            box, (CM_Point2F64){1.0, 1.0}, NULL))
+        return 28;
+
+    if (CM_AABB2_MergeF64(box, inner, NULL))
+        return 29;
+
+    /* Invalid Point */
+
+    if (CM_AABB2_ContainsPointF64(
+            box, (CM_Point2F64){NAN, 1.0}))
+        return 30;
+
+    if (CM_AABB2_ClosestPointF64(
+            box, (CM_Point2F64){INFINITY, 1.0}, &output))
+        return 31;
+
+    /* Extreme Center */
+
+    CM_AABB2F64 extreme = {
+        .min = {-DBL_MAX, -DBL_MAX},
+        .max = { DBL_MAX,  DBL_MAX}
+    };
+
+    if (!CM_AABB2_CenterF64(extreme, &point))
+        return 32;
+
+    if (point.x != 0.0 || point.y != 0.0)
+        return 33;
+
+    return 0;
+}
+
+
+static int CM_Test_AABB3_F32(void)
+{
+    CM_AABB3F32 box = {
+        .min = {0.0f, 0.0f, 0.0f},
+        .max = {10.0f, 20.0f, 30.0f}
+    };
+
+    CM_Point3F32 point;
+    CM_Point3F32 output = {-99.0f, -99.0f, -99.0f};
+    CM_Float32 result = -1.0f;
+
+    /* Validation */
+
+    if (!CM_AABB3_IsValidF32(box))
+        return 1;
+
+    /* Size */
+
+    if (!CM_AABB3_SizeF32(box, &point))
+        return 2;
+
+    if (point.x != 10.0f || point.y != 20.0f || point.z != 30.0f)
+        return 3;
+
+    /* Center */
+
+    if (!CM_AABB3_CenterF32(box, &point))
+        return 4;
+
+    if (point.x != 5.0f || point.y != 10.0f || point.z != 15.0f)
+        return 5;
+
+    /* Volume */
+
+    if (!CM_AABB3_VolumeF32(box, &result))
+        return 6;
+
+    if (result != 6000.0f)
+        return 7;
+
+    /* Contains Point */
+
+    if (!CM_AABB3_ContainsPointF32(box, (CM_Point3F32){5.0f, 10.0f, 15.0f}))
+        return 8;
+
+    if (!CM_AABB3_ContainsPointF32(box, (CM_Point3F32){0.0f, 0.0f, 0.0f}))
+        return 9;
+
+    if (CM_AABB3_ContainsPointF32(box, (CM_Point3F32){11.0f, 10.0f, 15.0f}))
+        return 10;
+
+    /* Closest Point */
+
+    if (!CM_AABB3_ClosestPointF32(
+            box,
+            (CM_Point3F32){15.0f, 25.0f, 40.0f},
+            &output))
+        return 11;
+
+    if (output.x != 10.0f || output.y != 20.0f || output.z != 30.0f)
+        return 12;
+
+    /* Distance To Point */
+
+    if (!CM_AABB3_DistanceToPointF32(
+            box,
+            (CM_Point3F32){13.0f, 24.0f, 42.0f},
+            &result))
+        return 13;
+
+    if (fabsf(result - 13.0f) > 0.0001f)
+        return 14;
+
+    /* Contains AABB */
+
+    CM_AABB3F32 inner = {
+        .min = {2.0f, 3.0f, 4.0f},
+        .max = {8.0f, 15.0f, 25.0f}
+    };
+
+    if (!CM_AABB3_ContainsAABB_F32(box, inner))
+        return 15;
+
+    if (CM_AABB3_ContainsAABB_F32(inner, box))
+        return 16;
+
+    /* Intersects AABB */
+
+    CM_AABB3F32 touching = {
+        .min = {10.0f, 5.0f, 5.0f},
+        .max = {15.0f, 15.0f, 25.0f}
+    };
+
+    if (!CM_AABB3_IntersectsAABB_F32(box, touching))
+        return 17;
+
+    CM_AABB3F32 separate = {
+        .min = {11.0f, 21.0f, 31.0f},
+        .max = {15.0f, 25.0f, 35.0f}
+    };
+
+    if (CM_AABB3_IntersectsAABB_F32(box, separate))
+        return 18;
+
+    /* Merge */
+
+    CM_AABB3F32 merged;
+
+    if (!CM_AABB3_MergeF32(box, separate, &merged))
+        return 19;
+
+    if (merged.min.x != 0.0f || merged.min.y != 0.0f ||
+        merged.min.z != 0.0f || merged.max.x != 15.0f ||
+        merged.max.y != 25.0f || merged.max.z != 35.0f)
+        return 20;
+
+    /* Invalid AABB */
+
+    CM_AABB3F32 invalid = {
+        .min = {10.0f, 0.0f, 0.0f},
+        .max = {0.0f, 20.0f, 30.0f}
+    };
+
+    if (CM_AABB3_IsValidF32(invalid))
+        return 21;
+
+    result = 123.0f;
+
+    if (CM_AABB3_VolumeF32(invalid, &result))
+        return 22;
+
+    if (result != 123.0f)
+        return 23;
+
+    /* NULL Outputs */
+
+    if (CM_AABB3_SizeF32(box, NULL))
+        return 24;
+
+    if (CM_AABB3_CenterF32(box, NULL))
+        return 25;
+
+    if (CM_AABB3_VolumeF32(box, NULL))
+        return 26;
+
+    if (CM_AABB3_ClosestPointF32(
+            box, (CM_Point3F32){1.0f, 1.0f, 1.0f}, NULL))
+        return 27;
+
+    if (CM_AABB3_DistanceToPointF32(
+            box, (CM_Point3F32){1.0f, 1.0f, 1.0f}, NULL))
+        return 28;
+
+    if (CM_AABB3_MergeF32(box, inner, NULL))
+        return 29;
+
+    /* Invalid Point */
+
+    if (CM_AABB3_ContainsPointF32(
+            box, (CM_Point3F32){NAN, 1.0f, 1.0f}))
+        return 30;
+
+    if (CM_AABB3_ClosestPointF32(
+            box, (CM_Point3F32){1.0f, INFINITY, 1.0f}, &output))
+        return 31;
+
+    /* Extreme Center */
+
+    CM_AABB3F32 extreme = {
+        .min = {-FLT_MAX, -FLT_MAX, -FLT_MAX},
+        .max = { FLT_MAX,  FLT_MAX,  FLT_MAX}
+    };
+
+    if (!CM_AABB3_CenterF32(extreme, &point))
+        return 32;
+
+    if (point.x != 0.0f || point.y != 0.0f || point.z != 0.0f)
+        return 33;
+
+    return 0;
+}
+
+
+static int CM_Test_AABB3_F64(void)
+{
+    CM_AABB3F64 box = {
+        .min = {0.0, 0.0, 0.0},
+        .max = {10.0, 20.0, 30.0}
+    };
+
+    CM_Point3F64 point;
+    CM_Point3F64 output = {-99.0, -99.0, -99.0};
+    CM_Float64 result = -1.0;
+
+    /* Validation */
+
+    if (!CM_AABB3_IsValidF64(box))
+        return 1;
+
+    /* Size */
+
+    if (!CM_AABB3_SizeF64(box, &point))
+        return 2;
+
+    if (point.x != 10.0 || point.y != 20.0 || point.z != 30.0)
+        return 3;
+
+    /* Center */
+
+    if (!CM_AABB3_CenterF64(box, &point))
+        return 4;
+
+    if (point.x != 5.0 || point.y != 10.0 || point.z != 15.0)
+        return 5;
+
+    /* Volume */
+
+    if (!CM_AABB3_VolumeF64(box, &result))
+        return 6;
+
+    if (result != 6000.0)
+        return 7;
+
+    /* Contains Point */
+
+    if (!CM_AABB3_ContainsPointF64(box, (CM_Point3F64){5.0, 10.0, 15.0}))
+        return 8;
+
+    if (!CM_AABB3_ContainsPointF64(box, (CM_Point3F64){0.0, 0.0, 0.0}))
+        return 9;
+
+    if (CM_AABB3_ContainsPointF64(box, (CM_Point3F64){11.0, 10.0, 15.0}))
+        return 10;
+
+    /* Closest Point */
+
+    if (!CM_AABB3_ClosestPointF64(
+            box,
+            (CM_Point3F64){15.0, 25.0, 40.0},
+            &output))
+        return 11;
+
+    if (output.x != 10.0 || output.y != 20.0 || output.z != 30.0)
+        return 12;
+
+    /* Distance To Point */
+
+    if (!CM_AABB3_DistanceToPointF64(
+            box,
+            (CM_Point3F64){13.0, 24.0, 42.0},
+            &result))
+        return 13;
+
+    if (fabs(result - 13.0) > 1e-12)
+        return 14;
+
+    /* Contains AABB */
+
+    CM_AABB3F64 inner = {
+        .min = {2.0, 3.0, 4.0},
+        .max = {8.0, 15.0, 25.0}
+    };
+
+    if (!CM_AABB3_ContainsAABB_F64(box, inner))
+        return 15;
+
+    if (CM_AABB3_ContainsAABB_F64(inner, box))
+        return 16;
+
+    /* Intersects AABB */
+
+    CM_AABB3F64 touching = {
+        .min = {10.0, 5.0, 5.0},
+        .max = {15.0, 15.0, 25.0}
+    };
+
+    if (!CM_AABB3_IntersectsAABB_F64(box, touching))
+        return 17;
+
+    CM_AABB3F64 separate = {
+        .min = {11.0, 21.0, 31.0},
+        .max = {15.0, 25.0, 35.0}
+    };
+
+    if (CM_AABB3_IntersectsAABB_F64(box, separate))
+        return 18;
+
+    /* Merge */
+
+    CM_AABB3F64 merged;
+
+    if (!CM_AABB3_MergeF64(box, separate, &merged))
+        return 19;
+
+    if (merged.min.x != 0.0 || merged.min.y != 0.0 ||
+        merged.min.z != 0.0 || merged.max.x != 15.0 ||
+        merged.max.y != 25.0 || merged.max.z != 35.0)
+        return 20;
+
+    /* Invalid AABB */
+
+    CM_AABB3F64 invalid = {
+        .min = {10.0, 0.0, 0.0},
+        .max = {0.0, 20.0, 30.0}
+    };
+
+    if (CM_AABB3_IsValidF64(invalid))
+        return 21;
+
+    result = 123.0;
+
+    if (CM_AABB3_VolumeF64(invalid, &result))
+        return 22;
+
+    if (result != 123.0)
+        return 23;
+
+    /* NULL Outputs */
+
+    if (CM_AABB3_SizeF64(box, NULL))
+        return 24;
+
+    if (CM_AABB3_CenterF64(box, NULL))
+        return 25;
+
+    if (CM_AABB3_VolumeF64(box, NULL))
+        return 26;
+
+    if (CM_AABB3_ClosestPointF64(
+            box, (CM_Point3F64){1.0, 1.0, 1.0}, NULL))
+        return 27;
+
+    if (CM_AABB3_DistanceToPointF64(
+            box, (CM_Point3F64){1.0, 1.0, 1.0}, NULL))
+        return 28;
+
+    if (CM_AABB3_MergeF64(box, inner, NULL))
+        return 29;
+
+    /* Invalid Point */
+
+    if (CM_AABB3_ContainsPointF64(
+            box, (CM_Point3F64){NAN, 1.0, 1.0}))
+        return 30;
+
+    if (CM_AABB3_ClosestPointF64(
+            box, (CM_Point3F64){1.0, INFINITY, 1.0}, &output))
+        return 31;
+
+    /* Extreme Center */
+
+    CM_AABB3F64 extreme = {
+        .min = {-DBL_MAX, -DBL_MAX, -DBL_MAX},
+        .max = { DBL_MAX,  DBL_MAX,  DBL_MAX}
+    };
+
+    if (!CM_AABB3_CenterF64(extreme, &point))
+        return 32;
+
+    if (point.x != 0.0 || point.y != 0.0 || point.z != 0.0)
+        return 33;
+
+    return 0;
+}
+
 int main(void)
 {
     /* Point */
@@ -4704,6 +5421,14 @@ int main(void)
 
     assert(CM_Test_Circle_F32() == 0);
     assert(CM_Test_Circle_F64() == 0);
+
+    /* AABB */
+
+    assert(CM_Test_AABB2_F32() == 0);
+    assert(CM_Test_AABB2_F64() == 0);
+
+    assert(CM_Test_AABB3_F32() == 0);
+    assert(CM_Test_AABB3_F64() == 0);
 
     return 0;
 }
