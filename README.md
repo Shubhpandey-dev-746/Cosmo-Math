@@ -24,8 +24,8 @@
 | **Vector** | ✅ Ready | [Vector Docs](Modules/Vector/README.md) | `Vector2`, `Vector3`, `Vector4` arithmetic, dot/cross, length, distance, `Lerp`/`Nlerp`/`Slerp` |
 | **Matrix** | ✅ Ready | [Matrix Docs](Modules/Matrix/README.md) | Matrix operations, determinants, inverses, and linear transformations |
 | **Quaternion** | ✅ Ready | [Quaternion Docs](Modules/Quaternion/README.md) | 3D rotations, spherical interpolation (`Slerp`), and Euler/Matrix conversions |
-| **Geometry** | 🚧 Active | [Geometry Docs](Modules/Geometry/README.md) | Rays, planes, AABBs, bounding spheres, and spatial intersection tests |
-| **Transform** | 📋 Planned | *Coming Soon* | Unified 3D spatial transforms, parent-child hierarchies, and camera projections |
+| **Geometry** | ✅ Ready | [Geometry Docs](Modules/Geometry/README.md) | Rays, planes, AABBs, bounding spheres, and spatial intersection tests |
+| **Transform** | Active | [Geometry Docs](modules/Transform/README.md) | Unified 3D spatial transforms, parent-child hierarchies, and camera projections |
 
 ---
 
