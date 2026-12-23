@@ -9,6 +9,7 @@ add_library(CosmoMathGeometry STATIC
     Source/Circle.c
     Source/AABB.c
     Source/OBB.c
+    Source/Triangle.c
 )
 
 target_include_directories(CosmoMathGeometry

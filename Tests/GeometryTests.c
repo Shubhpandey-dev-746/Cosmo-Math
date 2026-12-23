@@ -4502,6 +4502,752 @@ static int CM_Test_Circle_F64(void)
     return 0;
 }
 
+static int CM_Test_Triangle2_F32(void)
+{
+    const CM_Triangle2F32 triangle = {
+        .a = { 0.0f, 0.0f },
+        .b = { 4.0f, 0.0f },
+        .c = { 0.0f, 3.0f }
+    };
+
+    CM_Float32 scalar = -1.0f;
+    CM_Point2F32 point;
+    CM_Point2F32 closest = { -99.0f, -99.0f };
+    CM_Point2F32 centroid = { -99.0f, -99.0f };
+    CM_Vector3F32 barycentric = { -99.0f, -99.0f, -99.0f };
+
+    /* Validation */
+
+    if (!CM_Triangle2_IsValidF32(triangle))
+        return 1;
+
+    /* Area */
+
+    if (!CM_Triangle2_AreaF32(triangle, &scalar))
+        return 2;
+
+    if (fabsf(scalar - 6.0f) > 0.0001f)
+        return 3;
+
+    /* Perimeter */
+
+    if (!CM_Triangle2_PerimeterF32(triangle, &scalar))
+        return 4;
+
+    if (fabsf(scalar - 12.0f) > 0.0001f)
+        return 5;
+
+    /* Centroid */
+
+    if (!CM_Triangle2_CentroidF32(triangle, &centroid))
+        return 6;
+
+    if (fabsf(centroid.x - (4.0f / 3.0f)) > 0.0001f ||
+        fabsf(centroid.y - 1.0f) > 0.0001f)
+        return 7;
+
+    /* Barycentric Coordinates */
+
+    point = (CM_Point2F32){ 1.0f, 1.0f };
+
+    if (!CM_Triangle2_BarycentricCoordinatesF32(
+            triangle, point, &barycentric))
+        return 8;
+
+    if (fabsf(barycentric.x - (5.0f / 12.0f)) > 0.0001f ||
+        fabsf(barycentric.y - 0.25f) > 0.0001f ||
+        fabsf(barycentric.z - (1.0f / 3.0f)) > 0.0001f)
+        return 9;
+
+    /* Contains Point */
+
+    if (!CM_Triangle2_ContainsPointF32(triangle, point))
+        return 10;
+
+    point = (CM_Point2F32){ 5.0f, 5.0f };
+
+    if (CM_Triangle2_ContainsPointF32(triangle, point))
+        return 11;
+
+    /* Boundary and Near-Outside Cases */
+
+    point = (CM_Point2F32){ 0.0f, 0.0f };
+
+    if (!CM_Triangle2_ContainsPointF32(triangle, point))
+        return 18;
+
+    point = (CM_Point2F32){ 2.0f, 0.0f };
+
+    if (!CM_Triangle2_ContainsPointF32(triangle, point))
+        return 19;
+
+    point = (CM_Point2F32){ 2.0f, -0.001f };
+
+    if (CM_Triangle2_ContainsPointF32(triangle, point))
+        return 20;
+
+    /* Closest Point */
+
+    point = (CM_Point2F32){ 5.0f, 0.0f };
+
+    if (!CM_Triangle2_ClosestPointF32(triangle, point, &closest))
+        return 12;
+
+    if (fabsf(closest.x - 4.0f) > 0.0001f ||
+        fabsf(closest.y) > 0.0001f)
+        return 13;
+
+    /* Distance */
+
+    if (!CM_Triangle2_DistanceToPointF32(triangle, point, &scalar))
+        return 14;
+
+    if (fabsf(scalar - 1.0f) > 0.0001f)
+        return 15;
+
+    /* Distant Point Barycentric Regression */
+
+    point = (CM_Point2F32){ 1.0e30f, 1.0e30f };
+
+    if (!CM_Triangle2_BarycentricCoordinatesF32(
+            (CM_Triangle2F32){
+                .a = { 0.0f, 0.0f },
+                .b = { 1.0f, 0.0f },
+                .c = { 0.0f, 1.0f }
+            },
+            point,
+            &barycentric))
+        return 16;
+
+    if (fabsf(barycentric.x + 2.0e30f) > 1.0e25f ||
+        fabsf(barycentric.y - 1.0e30f) > 1.0e25f ||
+        fabsf(barycentric.z - 1.0e30f) > 1.0e25f)
+        return 17;
+
+    return 0;
+}
+
+static int CM_Test_Triangle2_F64(void)
+{
+    const CM_Triangle2F64 triangle = {
+        .a = { 0.0, 0.0 },
+        .b = { 4.0, 0.0 },
+        .c = { 0.0, 3.0 }
+    };
+
+    CM_Float64 scalar = -1.0;
+    CM_Point2F64 point;
+    CM_Point2F64 closest = { -99.0, -99.0 };
+    CM_Point2F64 centroid = { -99.0, -99.0 };
+    CM_Vector3F64 barycentric = { -99.0, -99.0, -99.0 };
+
+    /* Validation */
+
+    if (!CM_Triangle2_IsValidF64(triangle))
+        return 1;
+
+    /* Area */
+
+    if (!CM_Triangle2_AreaF64(triangle, &scalar))
+        return 2;
+
+    if (fabs(scalar - 6.0) > 1e-10)
+        return 3;
+
+    /* Perimeter */
+
+    if (!CM_Triangle2_PerimeterF64(triangle, &scalar))
+        return 4;
+
+    if (fabs(scalar - 12.0) > 1e-10)
+        return 5;
+
+    /* Centroid */
+
+    if (!CM_Triangle2_CentroidF64(triangle, &centroid))
+        return 6;
+
+    if (fabs(centroid.x - (4.0 / 3.0)) > 1e-10 ||
+        fabs(centroid.y - 1.0) > 1e-10)
+        return 7;
+
+    /* Barycentric Coordinates */
+
+    point = (CM_Point2F64){ 1.0, 1.0 };
+
+    if (!CM_Triangle2_BarycentricCoordinatesF64(
+            triangle, point, &barycentric))
+        return 8;
+
+    if (fabs(barycentric.x - (5.0 / 12.0)) > 1e-10 ||
+        fabs(barycentric.y - 0.25) > 1e-10 ||
+        fabs(barycentric.z - (1.0 / 3.0)) > 1e-10)
+        return 9;
+
+    /* Contains Point */
+
+    if (!CM_Triangle2_ContainsPointF64(triangle, point))
+        return 10;
+
+    point = (CM_Point2F64){ 5.0, 5.0 };
+
+    if (CM_Triangle2_ContainsPointF64(triangle, point))
+        return 11;
+
+    /* Boundary and Near-Outside Cases */
+
+    point = (CM_Point2F64){ 0.0, 0.0 };
+
+    if (!CM_Triangle2_ContainsPointF64(triangle, point))
+        return 18;
+
+    point = (CM_Point2F64){ 2.0, 0.0 };
+
+    if (!CM_Triangle2_ContainsPointF64(triangle, point))
+        return 19;
+
+    point = (CM_Point2F64){ 2.0, -0.000000001 };
+
+    if (CM_Triangle2_ContainsPointF64(triangle, point))
+        return 20;
+
+    /* Closest Point */
+
+    point = (CM_Point2F64){ 5.0, 0.0 };
+
+    if (!CM_Triangle2_ClosestPointF64(triangle, point, &closest))
+        return 12;
+
+    if (fabs(closest.x - 4.0) > 1e-10 ||
+        fabs(closest.y) > 1e-10)
+        return 13;
+
+    /* Distance */
+
+    if (!CM_Triangle2_DistanceToPointF64(triangle, point, &scalar))
+        return 14;
+
+    if (fabs(scalar - 1.0) > 1e-10)
+        return 15;
+
+    /* Distant Point Barycentric Regression */
+
+    point = (CM_Point2F64){ 1.0e150, 1.0e150 };
+
+    if (!CM_Triangle2_BarycentricCoordinatesF64(
+            (CM_Triangle2F64){
+                .a = { 0.0, 0.0 },
+                .b = { 1.0, 0.0 },
+                .c = { 0.0, 1.0 }
+            },
+            point,
+            &barycentric))
+        return 16;
+
+    if (fabs(barycentric.x + 2.0e150) > 1.0e145 ||
+        fabs(barycentric.y - 1.0e150) > 1.0e145 ||
+        fabs(barycentric.z - 1.0e150) > 1.0e145)
+        return 17;
+
+    return 0;
+}
+
+static int CM_Test_Triangle3_F32(void)
+{
+    const CM_Triangle3F32 triangle = {
+        .a = { 0.0f, 0.0f, 0.0f },
+        .b = { 4.0f, 0.0f, 0.0f },
+        .c = { 0.0f, 3.0f, 0.0f }
+    };
+
+    CM_Float32 scalar = -1.0f;
+    CM_Point3F32 point;
+    CM_Point3F32 closest = { -99.0f, -99.0f, -99.0f };
+    CM_Point3F32 centroid = { -99.0f, -99.0f, -99.0f };
+    CM_Vector3F32 normal = { -99.0f, -99.0f, -99.0f };
+    CM_Vector3F32 barycentric = { -99.0f, -99.0f, -99.0f };
+
+    /* Validation */
+
+    if (!CM_Triangle3_IsValidF32(triangle))
+        return 1;
+
+    /* Area */
+
+    if (!CM_Triangle3_AreaF32(triangle, &scalar))
+        return 2;
+
+    if (fabsf(scalar - 6.0f) > 0.0001f)
+        return 3;
+
+    /* Perimeter */
+
+    if (!CM_Triangle3_PerimeterF32(triangle, &scalar))
+        return 4;
+
+    if (fabsf(scalar - 12.0f) > 0.0001f)
+        return 5;
+
+    /* Centroid */
+
+    if (!CM_Triangle3_CentroidF32(triangle, &centroid))
+        return 6;
+
+    if (fabsf(centroid.x - (4.0f / 3.0f)) > 0.0001f ||
+        fabsf(centroid.y - 1.0f) > 0.0001f ||
+        fabsf(centroid.z) > 0.0001f)
+        return 7;
+
+    /* Normal */
+
+    if (!CM_Triangle3_NormalF32(triangle, &normal))
+        return 8;
+
+    if (fabsf(normal.x) > 0.0001f ||
+        fabsf(normal.y) > 0.0001f ||
+        fabsf(normal.z - 1.0f) > 0.0001f)
+        return 9;
+
+    /* Barycentric Coordinates */
+
+    point = (CM_Point3F32){ 1.0f, 1.0f, 0.0f };
+
+    if (!CM_Triangle3_BarycentricCoordinatesF32(
+            triangle, point, &barycentric))
+        return 10;
+
+    if (fabsf(barycentric.x - (5.0f / 12.0f)) > 0.0001f ||
+        fabsf(barycentric.y - 0.25f) > 0.0001f ||
+        fabsf(barycentric.z - (1.0f / 3.0f)) > 0.0001f)
+        return 11;
+
+    /* Contains Point */
+
+    if (!CM_Triangle3_ContainsPointF32(triangle, point))
+        return 12;
+
+    point = (CM_Point3F32){ 1.0f, 1.0f, 1.0f };
+
+    if (CM_Triangle3_ContainsPointF32(triangle, point))
+        return 13;
+
+    /* Boundary and Near-Outside Cases */
+
+    point = (CM_Point3F32){ 0.0f, 0.0f, 0.0f };
+
+    if (!CM_Triangle3_ContainsPointF32(triangle, point))
+        return 20;
+
+    point = (CM_Point3F32){ 2.0f, 0.0f, 0.0f };
+
+    if (!CM_Triangle3_ContainsPointF32(triangle, point))
+        return 21;
+
+    point = (CM_Point3F32){ 2.0f, -0.001f, 0.0f };
+
+    if (CM_Triangle3_ContainsPointF32(triangle, point))
+        return 22;
+
+    /* Closest Point */
+
+    point = (CM_Point3F32){ 5.0f, 0.0f, 2.0f };
+
+    if (!CM_Triangle3_ClosestPointF32(triangle, point, &closest))
+        return 14;
+
+    if (fabsf(closest.x - 4.0f) > 0.0001f ||
+        fabsf(closest.y) > 0.0001f ||
+        fabsf(closest.z) > 0.0001f)
+        return 15;
+
+    /* Distance */
+
+    if (!CM_Triangle3_DistanceToPointF32(triangle, point, &scalar))
+        return 16;
+
+    if (fabsf(scalar - sqrtf(5.0f)) > 0.0001f)
+        return 17;
+
+    /* Distant Point Barycentric Regression */
+
+    point = (CM_Point3F32){ 1.0e30f, 1.0e30f, 0.0f };
+
+    if (!CM_Triangle3_BarycentricCoordinatesF32(
+            (CM_Triangle3F32){
+                .a = { 0.0f, 0.0f, 0.0f },
+                .b = { 1.0f, 0.0f, 0.0f },
+                .c = { 0.0f, 1.0f, 0.0f }
+            },
+            point,
+            &barycentric))
+        return 18;
+
+    if (fabsf(barycentric.x + 2.0e30f) > 1.0e25f ||
+        fabsf(barycentric.y - 1.0e30f) > 1.0e25f ||
+        fabsf(barycentric.z - 1.0e30f) > 1.0e25f)
+        return 19;
+
+    return 0;
+}
+
+static int CM_Test_Triangle3_F64(void)
+{
+    const CM_Triangle3F64 triangle = {
+        .a = { 0.0, 0.0, 0.0 },
+        .b = { 4.0, 0.0, 0.0 },
+        .c = { 0.0, 3.0, 0.0 }
+    };
+
+    CM_Float64 scalar = -1.0;
+    CM_Point3F64 point;
+    CM_Point3F64 closest = { -99.0, -99.0, -99.0 };
+    CM_Point3F64 centroid = { -99.0, -99.0, -99.0 };
+    CM_Vector3F64 normal = { -99.0, -99.0, -99.0 };
+    CM_Vector3F64 barycentric = { -99.0, -99.0, -99.0 };
+
+    /* Validation */
+
+    if (!CM_Triangle3_IsValidF64(triangle))
+        return 1;
+
+    /* Area */
+
+    if (!CM_Triangle3_AreaF64(triangle, &scalar))
+        return 2;
+
+    if (fabs(scalar - 6.0) > 1e-10)
+        return 3;
+
+    /* Perimeter */
+
+    if (!CM_Triangle3_PerimeterF64(triangle, &scalar))
+        return 4;
+
+    if (fabs(scalar - 12.0) > 1e-10)
+        return 5;
+
+    /* Centroid */
+
+    if (!CM_Triangle3_CentroidF64(triangle, &centroid))
+        return 6;
+
+    if (fabs(centroid.x - (4.0 / 3.0)) > 1e-10 ||
+        fabs(centroid.y - 1.0) > 1e-10 ||
+        fabs(centroid.z) > 1e-10)
+        return 7;
+
+    /* Normal */
+
+    if (!CM_Triangle3_NormalF64(triangle, &normal))
+        return 8;
+
+    if (fabs(normal.x) > 1e-10 ||
+        fabs(normal.y) > 1e-10 ||
+        fabs(normal.z - 1.0) > 1e-10)
+        return 9;
+
+    /* Barycentric Coordinates */
+
+    point = (CM_Point3F64){ 1.0, 1.0, 0.0 };
+
+    if (!CM_Triangle3_BarycentricCoordinatesF64(
+            triangle, point, &barycentric))
+        return 10;
+
+    if (fabs(barycentric.x - (5.0 / 12.0)) > 1e-10 ||
+        fabs(barycentric.y - 0.25) > 1e-10 ||
+        fabs(barycentric.z - (1.0 / 3.0)) > 1e-10)
+        return 11;
+
+    /* Contains Point */
+
+    if (!CM_Triangle3_ContainsPointF64(triangle, point))
+        return 12;
+
+    point = (CM_Point3F64){ 1.0, 1.0, 1.0 };
+
+    if (CM_Triangle3_ContainsPointF64(triangle, point))
+        return 13;
+
+    /* Boundary and Near-Outside Cases */
+
+    point = (CM_Point3F64){ 0.0, 0.0, 0.0 };
+
+    if (!CM_Triangle3_ContainsPointF64(triangle, point))
+        return 20;
+
+    point = (CM_Point3F64){ 2.0, 0.0, 0.0 };
+
+    if (!CM_Triangle3_ContainsPointF64(triangle, point))
+        return 21;
+
+    point = (CM_Point3F64){ 2.0, -0.000000001, 0.0 };
+
+    if (CM_Triangle3_ContainsPointF64(triangle, point))
+        return 22;
+
+    /* Closest Point */
+
+    point = (CM_Point3F64){ 5.0, 0.0, 2.0 };
+
+    if (!CM_Triangle3_ClosestPointF64(triangle, point, &closest))
+        return 14;
+
+    if (fabs(closest.x - 4.0) > 1e-10 ||
+        fabs(closest.y) > 1e-10 ||
+        fabs(closest.z) > 1e-10)
+        return 15;
+
+    /* Distance */
+
+    if (!CM_Triangle3_DistanceToPointF64(triangle, point, &scalar))
+        return 16;
+
+    if (fabs(scalar - sqrt(5.0)) > 1e-10)
+        return 17;
+
+    /* Distant Point Barycentric Regression */
+
+    point = (CM_Point3F64){ 1.0e150, 1.0e150, 0.0 };
+
+    if (!CM_Triangle3_BarycentricCoordinatesF64(
+            (CM_Triangle3F64){
+                .a = { 0.0, 0.0, 0.0 },
+                .b = { 1.0, 0.0, 0.0 },
+                .c = { 0.0, 1.0, 0.0 }
+            },
+            point,
+            &barycentric))
+        return 18;
+
+    if (fabs(barycentric.x + 2.0e150) > 1.0e145 ||
+        fabs(barycentric.y - 1.0e150) > 1.0e145 ||
+        fabs(barycentric.z - 1.0e150) > 1.0e145)
+        return 19;
+
+    return 0;
+}
+
+static int CM_Test_Triangle_InvalidInputs(void)
+{
+    const CM_Triangle2F64 valid2 = {
+        .a = { 0.0, 0.0 },
+        .b = { 4.0, 0.0 },
+        .c = { 0.0, 3.0 }
+    };
+
+    const CM_Triangle3F64 valid3 = {
+        .a = { 0.0, 0.0, 0.0 },
+        .b = { 4.0, 0.0, 0.0 },
+        .c = { 0.0, 3.0, 0.0 }
+    };
+
+    const CM_Triangle2F64 degenerate2 = {
+        .a = { 0.0, 0.0 },
+        .b = { 1.0, 1.0 },
+        .c = { 2.0, 2.0 }
+    };
+
+    const CM_Triangle3F64 degenerate3 = {
+        .a = { 0.0, 0.0, 0.0 },
+        .b = { 1.0, 1.0, 1.0 },
+        .c = { 2.0, 2.0, 2.0 }
+    };
+
+    CM_Float64 scalar = 123.0;
+    CM_Point2F64 point2 = { 1.0, 1.0 };
+    CM_Point2F64 output2 = { -99.0, -99.0 };
+    CM_Point3F64 point3 = { 1.0, 1.0, 0.0 };
+    CM_Point3F64 output3 = { -99.0, -99.0, -99.0 };
+    CM_Vector3F64 barycentric = { -99.0, -99.0, -99.0 };
+    CM_Vector3F64 normal = { -99.0, -99.0, -99.0 };
+
+    /* NULL Outputs */
+
+    if (CM_Triangle2_AreaF64(valid2, NULL))
+        return 1;
+
+    if (CM_Triangle3_AreaF64(valid3, NULL))
+        return 2;
+
+    if (CM_Triangle2_CentroidF64(valid2, NULL))
+        return 3;
+
+    if (CM_Triangle3_CentroidF64(valid3, NULL))
+        return 4;
+
+    if (CM_Triangle2_ClosestPointF64(valid2, point2, NULL))
+        return 5;
+
+    if (CM_Triangle3_ClosestPointF64(valid3, point3, NULL))
+        return 6;
+
+    /* Degenerate Triangle Measurements */
+
+    if (CM_Triangle2_AreaF64(degenerate2, &scalar))
+        return 7;
+
+    if (CM_Triangle2_BarycentricCoordinatesF64(
+            degenerate2, point2, &barycentric))
+        return 8;
+
+    if (CM_Triangle3_AreaF64(degenerate3, &scalar))
+        return 9;
+
+    if (CM_Triangle3_NormalF64(degenerate3, &normal))
+        return 10;
+
+    if (CM_Triangle3_BarycentricCoordinatesF64(
+            degenerate3, point3, &barycentric))
+        return 11;
+
+    /* Output Preservation */
+
+    scalar = 123.0;
+
+    if (CM_Triangle2_AreaF64(degenerate2, &scalar))
+        return 12;
+
+    if (scalar != 123.0)
+        return 13;
+
+    output2 = (CM_Point2F64){ -99.0, -99.0 };
+
+    if (!CM_Triangle2_ClosestPointF64(
+            degenerate2, point2, &output2))
+        return 14;
+
+    if (fabs(output2.x - 1.0) > 1e-10 ||
+        fabs(output2.y - 1.0) > 1e-10)
+        return 15;
+
+    output3 = (CM_Point3F64){ -99.0, -99.0, -99.0 };
+
+    if (!CM_Triangle3_ClosestPointF64(
+            degenerate3, point3, &output3))
+        return 16;
+
+    if (fabs(output3.x - (2.0 / 3.0)) > 1e-10 ||
+        fabs(output3.y - (2.0 / 3.0)) > 1e-10 ||
+        fabs(output3.z - (2.0 / 3.0)) > 1e-10)
+        return 17;
+
+    /* All-zero 3D Triangle */
+
+    const CM_Triangle3F64 zero3 = {
+        .a = { 0.0, 0.0, 0.0 },
+        .b = { 0.0, 0.0, 0.0 },
+        .c = { 0.0, 0.0, 0.0 }
+    };
+
+    const CM_Point3F64 zero_point = { 0.0, 0.0, 0.0 };
+
+    output3 = (CM_Point3F64){ -99.0, -99.0, -99.0 };
+
+    if (!CM_Triangle3_ClosestPointF64(
+            zero3, zero_point, &output3))
+        return 20;
+
+    if (output3.x != 0.0 ||
+        output3.y != 0.0 ||
+        output3.z != 0.0)
+        return 21;
+
+    /* Large translation with small triangle dimensions */
+
+    const double offset = 1.0e12;
+
+    const CM_Triangle3F64 translated_tiny = {
+        .a = { offset, offset, offset },
+        .b = { offset + 0.01, offset, offset },
+        .c = { offset, offset + 0.01, offset }
+    };
+
+    const CM_Point3F64 translated_point = {
+        offset + 0.002,
+        offset + 0.002,
+        offset + 0.005
+    };
+
+    output3 = (CM_Point3F64){ -99.0, -99.0, -99.0 };
+
+    if (!CM_Triangle3_ClosestPointF64(
+            translated_tiny, translated_point, &output3))
+        return 22;
+
+    if (fabs(output3.x - translated_point.x) > 1e-5 ||
+        fabs(output3.y - translated_point.y) > 1e-5 ||
+        fabs(output3.z - offset) > 1e-5)
+        return 23;
+
+    /* Near-degenerate but non-zero area triangle */
+
+    const CM_Triangle3F64 near_degenerate = {
+        .a = { 0.0, 0.0, 0.0 },
+        .b = { 1.0, 0.0, 0.0 },
+        .c = { 1.0, 1e-12, 0.0 }
+    };
+
+    const CM_Point3F64 near_point = {
+        0.5, 5e-13, 1.0
+    };
+
+    output3 = (CM_Point3F64){ -99.0, -99.0, -99.0 };
+
+    if (!CM_Triangle3_ClosestPointF64(
+            near_degenerate, near_point, &output3))
+        return 24;
+
+    if (fabs(output3.x - 0.5) > 1e-10 ||
+        fabs(output3.y - 5e-13) > 1e-10 ||
+        fabs(output3.z) > 1e-10)
+        return 25;
+
+    /* Very distant query point */
+
+    const CM_Triangle3F64 distant_triangle = {
+        .a = { 0.0, 0.0, 0.0 },
+        .b = { 1.0, 0.0, 0.0 },
+        .c = { 0.0, 1.0, 0.0 }
+    };
+
+    const CM_Point3F64 distant_point = {
+        1.0e150, 1.0e150, 1.0e150
+    };
+
+    output3 = (CM_Point3F64){ -99.0, -99.0, -99.0 };
+
+    if (!CM_Triangle3_ClosestPointF64(
+            distant_triangle, distant_point, &output3))
+        return 26;
+
+        if (fabs(output3.x - 0.5) > 1e-10 ||
+        fabs(output3.y - 0.5) > 1e-10 ||
+        fabs(output3.z) > 1e-10)
+    {
+        fprintf(stderr,
+            "Distant closest point: x=%.17g, y=%.17g, z=%.17g\n",
+            output3.x, output3.y, output3.z);
+
+        return 27;
+    }
+
+    /* Non-finite Input */
+
+    CM_Triangle2F64 invalid2 = valid2;
+    invalid2.a.x = NAN;
+
+    if (CM_Triangle2_IsValidF64(invalid2))
+        return 18;
+
+    CM_Triangle3F64 invalid3 = valid3;
+    invalid3.b.z = INFINITY;
+
+    if (CM_Triangle3_IsValidF64(invalid3))
+        return 19;
+
+    return 0;
+}
 
 static int CM_Test_AABB2_F32(void)
 {
@@ -6999,6 +7745,25 @@ int main(void)
     assert(CM_Test_OBB3_NearParallelCrossAxis() == 0);
 
     assert(CM_Test_OBB_NonFiniteInputs() == 0);
+
+    int triangle2_f32_result = CM_Test_Triangle2_F32();
+
+    if (triangle2_f32_result != 0)
+        fprintf(stderr, "Triangle2 F32 failed: %d\n", triangle2_f32_result);
+
+    assert(triangle2_f32_result == 0);
+    assert(CM_Test_Triangle2_F64() == 0);
+
+    assert(CM_Test_Triangle3_F32() == 0);
+    assert(CM_Test_Triangle3_F64() == 0);
+
+    int triangle_invalid_result = CM_Test_Triangle_InvalidInputs();
+
+    if (triangle_invalid_result != 0)
+        fprintf(stderr, "Triangle InvalidInputs failed: %d\n",
+                triangle_invalid_result);
+
+    assert(triangle_invalid_result == 0);
 
     return 0;
 }
