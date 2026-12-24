@@ -116,6 +116,39 @@ static int TestTransform2F32(void)
     CHECK(NearF32(roundTrip.scale.x, 1.0f), 26);
     CHECK(NearF32(roundTrip.scale.y, 1.0f), 27);
 
+    /* Matrix inverse residual */
+
+    CM_Matrix3F32 originalMatrix;
+    CM_Matrix3F32 inverseMatrix;
+    CM_Matrix3F32 identityMatrix;
+
+    CHECK(CM_Transform2_ToMatrixF32(
+        invertible, &originalMatrix), 305);
+
+    CHECK(CM_Transform2_ToMatrixF32(
+        inverse, &inverseMatrix), 306);
+
+    identityMatrix = CM_Matrix3_MultiplyF32(originalMatrix, inverseMatrix);
+
+    CM_Matrix3F32 expectedIdentity =
+        CM_Matrix3_IdentityF32();
+
+    for (int i = 0; i < 9; ++i)
+    {
+        if (!NearF32(
+            identityMatrix.elements[i],
+            expectedIdentity.elements[i]))
+        {
+            printf(
+                "Residual mismatch [%d]: actual=%g expected=%g\n",
+                i,
+                (double)identityMatrix.elements[i],
+                (double)expectedIdentity.elements[i]);
+
+            return 308;
+        }
+    }
+
     /* Invalid zero-scale inverse */
 
     invertible.scale.x = 0.0f;
@@ -124,6 +157,49 @@ static int TestTransform2F32(void)
 
     CHECK(!CM_Transform2_InverseF32(invertible, &inverse), 28);
     CHECK(NearF32(inverse.position.x, 123.0f), 29);
+
+    /* Small but invertible scale */
+
+    CM_Transform2F32 smallScale = {
+        .position = {0.0f, 0.0f},
+        .rotation = 0.0f,
+        .scale = {1.0e-20f, 1.0f}
+    };
+
+    CM_Transform2F32 smallInverse;
+
+    CHECK(CM_Transform2_InverseF32(
+        smallScale, &smallInverse), 300);
+
+    CHECK(
+        smallInverse.scale.x > 9.9e19f &&
+        smallInverse.scale.x < 1.01e20f,
+        301);
+
+    CM_Transform2F32 smallRoundTrip;
+
+    CHECK(CM_Transform2_CombineF32(
+        smallScale, smallInverse, &smallRoundTrip), 302);
+
+    CHECK(NearF32(smallRoundTrip.scale.x, 1.0f), 303);
+    CHECK(NearF32(smallRoundTrip.scale.y, 1.0f), 304);
+
+    /* Rotated small uniform scale */
+
+    CM_Transform2F32 rotatedSmall = {
+        .position = {0.0f, 0.0f},
+        .rotation = 0.7853981633974483f,
+        .scale = {1.0e-20f, 1.0e-20f}
+    };
+
+    CHECK(CM_Transform2_InverseF32(
+        rotatedSmall, &inverse), 380);
+
+    CHECK(CM_Transform2_CombineF32(
+        rotatedSmall, inverse, &roundTrip), 381);
+
+    CHECK(NearF32(roundTrip.scale.x, 1.0f), 382);
+    CHECK(NearF32(roundTrip.scale.y, 1.0f), 383);
 
     /* Invalid transform: NaN */
 
@@ -293,6 +369,32 @@ static int TestTransform2F64(void)
     CHECK(NearF64(roundTrip.scale.x, 1.0), 51);
     CHECK(NearF64(roundTrip.scale.y, 1.0), 52);
 
+    /* Matrix inverse residual */
+
+    CM_Matrix3F64 originalMatrix;
+    CM_Matrix3F64 inverseMatrix;
+    CM_Matrix3F64 identityMatrix;
+
+    CHECK(CM_Transform2_ToMatrixF64(
+        invertible, &originalMatrix), 394);
+
+    CHECK(CM_Transform2_ToMatrixF64(
+        inverse, &inverseMatrix), 395);
+
+    identityMatrix = CM_Matrix3_MultiplyF64(
+        originalMatrix,
+        inverseMatrix);
+
+    CM_Matrix3F64 expectedIdentity =
+        CM_Matrix3_IdentityF64();
+
+    for (int i = 0; i < 9; ++i)
+    {
+        CHECK(NearF64(
+            identityMatrix.elements[i],
+            expectedIdentity.elements[i]), 396);
+    }
+
     /* Invalid zero-scale inverse */
 
     invertible.scale.x = 0.0;
@@ -300,6 +402,49 @@ static int TestTransform2F64(void)
 
     CHECK(!CM_Transform2_InverseF64(invertible, &inverse), 53);
     CHECK(NearF64(inverse.position.x, 123.0), 54);
+
+    /* Small but invertible scale */
+
+    CM_Transform2F64 smallScale = {
+        .position = {0.0, 0.0},
+        .rotation = 0.0,
+        .scale = {1.0e-200, 1.0}
+    };
+
+    CM_Transform2F64 smallInverse;
+
+    CHECK(CM_Transform2_InverseF64(
+        smallScale, &smallInverse), 310);
+
+    CHECK(
+        smallInverse.scale.x > 9.9e199 &&
+        smallInverse.scale.x < 1.01e200,
+        311);
+
+    CM_Transform2F64 smallRoundTrip;
+
+    CHECK(CM_Transform2_CombineF64(
+        smallScale, smallInverse, &smallRoundTrip), 312);
+
+    CHECK(NearF64(smallRoundTrip.scale.x, 1.0), 313);
+    CHECK(NearF64(smallRoundTrip.scale.y, 1.0), 314);
+
+    /* Rotated small uniform scale */
+
+    CM_Transform2F64 rotatedSmall = {
+        .position = {0.0, 0.0},
+        .rotation = 0.7853981633974483,
+        .scale = {1.0e-200, 1.0e-200}
+    };
+
+    CHECK(CM_Transform2_InverseF64(
+        rotatedSmall, &inverse), 390);
+
+    CHECK(CM_Transform2_CombineF64(
+        rotatedSmall, inverse, &roundTrip), 391);
+
+    CHECK(NearF64(roundTrip.scale.x, 1.0), 392);
+    CHECK(NearF64(roundTrip.scale.y, 1.0), 393);
 
     /* Invalid transform: NaN */
 
@@ -523,6 +668,74 @@ static int TestTransform3F32(void)
     CHECK(NearF32(roundTrip.scale.x, 1.0f), 129);
     CHECK(NearF32(roundTrip.scale.y, 1.0f), 130);
     CHECK(NearF32(roundTrip.scale.z, 1.0f), 131);
+
+    /* Small but invertible scale */
+
+    CM_Transform3F32 smallScale = {
+        .position = {0.0f, 0.0f, 0.0f},
+        .rotation = {0.0f, 0.0f, 0.0f, 1.0f},
+        .scale = {1.0e-20f, 1.0f, 1.0f}
+    };
+
+    CHECK(CM_Transform3_InverseF32(
+        smallScale, &inverse), 320);
+
+    CHECK(
+        inverse.scale.x > 9.9e19f &&
+        inverse.scale.x < 1.01e20f,
+        321);
+
+    CHECK(CM_Transform3_CombineF32(
+        smallScale, inverse, &roundTrip), 322);
+
+    CHECK(NearF32(roundTrip.scale.x, 1.0f), 323);
+    CHECK(NearF32(roundTrip.scale.y, 1.0f), 324);
+    CHECK(NearF32(roundTrip.scale.z, 1.0f), 325);
+
+    /* Rotated small uniform scale */
+
+    CM_Transform3F32 rotatedSmall = {
+        .position = {0.0f, 0.0f, 0.0f},
+        .rotation = {
+            0.0f,
+            0.0f,
+            0.3826834324f,
+            0.9238795325f
+        },
+        .scale = {1.0e-20f, 1.0e-20f, 1.0e-20f}
+    };
+
+    CHECK(CM_Transform3_InverseF32(
+        rotatedSmall, &inverse), 360);
+
+    CHECK(CM_Transform3_CombineF32(
+        rotatedSmall, inverse, &roundTrip), 361);
+
+    CHECK(NearF32(roundTrip.scale.x, 1.0f), 362);
+    CHECK(NearF32(roundTrip.scale.y, 1.0f), 363);
+    CHECK(NearF32(roundTrip.scale.z, 1.0f), 364);
+
+    /* Ill-conditioned scale */
+
+    CM_Transform3F32 illConditioned = {
+        .position = {0.0f, 0.0f, 0.0f},
+        .rotation = {0.0f, 0.0f, 0.0f, 1.0f},
+        .scale = {1.0e-12f, 1.0f, 1.0e12f}
+    };
+
+    CHECK(CM_Transform3_InverseF32(
+        illConditioned, &inverse), 340);
+
+    CHECK(NearF32(inverse.scale.x, 1.0e12f), 341);
+    CHECK(NearF32(inverse.scale.y, 1.0f), 342);
+    CHECK(NearF32(inverse.scale.z, 1.0e-12f), 343);
+
+    CHECK(CM_Transform3_CombineF32(
+        illConditioned, inverse, &roundTrip), 344);
+
+    CHECK(NearF32(roundTrip.scale.x, 1.0f), 345);
+    CHECK(NearF32(roundTrip.scale.y, 1.0f), 346);
+    CHECK(NearF32(roundTrip.scale.z, 1.0f), 347);
 
     /* Rotated inverse: uniform scale */
 
@@ -886,10 +1099,71 @@ static int TestTransform3F64(void)
     CHECK(NearF64(roundTrip.scale.y, 1.0), 229);
     CHECK(NearF64(roundTrip.scale.z, 1.0), 230);
 
-    /* Rotated inverse: uniform scale */
-
     const double quarterSin = 0.3826834323650898;
     const double quarterCos = 0.9238795325112867;
+
+    /* Small but invertible scale */
+
+    CM_Transform3F64 smallScale = {
+        .position = {0.0, 0.0, 0.0},
+        .rotation = {0.0, 0.0, 0.0, 1.0},
+        .scale = {1.0e-200, 1.0, 1.0}
+    };
+
+    CHECK(CM_Transform3_InverseF64(
+        smallScale, &inverse), 330);
+
+    CHECK(
+        inverse.scale.x > 9.9e199 &&
+        inverse.scale.x < 1.01e200,
+        331);
+
+    CHECK(CM_Transform3_CombineF64(
+        smallScale, inverse, &roundTrip), 332);
+
+    CHECK(NearF64(roundTrip.scale.x, 1.0), 333);
+
+    /* Rotated small uniform scale */
+
+    CM_Transform3F64 rotatedSmall = {
+        .position = {0.0, 0.0, 0.0},
+        .rotation = {0.0, 0.0, quarterSin, quarterCos},
+        .scale = {1.0e-200, 1.0e-200, 1.0e-200}
+    };
+
+    CHECK(CM_Transform3_InverseF64(
+        rotatedSmall, &inverse), 370);
+
+    CHECK(CM_Transform3_CombineF64(
+        rotatedSmall, inverse, &roundTrip), 371);
+
+    CHECK(NearF64(roundTrip.scale.x, 1.0), 372);
+    CHECK(NearF64(roundTrip.scale.y, 1.0), 373);
+    CHECK(NearF64(roundTrip.scale.z, 1.0), 374);
+
+    /* Ill-conditioned scale */
+
+    CM_Transform3F64 illConditioned = {
+        .position = {0.0, 0.0, 0.0},
+        .rotation = {0.0, 0.0, 0.0, 1.0},
+        .scale = {1.0e-100, 1.0, 1.0e100}
+    };
+
+    CHECK(CM_Transform3_InverseF64(
+        illConditioned, &inverse), 350);
+
+    CHECK(NearF64(inverse.scale.x, 1.0e100), 351);
+    CHECK(NearF64(inverse.scale.y, 1.0), 352);
+    CHECK(NearF64(inverse.scale.z, 1.0e-100), 353);
+
+    CHECK(CM_Transform3_CombineF64(
+        illConditioned, inverse, &roundTrip), 354);
+
+    CHECK(NearF64(roundTrip.scale.x, 1.0), 355);
+    CHECK(NearF64(roundTrip.scale.y, 1.0), 356);
+    CHECK(NearF64(roundTrip.scale.z, 1.0), 357);
+
+    /* Rotated inverse: uniform scale */
 
     CM_Transform3F64 rotatedUniform = {
         .position = {4.0, -2.0, 7.0},

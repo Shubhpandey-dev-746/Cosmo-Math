@@ -1,3 +1,34 @@
+/*
+ * CosmoMath Transform Module
+ *
+ * Provides 2D and 3D position, rotation, and scale transforms
+ * using single-precision and double-precision floating-point values.
+ *
+ * General conventions:
+ *
+ * - Matrices use column-major storage.
+ * - Vectors are treated as column vectors.
+ * - Transform matrices use Translation * Rotation * Scale (T * R * S).
+ * - Points are affected by translation, rotation, and scale.
+ * - Directions are affected by rotation and scale, but not translation.
+ * - Combine(parent, local) applies the local transform relative to
+ *   the parent transform.
+ *
+ * Numerical and failure behavior:
+ *
+ * - Functions returning bool report success or failure.
+ * - Invalid inputs and non-finite results are rejected.
+ * - Output pointers must not be NULL.
+ * - Output values are modified only when an operation succeeds.
+ * - Combine and Inverse may fail when the resulting transformation
+ *   cannot be represented by position, rotation, and scale alone.
+ *
+ * Rotation:
+ *
+ * - 2D rotation is expressed in radians.
+ * - 3D rotation is represented by a quaternion.
+ *
+ */
 
 #ifndef COSMOMATH_TRANSFORM_TRANSFORM_H
 #define COSMOMATH_TRANSFORM_TRANSFORM_H
