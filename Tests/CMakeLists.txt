@@ -84,3 +84,17 @@ add_test(
     NAME CosmoMath.Geometry
     COMMAND CosmoMathGeometryTests
 )
+
+add_executable(CosmoMathTransformTests
+    TransformTests.c
+)
+
+target_link_libraries(CosmoMathTransformTests
+    PRIVATE
+        CosmoMathTransform
+)
+
+add_test(
+    NAME CosmoMath.Transform
+    COMMAND CosmoMathTransformTests
+)
