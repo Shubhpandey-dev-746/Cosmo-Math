@@ -17,6 +17,28 @@ else()
     )
 endif()
 
+if(WIN32)
+    set(COSMOMATH_BENCHMARK_TIMER_SOURCE
+        Core/Source/Platform/Windows/TimerWindows.c
+    )
+
+    # Windows CPU backend will be added later.
+
+elseif(UNIX AND NOT APPLE)
+    set(COSMOMATH_BENCHMARK_TIMER_SOURCE
+        Core/Source/Platform/Linux/TimerLinux.c
+    )
+
+    set(COSMOMATH_BENCHMARK_CPU_SOURCE
+        Core/Source/Platform/Linux/CPUInfoLinux.c
+    )
+
+else()
+    message(FATAL_ERROR
+        "CosmoMath Benchmark Core: Unsupported platform."
+    )
+endif()
+
 # ============================================================
 # Benchmark Core Library
 # ============================================================
@@ -26,6 +48,9 @@ add_library(CosmoMathBenchmarkCore STATIC
     Core/Source/Benchmark.c
     Core/Source/Statistics.c
     Core/Source/Runner.c
+    Core/Source/Optimization.c
+    Core/Source/CPUInfo.c
+    ${COSMOMATH_BENCHMARK_CPU_SOURCE}
 )
 
 target_include_directories(CosmoMathBenchmarkCore
@@ -129,6 +154,48 @@ target_compile_features(CosmoMathBenchmarkConfigTests
 add_test(
     NAME CosmoMathBenchmarkConfigTests
     COMMAND CosmoMathBenchmarkConfigTests
+)
+
+# ============================================================
+# Benchmark Optimization Tests
+# ============================================================
+
+add_executable(CosmoMathBenchmarkOptimizationTests
+    Core/Source/OptimizationTests.c
+)
+
+target_link_libraries(CosmoMathBenchmarkOptimizationTests
+    PRIVATE CosmoMathBenchmarkCore
+)
+
+target_compile_features(CosmoMathBenchmarkOptimizationTests
+    PRIVATE c_std_11
+)
+
+add_test(
+    NAME CosmoMathBenchmarkOptimizationTests
+    COMMAND CosmoMathBenchmarkOptimizationTests
+)
+
+# ============================================================
+# Benchmark CPU Information Tests
+# ============================================================
+
+add_executable(CosmoMathBenchmarkCPUInfoTests
+    Core/Source/CPUInfoTests.c
+)
+
+target_link_libraries(CosmoMathBenchmarkCPUInfoTests
+    PRIVATE CosmoMathBenchmarkCore
+)
+
+target_compile_features(CosmoMathBenchmarkCPUInfoTests
+    PRIVATE c_std_11
+)
+
+add_test(
+    NAME CosmoMathBenchmarkCPUInfoTests
+    COMMAND CosmoMathBenchmarkCPUInfoTests
 )
 
 # ============================================================
