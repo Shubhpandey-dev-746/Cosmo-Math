@@ -21,6 +21,10 @@
 
 #include "CosmoMath/Core/Types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Minimum */
 
 /**
@@ -216,5 +220,9 @@ bool CM_Scalar_IsNaNF32(CM_Float32 value);
  */
 
 bool CM_Scalar_IsNaNF64(CM_Float64 value);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

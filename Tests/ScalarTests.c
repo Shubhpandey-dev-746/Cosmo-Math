@@ -211,6 +211,9 @@ static int TestLerp(void)
     CHECK(CM_Scalar_LerpF32(
         FLT_MAX, -FLT_MAX, 0.5f) == 0.0f);
 
+    CHECK(CM_Scalar_LerpF32(
+        -FLT_MAX, FLT_MAX, 2.0f) == INFINITY);
+
     /* F32 interpolation endpoints with extreme values */
 
     CHECK(CM_Scalar_LerpF32(
@@ -226,6 +229,8 @@ static int TestLerp(void)
 
     CHECK(isfinite(CM_Scalar_LerpF32(
         FLT_MAX, FLT_MAX * 0.5f, 0.5f)));
+
+    CHECK(CM_Scalar_LerpF32(FLT_MAX, FLT_MAX * 0.5f, 2.0f) == 0.0f);
 
     /* F32 interpolation of identical values */
 
@@ -245,6 +250,9 @@ static int TestLerp(void)
     CHECK(CM_Scalar_LerpF64(
         DBL_MAX, -DBL_MAX, 0.5) == 0.0);
 
+    CHECK(CM_Scalar_LerpF64(
+        -DBL_MAX, DBL_MAX, 2.0) == INFINITY);
+
     /* F64 interpolation endpoints with extreme values */
 
     CHECK(CM_Scalar_LerpF64(
@@ -261,6 +269,8 @@ static int TestLerp(void)
     CHECK(isfinite(CM_Scalar_LerpF64(
         DBL_MAX, DBL_MAX * 0.5, 0.5)));
 
+    CHECK(CM_Scalar_LerpF64(DBL_MAX, DBL_MAX * 0.5, 2.0) == 0.0);
+
     /* F64 interpolation of identical values */
 
     CHECK(CM_Scalar_LerpF64(
@@ -270,6 +280,121 @@ static int TestLerp(void)
 
     CHECK(CM_Scalar_LerpF64(
         0.0, 10.0, -1.0) == -10.0);
+
+    /* NaN interpolation */
+
+    CHECK(isnan(CM_Scalar_LerpF32(
+        NAN, 10.0f, 0.5f)));
+
+    CHECK(isnan(CM_Scalar_LerpF32(
+        10.0f, NAN, 0.5f)));
+
+    CHECK(isnan(CM_Scalar_LerpF32(
+        10.0f, 20.0f, NAN)));
+
+    CHECK(isnan(CM_Scalar_LerpF64(
+        NAN, 10.0, 0.5)));
+
+    CHECK(isnan(CM_Scalar_LerpF64(
+        10.0, NAN, 0.5)));
+
+    CHECK(isnan(CM_Scalar_LerpF64(
+        10.0, 20.0, NAN)));
+
+    /* Infinity interpolation */
+
+    CHECK(isnan(CM_Scalar_LerpF32(
+        INFINITY, 10.0f, 0.5f)));
+
+    CHECK(isinf(CM_Scalar_LerpF32(
+        -INFINITY, 10.0f, 0.5f))
+        && signbit(CM_Scalar_LerpF32(
+            -INFINITY, 10.0f, 0.5f)));
+
+    CHECK(isinf(CM_Scalar_LerpF32(
+        10.0f, INFINITY, 0.5f))
+        && !signbit(CM_Scalar_LerpF32(
+            10.0f, INFINITY, 0.5f)));
+
+    CHECK(isinf(CM_Scalar_LerpF32(
+        10.0f, -INFINITY, 0.5f))
+        && signbit(CM_Scalar_LerpF32(
+            10.0f, -INFINITY, 0.5f)));
+
+    CHECK(isnan(CM_Scalar_LerpF64(
+        INFINITY, 10.0, 0.5)));
+
+    CHECK(isinf(CM_Scalar_LerpF64(
+        -INFINITY, 10.0, 0.5))
+        && signbit(CM_Scalar_LerpF64(
+            -INFINITY, 10.0, 0.5)));
+
+    CHECK(isinf(CM_Scalar_LerpF64(
+        10.0, INFINITY, 0.5))
+        && !signbit(CM_Scalar_LerpF64(
+            10.0, INFINITY, 0.5)));
+
+    CHECK(isinf(CM_Scalar_LerpF64(
+        10.0, -INFINITY, 0.5))
+        && signbit(CM_Scalar_LerpF64(
+            10.0, -INFINITY, 0.5)));
+
+    /* Signed-zero interpolation */
+
+    CHECK(CM_Scalar_LerpF32(-0.0f, 0.0f, 0.0f) == 0.0f);
+    CHECK(signbit(CM_Scalar_LerpF32(-0.0f, 0.0f, 0.0f)));
+
+    CHECK(CM_Scalar_LerpF32(-0.0f, 0.0f, 1.0f) == 0.0f);
+    CHECK(!signbit(CM_Scalar_LerpF32(-0.0f, 0.0f, 1.0f)));
+
+    CHECK(CM_Scalar_LerpF64(-0.0, 0.0, 0.0) == 0.0);
+    CHECK(signbit(CM_Scalar_LerpF64(-0.0, 0.0, 0.0)));
+
+    CHECK(CM_Scalar_LerpF64(-0.0, 0.0, 1.0) == 0.0);
+    CHECK(!signbit(CM_Scalar_LerpF64(-0.0, 0.0, 1.0)));
+
+    /* Subnormal interpolation */
+
+    CHECK(CM_Scalar_LerpF32(FLT_TRUE_MIN, FLT_TRUE_MIN * 2.0f, 0.5f) == FLT_TRUE_MIN);
+
+    CHECK(CM_Scalar_LerpF32(-FLT_TRUE_MIN, -FLT_TRUE_MIN * 2.0f, 0.5f) == -FLT_TRUE_MIN);
+
+    CHECK(CM_Scalar_LerpF64(DBL_TRUE_MIN, DBL_TRUE_MIN * 2.0, 0.5) == DBL_TRUE_MIN);
+
+    CHECK(CM_Scalar_LerpF64(-DBL_TRUE_MIN, -DBL_TRUE_MIN * 2.0, 0.5) == -DBL_TRUE_MIN);
+
+    CHECK(CM_Scalar_LerpF32(-FLT_MAX, FLT_MAX, -1.0f) == -INFINITY);
+
+    CHECK(CM_Scalar_LerpF64(-DBL_MAX, DBL_MAX, -1.0) == -INFINITY);
+
+    CM_Float32 expectedF32 = -FLT_MAX * 0.5f;
+    CM_Float32 actualF32 = CM_Scalar_LerpF32(-FLT_MAX, FLT_MAX, 0.25f);
+
+    CHECK(fabsf(actualF32 - expectedF32) <= FLT_EPSILON * fabsf(expectedF32));
+
+    CM_Float64 expectedF64 = -DBL_MAX * 0.5;
+    CM_Float64 actualF64 = CM_Scalar_LerpF64(-DBL_MAX, DBL_MAX, 0.25);
+
+    CHECK(fabs(actualF64 - expectedF64) <= DBL_EPSILON * fabs(expectedF64));
+
+    CHECK(CM_Scalar_LerpF32(FLT_MAX, 0.0f, 2.0f) == -FLT_MAX);
+
+    CHECK(CM_Scalar_LerpF64(DBL_MAX, 0.0, 2.0) == -DBL_MAX);
+
+    CM_Float32 expectedExtrapF32 = FLT_MAX * 0.5f;
+    CM_Float32 actualExtrapF32 = CM_Scalar_LerpF32(FLT_MAX, FLT_MAX * 0.75f, 2.0f);
+
+    CHECK(isfinite(actualExtrapF32));
+    CHECK(fabsf(actualExtrapF32 - expectedExtrapF32) <= FLT_EPSILON * fabsf(expectedExtrapF32));
+
+    CM_Float64 expectedExtrapF64 = DBL_MAX * 0.5;
+    CM_Float64 actualExtrapF64 = CM_Scalar_LerpF64(DBL_MAX, DBL_MAX * 0.75, 2.0);
+
+    CHECK(isfinite(actualExtrapF64));
+    CHECK(fabs(actualExtrapF64 - expectedExtrapF64) <= DBL_EPSILON * fabs(expectedExtrapF64));
+
+    CHECK(CM_Scalar_LerpF32(FLT_MAX, FLT_MAX, 3.0f) == FLT_MAX);
+    CHECK(CM_Scalar_LerpF64(DBL_MAX, DBL_MAX, 3.0) == DBL_MAX);
 
     return 0;
 }
