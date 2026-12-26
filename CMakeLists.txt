@@ -17,10 +17,6 @@ option(COSMOMATH_BUILD_EXAMPLES "Build examples" ON)
 
 include(CTest)
 
-if(COSMOMATH_BUILD_BENCHMARKS)
-    add_subdirectory(Benchmarks)
-endif()
-
 add_subdirectory(Modules/Core)
 add_subdirectory(Modules/Scalar)
 add_subdirectory(Modules/Vector)
@@ -29,7 +25,11 @@ add_subdirectory(Modules/Quaternion)
 add_subdirectory(Modules/Geometry)
 add_subdirectory(Modules/Transform)
 
+if(COSMOMATH_BUILD_BENCHMARKS)
+    enable_language(CXX)
+    add_subdirectory(Benchmarks)
+endif()
+
 if(BUILD_TESTING AND COSMOMATH_BUILD_TESTS)
     add_subdirectory(Tests)
 endif()
-

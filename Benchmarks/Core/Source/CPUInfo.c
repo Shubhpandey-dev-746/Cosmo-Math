@@ -8,6 +8,11 @@ bool CM_BenchmarkCPU_LinuxGetInfo(
     CM_BenchmarkCPUInfo* info);
 #endif
 
+#if defined(_WIN32)
+bool CM_BenchmarkCPU_WindowsGetInfo(
+    CM_BenchmarkCPUInfo* info);
+#endif
+
 /* ============================================================
  * Internal Helpers
  * ============================================================ */
@@ -52,9 +57,13 @@ bool CM_BenchmarkCPU_GetInfo(
     if (!CM_BenchmarkCPU_LinuxGetInfo(&result))
         return false;
 
+#elif defined(_WIN32)
+
+    if (!CM_BenchmarkCPU_WindowsGetInfo(&result))
+        return false;
+
 #else
 
-    /* Other platform backends will be added separately. */
     return false;
 
 #endif

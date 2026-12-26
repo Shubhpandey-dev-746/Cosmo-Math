@@ -3,7 +3,12 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <sys/auxv.h>
 #include <unistd.h>
+
+#if defined(__arm__) && defined(__linux__)
+    #include <asm/hwcap.h>
+#endif
 
 /* ============================================================
  * Linux CPU Information
@@ -62,12 +67,6 @@ static bool CM_BenchmarkCPU_ReadProcCPUInfo(
 
     fclose(file);
 
-    if (info->vendor[0] == '\0' ||
-        info->brand[0] == '\0')
-    {
-        return false;
-    }
-
     return true;
 }
 
@@ -80,7 +79,7 @@ static bool CM_BenchmarkCPU_GetLogicalProcessorCount(
 {
     long count = sysconf(_SC_NPROCESSORS_ONLN);
 
-    if (count <= 0)
+    if (count <= 0 || (unsigned long)count > UINT32_MAX)
         return false;
 
     info->logical_processor_count = (uint32_t)count;
@@ -118,11 +117,8 @@ static void CM_BenchmarkCPU_DetectSIMD(
 
 #elif defined(__arm__) && defined(__linux__)
 
-    #if defined(__ARM_NEON)
-        info->neon = true;
-    #else
-        info->neon = false;
-    #endif
+    info->neon =
+        (getauxval(AT_HWCAP) & HWCAP_NEON) != 0;
 
 #endif
 

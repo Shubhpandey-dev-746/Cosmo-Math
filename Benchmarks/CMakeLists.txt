@@ -1,30 +1,25 @@
+# ============================================================
+# Google Benchmark Dependency
+# ============================================================
+
+find_package(benchmark CONFIG REQUIRED)
 
 # ============================================================
-# Platform Timer Backend
+# Platform Backend Selection
 # ============================================================
 
 if(WIN32)
-    set(COSMOMATH_BENCHMARK_TIMER_SOURCE
-        Core/Source/Platform/Windows/TimerWindows.c
-    )
-elseif(UNIX)
-    set(COSMOMATH_BENCHMARK_TIMER_SOURCE
-        Core/Source/Platform/Linux/TimerLinux.c
-    )
-else()
-    message(FATAL_ERROR
-        "CosmoMath Benchmark Core: Unsupported platform."
-    )
-endif()
 
-if(WIN32)
     set(COSMOMATH_BENCHMARK_TIMER_SOURCE
         Core/Source/Platform/Windows/TimerWindows.c
     )
 
-    # Windows CPU backend will be added later.
+    set(COSMOMATH_BENCHMARK_CPU_SOURCE
+        Core/Source/Platform/Windows/CPUInfoWindows.c
+    )
 
 elseif(UNIX AND NOT APPLE)
+
     set(COSMOMATH_BENCHMARK_TIMER_SOURCE
         Core/Source/Platform/Linux/TimerLinux.c
     )
@@ -34,9 +29,15 @@ elseif(UNIX AND NOT APPLE)
     )
 
 else()
+
     message(FATAL_ERROR
         "CosmoMath Benchmark Core: Unsupported platform."
     )
+
+endif()
+
+if(UNIX AND NOT APPLE)
+    set(COSMOMATH_BENCHMARK_MATH_LIBRARY m)
 endif()
 
 # ============================================================
@@ -74,7 +75,7 @@ add_executable(CosmoMathBenchmarkTimerTests
 target_link_libraries(CosmoMathBenchmarkTimerTests
     PRIVATE
         CosmoMathBenchmarkCore
-        m
+        ${COSMOMATH_BENCHMARK_MATH_LIBRARY}
 )
 
 target_compile_features(CosmoMathBenchmarkTimerTests
@@ -98,7 +99,7 @@ add_executable(CosmoMathBenchmarkStatisticsTests
 target_link_libraries(CosmoMathBenchmarkStatisticsTests
     PRIVATE
         CosmoMathBenchmarkCore
-        m
+        ${COSMOMATH_BENCHMARK_MATH_LIBRARY}
 )
 
 target_compile_features(CosmoMathBenchmarkStatisticsTests
@@ -122,7 +123,7 @@ add_executable(CosmoMathBenchmarkRunnerTests
 target_link_libraries(CosmoMathBenchmarkRunnerTests
     PRIVATE
         CosmoMathBenchmarkCore
-        m
+        ${COSMOMATH_BENCHMARK_MATH_LIBRARY}
 )
 
 target_compile_features(CosmoMathBenchmarkRunnerTests
@@ -198,20 +199,4 @@ add_test(
     COMMAND CosmoMathBenchmarkCPUInfoTests
 )
 
-# ============================================================
-# Existing Vector Benchmarks
-# ============================================================
-
-add_executable(CosmoMathVectorBenchmarks
-    VectorBenchmarks.c
-)
-
-target_link_libraries(CosmoMathVectorBenchmarks
-    PRIVATE
-        CosmoMathVector
-)
-
-target_compile_features(CosmoMathVectorBenchmarks
-    PRIVATE
-        c_std_11
-)
+add_subdirectory(GoogleBenchmark)
