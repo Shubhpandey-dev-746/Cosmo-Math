@@ -1,9 +1,12 @@
 # Build directories
+
 /build/
 /build-*/
 /cmake-build-*/
+out/
 
 # CMake generated files
+
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
@@ -12,19 +15,45 @@ Makefile
 build.ninja
 .ninja_*
 
-# Compiled files
+# Compiled files (Linux & Windows/MSVC)
+
 *.o
+*.obj
 *.a
+*.lib
 *.so
 *.dll
+*.dylib
 *.exe
 *.out
+*.pdb
+*.ilk
+*.exp
+*.idb
+
+# Visual Studio / MSVC build artifacts
+
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.tlog
+*.lastbuildstate
+*.recipe
 
 # IDE
+
 .vscode/
 .idea/
 
 # Python
-__pycache__/
+
+pycache/
 *.pyc
 .venv/
+
+# Temporary / Local logs
+
+tree.txt
+*BenchmarkResults.txt

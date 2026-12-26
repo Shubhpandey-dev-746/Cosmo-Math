@@ -4,6 +4,7 @@ add_library(CosmoMathVector STATIC
     Source/Vector3.c
     Source/Vector4.c
     Source/SIMD/VectorSIMD.c
+    Source/SIMD/Scalar/VectorSIMDScalar.c
 )
 
 if(WIN32)

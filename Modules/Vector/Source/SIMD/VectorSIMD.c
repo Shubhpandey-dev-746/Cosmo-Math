@@ -2,6 +2,7 @@
 #include "VectorSIMD.h"
 
 #include <string.h>
+#include "Scalar/VectorSIMDScalar.h"
 
 #if defined(_WIN32)
     #include "Platform/Windows/VectorSIMDPlatformWindows.h"
@@ -10,24 +11,13 @@
 #endif
 
 /* ============================================================
- * Backend Descriptors
+ * Backend Operations
  * ============================================================ */
 
-static const CM_VectorSIMDOperations gScalarOperations = {
-    CM_VECTOR_SIMD_BACKEND_SCALAR
-};
-
-static const CM_VectorSIMDOperations gSSE2Operations = {
-    CM_VECTOR_SIMD_BACKEND_SSE2
-};
-
-static const CM_VectorSIMDOperations gSSE41Operations = {
-    CM_VECTOR_SIMD_BACKEND_SSE41
-};
-
-static const CM_VectorSIMDOperations gAVX2Operations = {
-    CM_VECTOR_SIMD_BACKEND_AVX2
-};
+static const CM_VectorSIMDOperations* gScalarOperations(void)
+{
+    return CM_VectorSIMDScalar_GetOperations();
+}
 
 /* ============================================================
  * CPU Capability Detection
@@ -108,22 +98,13 @@ CM_VectorSIMDBackend CM_VectorSIMD_SelectBackend(
  * Backend Operations Lookup
  * ============================================================ */
 
-static const CM_VectorSIMDOperations* CM_VectorSIMD_GetBackendOperations(
-    CM_VectorSIMDBackend backend)
+static const CM_VectorSIMDOperations*
+CM_VectorSIMD_GetBackendOperations(CM_VectorSIMDBackend backend)
 {
     switch (backend)
     {
         case CM_VECTOR_SIMD_BACKEND_SCALAR:
-            return &gScalarOperations;
-
-        case CM_VECTOR_SIMD_BACKEND_SSE2:
-            return &gSSE2Operations;
-
-        case CM_VECTOR_SIMD_BACKEND_SSE41:
-            return &gSSE41Operations;
-
-        case CM_VECTOR_SIMD_BACKEND_AVX2:
-            return &gAVX2Operations;
+            return gScalarOperations();
 
         default:
             return NULL;
@@ -134,7 +115,8 @@ static const CM_VectorSIMDOperations* CM_VectorSIMD_GetBackendOperations(
  * Compile-Time Backend Override
  * ============================================================ */
 
-const CM_VectorSIMDOperations* CM_VectorSIMD_GetOperations(void)
+const CM_VectorSIMDOperations*
+CM_VectorSIMD_GetOperations(void)
 {
     CM_VectorSIMDCapabilities capabilities;
 
@@ -143,36 +125,23 @@ const CM_VectorSIMDOperations* CM_VectorSIMD_GetOperations(void)
 
 #if defined(COSMOMATH_VECTOR_SIMD_SCALAR)
 
-    return &gScalarOperations;
-
-#elif defined(COSMOMATH_VECTOR_SIMD_SSE2)
-
-    if (!CM_VectorSIMD_IsBackendSupported(
-            CM_VECTOR_SIMD_BACKEND_SSE2, &capabilities))
-        return NULL;
-
-    return &gSSE2Operations;
-
-#elif defined(COSMOMATH_VECTOR_SIMD_SSE41)
-
-    if (!CM_VectorSIMD_IsBackendSupported(
-            CM_VECTOR_SIMD_BACKEND_SSE41, &capabilities))
-        return NULL;
-
-    return &gSSE41Operations;
-
-#elif defined(COSMOMATH_VECTOR_SIMD_AVX2)
-
-    if (!CM_VectorSIMD_IsBackendSupported(
-            CM_VECTOR_SIMD_BACKEND_AVX2, &capabilities))
-        return NULL;
-
-    return &gAVX2Operations;
+    return CM_VectorSIMD_GetBackendOperations(
+        CM_VECTOR_SIMD_BACKEND_SCALAR
+    );
 
 #elif defined(COSMOMATH_VECTOR_SIMD_AUTO)
 
+    /* SIMD implementations are not integrated yet. */
     return CM_VectorSIMD_GetBackendOperations(
-        CM_VectorSIMD_SelectBackend(&capabilities));
+        CM_VECTOR_SIMD_BACKEND_SCALAR
+    );
+
+#elif defined(COSMOMATH_VECTOR_SIMD_SSE2) || \
+      defined(COSMOMATH_VECTOR_SIMD_SSE41) || \
+      defined(COSMOMATH_VECTOR_SIMD_AVX2)
+
+    /* Requested SIMD backend is not implemented yet. */
+    return NULL;
 
 #else
 

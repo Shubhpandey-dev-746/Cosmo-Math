@@ -25,9 +25,6 @@ int main(void)
 {
     printf("CosmoMath Vector SIMD Tests\n");
 
-    printf("Passed: %d\n", gTestsPassed);
-    printf("Failed: %d\n", gTestsFailed);
-
     /* Capability detection must reject NULL. */
     TEST_ASSERT(
         CM_VectorSIMD_DetectCapabilities(NULL) == false
@@ -158,11 +155,125 @@ int main(void)
 
     if (operations != NULL)
     {
-        TEST_ASSERT(
-            operations->backend ==
-            CM_VectorSIMD_SelectBackend(&detected)
-        );
-    }
+        TEST_ASSERT(operations->backend == CM_VECTOR_SIMD_BACKEND_SCALAR);
+
+        /* Vector2 F32 */
+        TEST_ASSERT(operations->addVector2F32 != NULL);
+        TEST_ASSERT(operations->subtractVector2F32 != NULL);
+        TEST_ASSERT(operations->negateVector2F32 != NULL);
+
+        /* Vector2 F64 */
+        TEST_ASSERT(operations->addVector2F64 != NULL);
+        TEST_ASSERT(operations->subtractVector2F64 != NULL);
+        TEST_ASSERT(operations->negateVector2F64 != NULL);
+
+        /* Vector3 F32 */
+        TEST_ASSERT(operations->addVector3F32 != NULL);
+        TEST_ASSERT(operations->subtractVector3F32 != NULL);
+        TEST_ASSERT(operations->negateVector3F32 != NULL);
+
+        /* Vector3 F64 */
+        TEST_ASSERT(operations->addVector3F64 != NULL);
+        TEST_ASSERT(operations->subtractVector3F64 != NULL);
+        TEST_ASSERT(operations->negateVector3F64 != NULL);
+
+        /* Vector4 F32 */
+        TEST_ASSERT(operations->addVector4F32 != NULL);
+        TEST_ASSERT(operations->subtractVector4F32 != NULL);
+        TEST_ASSERT(operations->negateVector4F32 != NULL);
+
+        /* Vector4 F64 */
+        TEST_ASSERT(operations->addVector4F64 != NULL);
+        TEST_ASSERT(operations->subtractVector4F64 != NULL);
+        TEST_ASSERT(operations->negateVector4F64 != NULL);
+
+        /* Vector2 F32 */
+        CM_Vector2F32 v2f32a = { 1.0f, 2.0f };
+        CM_Vector2F32 v2f32b = { 3.0f, 4.0f };
+
+        CM_Vector2F32 v2f32 = operations->addVector2F32(v2f32a, v2f32b);
+        TEST_ASSERT(v2f32.x == 4.0f && v2f32.y == 6.0f);
+
+        v2f32 = operations->subtractVector2F32(v2f32b, v2f32a);
+        TEST_ASSERT(v2f32.x == 2.0f && v2f32.y == 2.0f);
+
+        v2f32 = operations->negateVector2F32(v2f32a);
+        TEST_ASSERT(v2f32.x == -1.0f && v2f32.y == -2.0f);
+
+        /* Vector2 F64 */
+        CM_Vector2F64 v2f64a = { 1.0, 2.0 };
+        CM_Vector2F64 v2f64b = { 3.0, 4.0 };
+
+        CM_Vector2F64 v2f64 = operations->addVector2F64(v2f64a, v2f64b);
+        TEST_ASSERT(v2f64.x == 4.0 && v2f64.y == 6.0);
+
+        v2f64 = operations->subtractVector2F64(v2f64b, v2f64a);
+        TEST_ASSERT(v2f64.x == 2.0 && v2f64.y == 2.0);
+
+        v2f64 = operations->negateVector2F64(v2f64a);
+        TEST_ASSERT(v2f64.x == -1.0 && v2f64.y == -2.0);
+
+        /* Vector3 F32 */
+        CM_Vector3F32 v3f32a = { 1.0f, 2.0f, 3.0f };
+        CM_Vector3F32 v3f32b = { 4.0f, 5.0f, 6.0f };
+
+        CM_Vector3F32 v3f32 = operations->addVector3F32(v3f32a, v3f32b);
+        TEST_ASSERT(v3f32.x == 5.0f && v3f32.y == 7.0f && v3f32.z == 9.0f);
+
+        v3f32 = operations->subtractVector3F32(v3f32b, v3f32a);
+        TEST_ASSERT(v3f32.x == 3.0f && v3f32.y == 3.0f && v3f32.z == 3.0f);
+
+        v3f32 = operations->negateVector3F32(v3f32a);
+        TEST_ASSERT(v3f32.x == -1.0f && v3f32.y == -2.0f && v3f32.z == -3.0f);
+
+        /* Vector3 F64 */
+        CM_Vector3F64 v3f64a = { 1.0, 2.0, 3.0 };
+        CM_Vector3F64 v3f64b = { 4.0, 5.0, 6.0 };
+
+        CM_Vector3F64 v3f64 = operations->addVector3F64(v3f64a, v3f64b);
+        TEST_ASSERT(v3f64.x == 5.0 && v3f64.y == 7.0 && v3f64.z == 9.0);
+
+        v3f64 = operations->subtractVector3F64(v3f64b, v3f64a);
+        TEST_ASSERT(v3f64.x == 3.0 && v3f64.y == 3.0 && v3f64.z == 3.0);
+
+        v3f64 = operations->negateVector3F64(v3f64a);
+        TEST_ASSERT(v3f64.x == -1.0 && v3f64.y == -2.0 && v3f64.z == -3.0);
+
+        /* Vector4 F32 */
+        CM_Vector4F32 v4f32a = { 1.0f, 2.0f, 3.0f, 4.0f };
+        CM_Vector4F32 v4f32b = { 5.0f, 6.0f, 7.0f, 8.0f };
+
+        CM_Vector4F32 v4f32 = operations->addVector4F32(v4f32a, v4f32b);
+        TEST_ASSERT(v4f32.x == 6.0f && v4f32.y == 8.0f &&
+                    v4f32.z == 10.0f && v4f32.w == 12.0f);
+
+        v4f32 = operations->subtractVector4F32(v4f32b, v4f32a);
+        TEST_ASSERT(v4f32.x == 4.0f && v4f32.y == 4.0f &&
+                    v4f32.z == 4.0f && v4f32.w == 4.0f);
+
+        v4f32 = operations->negateVector4F32(v4f32a);
+        TEST_ASSERT(v4f32.x == -1.0f && v4f32.y == -2.0f &&
+                    v4f32.z == -3.0f && v4f32.w == -4.0f);
+
+        /* Vector4 F64 */
+        CM_Vector4F64 v4f64a = { 1.0, 2.0, 3.0, 4.0 };
+        CM_Vector4F64 v4f64b = { 5.0, 6.0, 7.0, 8.0 };
+
+        CM_Vector4F64 v4f64 = operations->addVector4F64(v4f64a, v4f64b);
+        TEST_ASSERT(v4f64.x == 6.0 && v4f64.y == 8.0 &&
+                    v4f64.z == 10.0 && v4f64.w == 12.0);
+
+        v4f64 = operations->subtractVector4F64(v4f64b, v4f64a);
+        TEST_ASSERT(v4f64.x == 4.0 && v4f64.y == 4.0 &&
+                    v4f64.z == 4.0 && v4f64.w == 4.0);
+
+        v4f64 = operations->negateVector4F64(v4f64a);
+        TEST_ASSERT(v4f64.x == -1.0 && v4f64.y == -2.0 &&
+                    v4f64.z == -3.0 && v4f64.w == -4.0);
+}
+
+    printf("\nPassed: %d\n", gTestsPassed);
+    printf("Failed: %d\n", gTestsFailed);
 
     return gTestsFailed == 0 ? 0 : 1;
 }
