@@ -93,7 +93,7 @@ CM_Float32 CM_Scalar_LerpF32(
     if (t == 1.0f)
         return b;
 
-    if (a == b && isfinite(a) && isfinite(t))
+    if (a == b && isfinite(t))
         return a;
 
     if (signbit(a) != signbit(b))
@@ -114,7 +114,7 @@ CM_Float64 CM_Scalar_LerpF64(
     if (t == 1.0)
         return b;
 
-    if (a == b && isfinite(a) && isfinite(t))
+    if (a == b && isfinite(t))
         return a;
 
     if (signbit(a) != signbit(b))

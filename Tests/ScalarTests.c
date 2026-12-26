@@ -339,6 +339,20 @@ static int TestLerp(void)
         && signbit(CM_Scalar_LerpF64(
             10.0, -INFINITY, 0.5)));
 
+    /* Equal infinity interpolation */
+
+    CHECK(CM_Scalar_LerpF32(
+        INFINITY, INFINITY, 0.5f) == INFINITY);
+
+    CHECK(CM_Scalar_LerpF32(
+        -INFINITY, -INFINITY, 0.5f) == -INFINITY);
+
+    CHECK(CM_Scalar_LerpF64(
+        INFINITY, INFINITY, 0.5) == INFINITY);
+
+    CHECK(CM_Scalar_LerpF64(
+        -INFINITY, -INFINITY, 0.5) == -INFINITY);
+
     /* Signed-zero interpolation */
 
     CHECK(CM_Scalar_LerpF32(-0.0f, 0.0f, 0.0f) == 0.0f);
