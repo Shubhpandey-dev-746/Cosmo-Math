@@ -6,6 +6,10 @@
 
 #include "CosmoMath/Core/Types.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Vector2 */
 
 typedef struct CM_Vector2F32
@@ -527,5 +531,9 @@ CM_Vector2F32 CM_Vector2_RotateF32(
 
 CM_Vector2F64 CM_Vector2_RotateF64(
     CM_Vector2F64 value, CM_Float64 angleRadians);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

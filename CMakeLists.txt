@@ -15,6 +15,31 @@ option(COSMOMATH_BUILD_TESTS "Build CosmoMath tests" ON)
 option(COSMOMATH_BUILD_BENCHMARKS "Build benchmarks" OFF)
 option(COSMOMATH_BUILD_EXAMPLES "Build examples" ON)
 
+set(COSMOMATH_VECTOR_SIMD "AUTO" CACHE STRING
+    "Vector SIMD backend selection"
+)
+
+set_property(CACHE COSMOMATH_VECTOR_SIMD PROPERTY STRINGS
+    AUTO
+    SCALAR
+    SSE2
+    SSE41
+    AVX2
+)
+
+set(COSMOMATH_VECTOR_SIMD "${COSMOMATH_VECTOR_SIMD}"
+    CACHE STRING "Vector SIMD backend selection" FORCE
+)
+
+string(TOUPPER "${COSMOMATH_VECTOR_SIMD}" COSMOMATH_VECTOR_SIMD)
+
+if(NOT COSMOMATH_VECTOR_SIMD MATCHES "^(AUTO|SCALAR|SSE2|SSE41|AVX2)$")
+    message(FATAL_ERROR
+        "Invalid COSMOMATH_VECTOR_SIMD value: ${COSMOMATH_VECTOR_SIMD}. "
+        "Valid options: AUTO, SCALAR, SSE2, SSE41, AVX2."
+    )
+endif()
+
 include(CTest)
 
 add_subdirectory(Modules/Core)

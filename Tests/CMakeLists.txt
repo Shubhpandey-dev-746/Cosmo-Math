@@ -98,3 +98,22 @@ add_test(
     NAME CosmoMath.Transform
     COMMAND CosmoMathTransformTests
 )
+
+add_executable(CosmoMathVectorSIMDTests
+    VectorSIMDTests.c
+)
+
+target_include_directories(CosmoMathVectorSIMDTests
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/Modules/Vector/Source/SIMD
+)
+
+target_link_libraries(CosmoMathVectorSIMDTests
+    PRIVATE
+        CosmoMathVector
+)
+
+add_test(
+    NAME CosmoMath.Vector.SIMD
+    COMMAND CosmoMathVectorSIMDTests
+)
