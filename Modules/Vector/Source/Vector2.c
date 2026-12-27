@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "CosmoMath/Vector/Vector.h"
+#include "SIMD/VectorSIMD.h"
 
 /* Vector2 F32 Constants */
 
@@ -69,61 +70,62 @@ CM_Vector2F64 CM_Vector2_NegativeUnitYF64(void)
 
 /* Vector2 Arithmetic - F32 */
 
-CM_Vector2F32 CM_Vector2_AddF32(CM_Vector2F32 a, CM_Vector2F32 b)
+CM_Vector2F32 CM_Vector2_AddF32(
+    CM_Vector2F32 a,
+    CM_Vector2F32 b)
 {
-    return (CM_Vector2F32)
-    {
-        .x = a.x + b.x,
-        .y = a.y + b.y
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->addVector2F32(a, b);
 }
 
-CM_Vector2F32 CM_Vector2_SubtractF32(CM_Vector2F32 a, CM_Vector2F32 b)
+CM_Vector2F32 CM_Vector2_SubtractF32(
+    CM_Vector2F32 a,
+    CM_Vector2F32 b)
 {
-    return (CM_Vector2F32)
-    {
-        .x = a.x - b.x,
-        .y = a.y - b.y
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->subtractVector2F32(a, b);
 }
 
 CM_Vector2F32 CM_Vector2_NegateF32(CM_Vector2F32 value)
 {
-    return (CM_Vector2F32)
-    {
-        .x = -value.x,
-        .y = -value.y
-    };
-}
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
 
+    return operations->negateVector2F32(value);
+}
 
 /* Vector2 Arithmetic - F64 */
 
-CM_Vector2F64 CM_Vector2_AddF64(CM_Vector2F64 a, CM_Vector2F64 b)
+CM_Vector2F64 CM_Vector2_AddF64(
+    CM_Vector2F64 a,
+    CM_Vector2F64 b)
 {
-    return (CM_Vector2F64)
-    {
-        .x = a.x + b.x,
-        .y = a.y + b.y
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->addVector2F64(a, b);
 }
 
-CM_Vector2F64 CM_Vector2_SubtractF64(CM_Vector2F64 a, CM_Vector2F64 b)
+CM_Vector2F64 CM_Vector2_SubtractF64(
+    CM_Vector2F64 a,
+    CM_Vector2F64 b)
 {
-    return (CM_Vector2F64)
-    {
-        .x = a.x - b.x,
-        .y = a.y - b.y
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->subtractVector2F64(a, b);
 }
 
 CM_Vector2F64 CM_Vector2_NegateF64(CM_Vector2F64 value)
 {
-    return (CM_Vector2F64)
-    {
-        .x = -value.x,
-        .y = -value.y
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->negateVector2F64(value);
 }
 
 /* Vector2 Multiplication and Division - F32 */

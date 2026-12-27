@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "CosmoMath/Vector/Vector.h"
+#include "SIMD/VectorSIMD.h"
 
 /* Vector3 F32 Constants */
 
@@ -89,60 +90,62 @@ CM_Vector3F64 CM_Vector3_NegativeUnitZF64(void)
 
 /* Vector3 F32 Arithmetic */
 
-CM_Vector3F32 CM_Vector3_AddF32(CM_Vector3F32 a, CM_Vector3F32 b)
+CM_Vector3F32 CM_Vector3_AddF32(
+    CM_Vector3F32 a,
+    CM_Vector3F32 b)
 {
-    return (CM_Vector3F32){
-        a.x + b.x,
-        a.y + b.y,
-        a.z + b.z
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->addVector3F32(a, b);
 }
 
-CM_Vector3F32 CM_Vector3_SubtractF32(CM_Vector3F32 a, CM_Vector3F32 b)
+CM_Vector3F32 CM_Vector3_SubtractF32(
+    CM_Vector3F32 a,
+    CM_Vector3F32 b)
 {
-    return (CM_Vector3F32){
-        a.x - b.x,
-        a.y - b.y,
-        a.z - b.z
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->subtractVector3F32(a, b);
 }
 
 CM_Vector3F32 CM_Vector3_NegateF32(CM_Vector3F32 value)
 {
-    return (CM_Vector3F32){
-        -value.x,
-        -value.y,
-        -value.z
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->negateVector3F32(value);
 }
 
 /* Vector3 F64 Arithmetic */
 
-CM_Vector3F64 CM_Vector3_AddF64(CM_Vector3F64 a, CM_Vector3F64 b)
+CM_Vector3F64 CM_Vector3_AddF64(
+    CM_Vector3F64 a,
+    CM_Vector3F64 b)
 {
-    return (CM_Vector3F64){
-        a.x + b.x,
-        a.y + b.y,
-        a.z + b.z
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->addVector3F64(a, b);
 }
 
-CM_Vector3F64 CM_Vector3_SubtractF64(CM_Vector3F64 a, CM_Vector3F64 b)
+CM_Vector3F64 CM_Vector3_SubtractF64(
+    CM_Vector3F64 a,
+    CM_Vector3F64 b)
 {
-    return (CM_Vector3F64){
-        a.x - b.x,
-        a.y - b.y,
-        a.z - b.z
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->subtractVector3F64(a, b);
 }
 
 CM_Vector3F64 CM_Vector3_NegateF64(CM_Vector3F64 value)
 {
-    return (CM_Vector3F64){
-        -value.x,
-        -value.y,
-        -value.z
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->negateVector3F64(value);
 }
 
 /* Vector3 F32 Multiplication */

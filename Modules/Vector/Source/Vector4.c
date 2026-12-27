@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "CosmoMath/Vector/Vector.h"
+#include "SIMD/VectorSIMD.h"
 
 /* Vector4 F32 Constants */
 
@@ -112,76 +113,60 @@ CM_Vector4F64 CM_Vector4_NegativeUnitWF64(void)
 
 CM_Vector4F32 CM_Vector4_AddF32(
     CM_Vector4F32 a,
-    CM_Vector4F32 b
-)
+    CM_Vector4F32 b)
 {
-    return (CM_Vector4F32){
-        a.x + b.x,
-        a.y + b.y,
-        a.z + b.z,
-        a.w + b.w
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->addVector4F32(a, b);
 }
 
 CM_Vector4F32 CM_Vector4_SubtractF32(
     CM_Vector4F32 a,
-    CM_Vector4F32 b
-)
+    CM_Vector4F32 b)
 {
-    return (CM_Vector4F32){
-        a.x - b.x,
-        a.y - b.y,
-        a.z - b.z,
-        a.w - b.w
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->subtractVector4F32(a, b);
 }
 
 CM_Vector4F32 CM_Vector4_NegateF32(CM_Vector4F32 value)
 {
-    return (CM_Vector4F32){
-        -value.x,
-        -value.y,
-        -value.z,
-        -value.w
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->negateVector4F32(value);
 }
 
 /* Vector4 F64 Arithmetic */
 
 CM_Vector4F64 CM_Vector4_AddF64(
     CM_Vector4F64 a,
-    CM_Vector4F64 b
-)
+    CM_Vector4F64 b)
 {
-    return (CM_Vector4F64){
-        a.x + b.x,
-        a.y + b.y,
-        a.z + b.z,
-        a.w + b.w
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->addVector4F64(a, b);
 }
 
 CM_Vector4F64 CM_Vector4_SubtractF64(
     CM_Vector4F64 a,
-    CM_Vector4F64 b
-)
+    CM_Vector4F64 b)
 {
-    return (CM_Vector4F64){
-        a.x - b.x,
-        a.y - b.y,
-        a.z - b.z,
-        a.w - b.w
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->subtractVector4F64(a, b);
 }
 
 CM_Vector4F64 CM_Vector4_NegateF64(CM_Vector4F64 value)
 {
-    return (CM_Vector4F64){
-        -value.x,
-        -value.y,
-        -value.z,
-        -value.w
-    };
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    return operations->negateVector4F64(value);
 }
 
 
