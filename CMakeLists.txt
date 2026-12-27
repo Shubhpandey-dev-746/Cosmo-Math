@@ -38,6 +38,22 @@ endif()
 
 include(CTest)
 
+include(CheckIPOSupported)
+
+if(WIN32 AND MSVC AND COSMOMATH_BUILD_BENCHMARKS)
+    check_ipo_supported(
+        RESULT COSMOMATH_IPO_SUPPORTED
+        OUTPUT COSMOMATH_IPO_ERROR
+        LANGUAGES C
+    )
+
+    if(NOT COSMOMATH_IPO_SUPPORTED)
+        message(FATAL_ERROR
+            "MSVC IPO/LTO is not supported: ${COSMOMATH_IPO_ERROR}"
+        )
+    endif()
+endif()
+
 add_subdirectory(Modules/Core)
 add_subdirectory(Modules/Scalar)
 add_subdirectory(Modules/Vector)
@@ -45,6 +61,16 @@ add_subdirectory(Modules/Matrix)
 add_subdirectory(Modules/Quaternion)
 add_subdirectory(Modules/Geometry)
 add_subdirectory(Modules/Transform)
+
+if(WIN32 AND MSVC AND COSMOMATH_BUILD_BENCHMARKS)
+    set_property(TARGET CosmoMathScalar PROPERTY
+        INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
+    )
+
+    set_property(TARGET CosmoMathVector PROPERTY
+        INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
+    )
+endif()
 
 if(COSMOMATH_BUILD_BENCHMARKS)
     enable_language(CXX)
