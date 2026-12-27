@@ -10,9 +10,15 @@
 #endif
 
 #if defined(_WIN32)
+
     #include "Platform/Windows/VectorSIMDPlatformWindows.h"
+    #include <windows.h>
+
 #elif defined(__linux__)
+
     #include "Platform/Linux/VectorSIMDPlatformLinux.h"
+    #include <pthread.h>
+
 #endif
 
 /* ============================================================
@@ -23,6 +29,24 @@ static const CM_VectorSIMDOperations* gScalarOperations(void)
 {
     return CM_VectorSIMDScalar_GetOperations();
 }
+
+/* ============================================================
+ * Thread-Safe Backend Initialization
+ * ============================================================ */
+
+#if defined(_WIN32)
+
+static INIT_ONCE gOperationsInitOnce = INIT_ONCE_STATIC_INIT;
+
+#elif defined(__linux__)
+
+static pthread_once_t gOperationsInitOnce = PTHREAD_ONCE_INIT;
+
+#endif
+
+#if defined(__linux__)
+static const CM_VectorSIMDOperations* gCachedOperations = NULL;
+#endif
 
 /* ============================================================
  * CPU Capability Detection
@@ -125,8 +149,8 @@ CM_VectorSIMD_GetBackendOperations(CM_VectorSIMDBackend backend)
  * Compile-Time Backend Override
  * ============================================================ */
 
-const CM_VectorSIMDOperations*
-CM_VectorSIMD_GetOperations(void)
+static const CM_VectorSIMDOperations*
+CM_VectorSIMD_CreateOperations(void)
 {
     CM_VectorSIMDCapabilities capabilities;
 
@@ -179,6 +203,68 @@ CM_VectorSIMD_GetOperations(void)
 #else
 
     return NULL;
+
+#endif
+}
+
+#if defined(_WIN32)
+
+static BOOL CALLBACK
+CM_VectorSIMD_InitializeOperations(
+    PINIT_ONCE initOnce,
+    PVOID parameter,
+    PVOID* context)
+{
+    (void)initOnce;
+    (void)parameter;
+
+    *context = (PVOID)CM_VectorSIMD_CreateOperations();
+
+    return TRUE;
+}
+
+#elif defined(__linux__)
+
+static void
+CM_VectorSIMD_InitializeOperations(void)
+{
+    gCachedOperations = CM_VectorSIMD_CreateOperations();
+}
+
+#endif
+
+const CM_VectorSIMDOperations*
+CM_VectorSIMD_GetOperations(void)
+{
+#if defined(_WIN32)
+
+    PVOID context = NULL;
+
+    if (!InitOnceExecuteOnce(
+            &gOperationsInitOnce,
+            CM_VectorSIMD_InitializeOperations,
+            NULL,
+            &context))
+    {
+        return NULL;
+    }
+
+    return (const CM_VectorSIMDOperations*)context;
+
+#elif defined(__linux__)
+
+    if (pthread_once(
+            &gOperationsInitOnce,
+            CM_VectorSIMD_InitializeOperations) != 0)
+    {
+        return NULL;
+    }
+
+    return gCachedOperations;
+
+#else
+
+    return CM_VectorSIMD_CreateOperations();
 
 #endif
 }
