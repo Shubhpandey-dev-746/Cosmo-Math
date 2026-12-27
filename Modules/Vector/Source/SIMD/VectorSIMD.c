@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include "Scalar/VectorSIMDScalar.h"
+#include "SSE2/VectorSIMDSSE2.h"
 
 #if defined(_WIN32)
     #include "Platform/Windows/VectorSIMDPlatformWindows.h"

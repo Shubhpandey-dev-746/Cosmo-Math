@@ -1,7 +1,11 @@
 #include <stdio.h>
 #include <stdbool.h>
+#include <math.h>
 
 #include "VectorSIMD.h"
+#if defined(COSMOMATH_VECTOR_SIMD_X86)
+#include "SSE2/VectorSIMDSSE2.h"
+#endif
 
 static int gTestsPassed = 0;
 static int gTestsFailed = 0;
@@ -146,6 +150,292 @@ int main(void)
     TEST_ASSERT(
         CM_VectorSIMD_DetectCapabilities(&detected) == true
     );
+
+    #if defined(COSMOMATH_VECTOR_SIMD_X86)
+    if (detected.sse2)
+    {
+
+    /* Direct SSE2 backend access. */
+    const CM_VectorSIMDOperations* sse2Operations =
+        CM_VectorSIMDSSE2_GetOperations();
+
+    TEST_ASSERT(sse2Operations != NULL);
+
+    if (sse2Operations != NULL)
+    {
+        TEST_ASSERT(
+            sse2Operations->backend ==
+            CM_VECTOR_SIMD_BACKEND_SSE2
+        );
+
+        TEST_ASSERT(sse2Operations->addVector2F32 != NULL);
+        TEST_ASSERT(sse2Operations->subtractVector2F32 != NULL);
+        TEST_ASSERT(sse2Operations->negateVector2F32 != NULL);
+
+        TEST_ASSERT(sse2Operations->addVector2F64 != NULL);
+        TEST_ASSERT(sse2Operations->subtractVector2F64 != NULL);
+        TEST_ASSERT(sse2Operations->negateVector2F64 != NULL);
+
+        TEST_ASSERT(sse2Operations->addVector3F32 != NULL);
+        TEST_ASSERT(sse2Operations->subtractVector3F32 != NULL);
+        TEST_ASSERT(sse2Operations->negateVector3F32 != NULL);
+
+        TEST_ASSERT(sse2Operations->addVector3F64 != NULL);
+        TEST_ASSERT(sse2Operations->subtractVector3F64 != NULL);
+        TEST_ASSERT(sse2Operations->negateVector3F64 != NULL);
+
+        TEST_ASSERT(sse2Operations->addVector4F32 != NULL);
+        TEST_ASSERT(sse2Operations->subtractVector4F32 != NULL);
+        TEST_ASSERT(sse2Operations->negateVector4F32 != NULL);
+
+        TEST_ASSERT(sse2Operations->addVector4F64 != NULL);
+        TEST_ASSERT(sse2Operations->subtractVector4F64 != NULL);
+        TEST_ASSERT(sse2Operations->negateVector4F64 != NULL);
+
+        /* SSE2 Vector2 F32 */
+        CM_Vector2F32 sse2V2F32A = { 1.0f, 2.0f };
+        CM_Vector2F32 sse2V2F32B = { 3.0f, 4.0f };
+
+        CM_Vector2F32 sse2V2F32 =
+            sse2Operations->addVector2F32(
+                sse2V2F32A,
+                sse2V2F32B
+            );
+
+        TEST_ASSERT(
+            sse2V2F32.x == 4.0f &&
+            sse2V2F32.y == 6.0f
+        );
+
+        sse2V2F32 =
+            sse2Operations->subtractVector2F32(
+                sse2V2F32B,
+                sse2V2F32A
+            );
+
+        TEST_ASSERT(
+            sse2V2F32.x == 2.0f &&
+            sse2V2F32.y == 2.0f
+        );
+
+        sse2V2F32 =
+            sse2Operations->negateVector2F32(sse2V2F32A);
+
+        TEST_ASSERT(
+            sse2V2F32.x == -1.0f &&
+            sse2V2F32.y == -2.0f
+        );
+
+        /* SSE2 Vector2 F64 */
+        CM_Vector2F64 sse2V2F64A = { 1.0, 2.0 };
+        CM_Vector2F64 sse2V2F64B = { 3.0, 4.0 };
+
+        CM_Vector2F64 sse2V2F64 =
+            sse2Operations->addVector2F64(
+                sse2V2F64A,
+                sse2V2F64B
+            );
+
+        TEST_ASSERT(
+            sse2V2F64.x == 4.0 &&
+            sse2V2F64.y == 6.0
+        );
+
+        sse2V2F64 =
+            sse2Operations->subtractVector2F64(
+                sse2V2F64B,
+                sse2V2F64A
+            );
+
+        TEST_ASSERT(
+            sse2V2F64.x == 2.0 &&
+            sse2V2F64.y == 2.0
+        );
+
+        sse2V2F64 =
+            sse2Operations->negateVector2F64(sse2V2F64A);
+
+        TEST_ASSERT(
+            sse2V2F64.x == -1.0 &&
+            sse2V2F64.y == -2.0
+        );
+
+        /* SSE2 Vector3 F32 */
+        CM_Vector3F32 sse2V3F32A = { 1.0f, 2.0f, 3.0f };
+        CM_Vector3F32 sse2V3F32B = { 4.0f, 5.0f, 6.0f };
+
+        CM_Vector3F32 sse2V3F32 =
+            sse2Operations->addVector3F32(
+                sse2V3F32A,
+                sse2V3F32B
+            );
+
+        TEST_ASSERT(
+            sse2V3F32.x == 5.0f &&
+            sse2V3F32.y == 7.0f &&
+            sse2V3F32.z == 9.0f
+        );
+
+        sse2V3F32 =
+            sse2Operations->subtractVector3F32(
+                sse2V3F32B,
+                sse2V3F32A
+            );
+
+        TEST_ASSERT(
+            sse2V3F32.x == 3.0f &&
+            sse2V3F32.y == 3.0f &&
+            sse2V3F32.z == 3.0f
+        );
+
+        sse2V3F32 =
+            sse2Operations->negateVector3F32(sse2V3F32A);
+
+        TEST_ASSERT(
+            sse2V3F32.x == -1.0f &&
+            sse2V3F32.y == -2.0f &&
+            sse2V3F32.z == -3.0f
+        );
+
+        /* SSE2 Vector3 F64 */
+        CM_Vector3F64 sse2V3F64A = { 1.0, 2.0, 3.0 };
+        CM_Vector3F64 sse2V3F64B = { 4.0, 5.0, 6.0 };
+
+        CM_Vector3F64 sse2V3F64 =
+            sse2Operations->addVector3F64(
+                sse2V3F64A,
+                sse2V3F64B
+            );
+
+        TEST_ASSERT(
+            sse2V3F64.x == 5.0 &&
+            sse2V3F64.y == 7.0 &&
+            sse2V3F64.z == 9.0
+        );
+
+        sse2V3F64 =
+            sse2Operations->subtractVector3F64(
+                sse2V3F64B,
+                sse2V3F64A
+            );
+
+        TEST_ASSERT(
+            sse2V3F64.x == 3.0 &&
+            sse2V3F64.y == 3.0 &&
+            sse2V3F64.z == 3.0
+        );
+
+        sse2V3F64 =
+            sse2Operations->negateVector3F64(sse2V3F64A);
+
+        TEST_ASSERT(
+            sse2V3F64.x == -1.0 &&
+            sse2V3F64.y == -2.0 &&
+            sse2V3F64.z == -3.0
+        );
+
+        /* SSE2 Vector4 F32 */
+        CM_Vector4F32 sse2V4F32A = { 1.0f, 2.0f, 3.0f, 4.0f };
+        CM_Vector4F32 sse2V4F32B = { 5.0f, 6.0f, 7.0f, 8.0f };
+
+        CM_Vector4F32 sse2V4F32 =
+            sse2Operations->addVector4F32(
+                sse2V4F32A,
+                sse2V4F32B
+            );
+
+        TEST_ASSERT(
+            sse2V4F32.x == 6.0f &&
+            sse2V4F32.y == 8.0f &&
+            sse2V4F32.z == 10.0f &&
+            sse2V4F32.w == 12.0f
+        );
+
+        sse2V4F32 =
+            sse2Operations->subtractVector4F32(
+                sse2V4F32B,
+                sse2V4F32A
+            );
+
+        TEST_ASSERT(
+            sse2V4F32.x == 4.0f &&
+            sse2V4F32.y == 4.0f &&
+            sse2V4F32.z == 4.0f &&
+            sse2V4F32.w == 4.0f
+        );
+
+        sse2V4F32 =
+            sse2Operations->negateVector4F32(sse2V4F32A);
+
+        TEST_ASSERT(
+            sse2V4F32.x == -1.0f &&
+            sse2V4F32.y == -2.0f &&
+            sse2V4F32.z == -3.0f &&
+            sse2V4F32.w == -4.0f
+        );
+
+        /* SSE2 Vector4 F64 */
+        CM_Vector4F64 sse2V4F64A = { 1.0, 2.0, 3.0, 4.0 };
+        CM_Vector4F64 sse2V4F64B = { 5.0, 6.0, 7.0, 8.0 };
+
+        CM_Vector4F64 sse2V4F64 =
+            sse2Operations->addVector4F64(
+                sse2V4F64A,
+                sse2V4F64B
+            );
+
+        TEST_ASSERT(
+            sse2V4F64.x == 6.0 &&
+            sse2V4F64.y == 8.0 &&
+            sse2V4F64.z == 10.0 &&
+            sse2V4F64.w == 12.0
+        );
+
+        sse2V4F64 =
+            sse2Operations->subtractVector4F64(
+                sse2V4F64B,
+                sse2V4F64A
+            );
+
+        TEST_ASSERT(
+            sse2V4F64.x == 4.0 &&
+            sse2V4F64.y == 4.0 &&
+            sse2V4F64.z == 4.0 &&
+            sse2V4F64.w == 4.0
+        );
+
+        sse2V4F64 =
+            sse2Operations->negateVector4F64(sse2V4F64A);
+
+        TEST_ASSERT(
+            sse2V4F64.x == -1.0 &&
+            sse2V4F64.y == -2.0 &&
+            sse2V4F64.z == -3.0 &&
+            sse2V4F64.w == -4.0
+        );
+
+        /* SSE2 Vector2 F32 signed-zero negation */
+        CM_Vector2F32 signedZeroF32 = { 0.0f, -0.0f };
+
+        signedZeroF32 =
+            sse2Operations->negateVector2F32(signedZeroF32);
+
+        TEST_ASSERT(signbit(signedZeroF32.x) != 0);
+        TEST_ASSERT(signbit(signedZeroF32.y) == 0);
+
+        /* SSE2 Vector2 F64 signed-zero negation */
+        CM_Vector2F64 signedZeroF64 = { 0.0, -0.0 };
+
+        signedZeroF64 =
+            sse2Operations->negateVector2F64(signedZeroF64);
+
+        TEST_ASSERT(signbit(signedZeroF64.x) != 0);
+        TEST_ASSERT(signbit(signedZeroF64.y) == 0);
+    }
+
+    }
+
+    #endif
 
     /* AUTO mode must return a valid backend descriptor. */
     const CM_VectorSIMDOperations* operations =

@@ -7,6 +7,21 @@ add_library(CosmoMathVector STATIC
     Source/SIMD/Scalar/VectorSIMDScalar.c
 )
 
+set(COSMOMATH_VECTOR_SIMD_X86 FALSE)
+
+if(
+    CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|x64|i[3-6]86)$"
+    OR CMAKE_GENERATOR_PLATFORM MATCHES "^(Win32|x64)$"
+)
+    set(COSMOMATH_VECTOR_SIMD_X86 TRUE)
+endif()
+
+if(COSMOMATH_VECTOR_SIMD_X86)
+    target_sources(CosmoMathVector PRIVATE
+        Source/SIMD/SSE2/VectorSIMDSSE2.c
+    )
+endif()
+
 if(WIN32)
     target_sources(CosmoMathVector PRIVATE
         Source/SIMD/Platform/Windows/VectorSIMDPlatformWindows.c

@@ -113,6 +113,16 @@ target_link_libraries(CosmoMathVectorSIMDTests
         CosmoMathVector
 )
 
+if(
+    CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64|x64)$"
+    OR CMAKE_GENERATOR_PLATFORM MATCHES "^(Win32|x64)$"
+)
+    target_compile_definitions(CosmoMathVectorSIMDTests
+        PRIVATE
+            COSMOMATH_VECTOR_SIMD_X86=1
+    )
+endif()
+
 add_test(
     NAME CosmoMath.Vector.SIMD
     COMMAND CosmoMathVectorSIMDTests
