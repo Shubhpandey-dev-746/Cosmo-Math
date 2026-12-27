@@ -441,6 +441,10 @@ int main(void)
     const CM_VectorSIMDOperations* operations =
         CM_VectorSIMD_GetOperations();
 
+    TEST_ASSERT(
+        CM_VectorSIMD_GetOperations() == operations
+    );
+
     TEST_ASSERT(operations != NULL);
 
     if (operations != NULL)
