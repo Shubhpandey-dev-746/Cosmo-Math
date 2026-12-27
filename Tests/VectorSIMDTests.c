@@ -445,7 +445,12 @@ int main(void)
 
     if (operations != NULL)
     {
-        TEST_ASSERT(operations->backend == CM_VECTOR_SIMD_BACKEND_SCALAR);
+        const CM_VectorSIMDBackend expectedBackend =
+            detected.sse2
+                ? CM_VECTOR_SIMD_BACKEND_SSE2
+                : CM_VECTOR_SIMD_BACKEND_SCALAR;
+
+        TEST_ASSERT(operations->backend == expectedBackend);
 
         /* Vector2 F32 */
         TEST_ASSERT(operations->addVector2F32 != NULL);

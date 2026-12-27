@@ -3,7 +3,11 @@
 
 #include <string.h>
 #include "Scalar/VectorSIMDScalar.h"
-#include "SSE2/VectorSIMDSSE2.h"
+
+#if defined(_M_X64) || defined(__x86_64__)
+    #include "SSE2/VectorSIMDSSE2.h"
+    #define CM_VECTOR_HAS_SSE2_BACKEND 1
+#endif
 
 #if defined(_WIN32)
     #include "Platform/Windows/VectorSIMDPlatformWindows.h"
@@ -107,6 +111,11 @@ CM_VectorSIMD_GetBackendOperations(CM_VectorSIMDBackend backend)
         case CM_VECTOR_SIMD_BACKEND_SCALAR:
             return gScalarOperations();
 
+        #if defined(CM_VECTOR_HAS_SSE2_BACKEND)
+                case CM_VECTOR_SIMD_BACKEND_SSE2:
+                    return CM_VectorSIMDSSE2_GetOperations();
+        #endif
+
         default:
             return NULL;
     }
@@ -132,16 +141,39 @@ CM_VectorSIMD_GetOperations(void)
 
 #elif defined(COSMOMATH_VECTOR_SIMD_AUTO)
 
-    /* SIMD implementations are not integrated yet. */
+#if defined(CM_VECTOR_HAS_SSE2_BACKEND)
+
+    const CM_VectorSIMDBackend selectedBackend =
+        CM_VectorSIMD_IsBackendSupported(
+            CM_VECTOR_SIMD_BACKEND_SSE2,
+            &capabilities
+        )
+            ? CM_VECTOR_SIMD_BACKEND_SSE2
+            : CM_VECTOR_SIMD_BACKEND_SCALAR;
+
+#else
+
+    const CM_VectorSIMDBackend selectedBackend =
+        CM_VECTOR_SIMD_BACKEND_SCALAR;
+
+#endif
+
+    return CM_VectorSIMD_GetBackendOperations(selectedBackend);
+
+#elif defined(COSMOMATH_VECTOR_SIMD_SSE2)
+
+    if (!CM_VectorSIMD_IsBackendSupported(
+            CM_VECTOR_SIMD_BACKEND_SSE2,
+            &capabilities))
+        return NULL;
+
     return CM_VectorSIMD_GetBackendOperations(
-        CM_VECTOR_SIMD_BACKEND_SCALAR
+        CM_VECTOR_SIMD_BACKEND_SSE2
     );
 
-#elif defined(COSMOMATH_VECTOR_SIMD_SSE2) || \
-      defined(COSMOMATH_VECTOR_SIMD_SSE41) || \
+#elif defined(COSMOMATH_VECTOR_SIMD_SSE41) || \
       defined(COSMOMATH_VECTOR_SIMD_AVX2)
 
-    /* Requested SIMD backend is not implemented yet. */
     return NULL;
 
 #else
