@@ -37,6 +37,11 @@ target_compile_features(CosmoMathVector2Benchmarks
         cxx_std_17
 )
 
+target_include_directories(CosmoMathVector2Benchmarks
+    PRIVATE
+        ${CMAKE_SOURCE_DIR}/Modules/Vector/Source/SIMD
+)
+
 # ============================================================
 # Vector3 Benchmarks
 # ============================================================

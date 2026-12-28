@@ -3,7 +3,15 @@
 
 #include "VectorSIMD.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 const CM_VectorSIMDOperations*
 CM_VectorSIMDSSE2_GetOperations(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

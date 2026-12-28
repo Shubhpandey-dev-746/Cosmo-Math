@@ -6,6 +6,10 @@
 
 #include "CosmoMath/Vector/Vector.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* ============================================================
  * SIMD Backend Identification
  * ============================================================ */
@@ -160,5 +164,9 @@ CM_VectorSIMDBackend CM_VectorSIMD_SelectBackend(
 );
 
 const CM_VectorSIMDOperations* CM_VectorSIMD_GetOperations(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* COSMOMATH_VECTOR_SIMD_VECTOR_SIMD_H */

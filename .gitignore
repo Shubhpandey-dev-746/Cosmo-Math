@@ -57,3 +57,6 @@ pycache/
 
 tree.txt
 *BenchmarkResults.txt
+vector2-disassembly.txt
+build-benchmark-release.log
+imports.txt

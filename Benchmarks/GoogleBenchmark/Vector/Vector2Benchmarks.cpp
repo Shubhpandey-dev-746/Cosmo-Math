@@ -6,6 +6,9 @@
 #include <cstdint>
 
 #include "CosmoMath/Vector/Vector.h"
+#include "VectorSIMD.h"
+#include "SSE2/VectorSIMDSSE2.h"
+#include "Scalar/VectorSIMDScalar.h"
 
 /* ============================================================
  * Benchmark Configuration
@@ -58,6 +61,94 @@ static void BM_Vector2_AddF32(benchmark::State& state)
         index = (index + 1) % kVectorInputCount;
     }
 }
+
+static void BM_Vector2_AddF32_ScalarBackend(benchmark::State& state)
+{
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMDScalar_GetOperations();
+
+    if (operations == nullptr || operations->addVector2F32 == nullptr)
+    {
+        state.SkipWithError("Scalar backend unavailable");
+        return;
+    }
+
+    std::size_t index = 0;
+
+    for (auto _ : state)
+    {
+        const CM_Vector2F32 result = operations->addVector2F32(
+            kVector2InputsF32[index],
+            kVector2InputsF32[(index + 1) % kVectorInputCount]
+        );
+
+        benchmark::DoNotOptimize(result);
+        index = (index + 1) % kVectorInputCount;
+    }
+}
+
+static void BM_Vector2_AddF32_SSE2Backend(benchmark::State& state)
+{
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMDSSE2_GetOperations();
+
+    if (operations == nullptr || operations->addVector2F32 == nullptr)
+    {
+        state.SkipWithError("SSE2 backend unavailable");
+        return;
+    }
+
+    std::size_t index = 0;
+
+    for (auto _ : state)
+    {
+        const CM_Vector2F32 result = operations->addVector2F32(
+            kVector2InputsF32[index],
+            kVector2InputsF32[(index + 1) % kVectorInputCount]
+        );
+
+        benchmark::DoNotOptimize(result);
+        index = (index + 1) % kVectorInputCount;
+    }
+}
+
+static void BM_Vector2_AddF32_CachedDispatch(benchmark::State& state)
+{
+    const CM_VectorSIMDOperations* operations =
+        CM_VectorSIMD_GetOperations();
+
+    if (operations == nullptr || operations->addVector2F32 == nullptr)
+    {
+        state.SkipWithError("Runtime dispatch unavailable");
+        return;
+    }
+
+    std::size_t index = 0;
+
+    for (auto _ : state)
+    {
+        const CM_Vector2F32 result = operations->addVector2F32(
+            kVector2InputsF32[index],
+            kVector2InputsF32[(index + 1) % kVectorInputCount]
+        );
+
+        benchmark::DoNotOptimize(result);
+        index = (index + 1) % kVectorInputCount;
+    }
+}
+
+static void BM_Vector2_GetOperations(benchmark::State& state)
+{
+    for (auto _ : state)
+    {
+        const CM_VectorSIMDOperations* operations =
+            CM_VectorSIMD_GetOperations();
+
+        benchmark::DoNotOptimize(operations);
+    }
+}
+
+BENCHMARK(BM_Vector2_GetOperations);
 
 static void BM_Vector2_AddF64(benchmark::State& state)
 {
@@ -1288,6 +1379,9 @@ static void BM_Vector2_NegativeUnitY_F64(benchmark::State& state)
  * ============================================================ */
 
 BENCHMARK(BM_Vector2_AddF32);
+BENCHMARK(BM_Vector2_AddF32_ScalarBackend);
+BENCHMARK(BM_Vector2_AddF32_SSE2Backend);
+BENCHMARK(BM_Vector2_AddF32_CachedDispatch);
 BENCHMARK(BM_Vector2_AddF64);
 
 BENCHMARK(BM_Vector2_SubtractF32);
